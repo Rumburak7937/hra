@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Hra Malá Záhrada — zasaď, spoj a rozkvitni</title>
+<meta name="description" content="Záhradná hra Malá Záhrada z Kežmarku. Sadte semienka, spájajte rastliny a kameň, plňte objednávky zákazníkov a prejdite všetkými ročnými obdobiami." />
+<style>
+  :root{
+    color-scheme: light dark;
+    --ink:#17301d; --ink-soft:#3d5a43; --paper:#fffdf4; --card:#ffffff;
+    --green:#1d5c33; --green-deep:#123d22; --green-bright:#2e8b4f;
+    --orange:#e07b16; --orange-bright:#f59b23; --gold:#f4b41a;
+    --soil:#7a4a28; --soil-dark:#5d3719; --line:#dce8d8;
+    --sky1:#bfe8f7; --sky2:#e8f7e2; --shadow:0 10px 30px rgba(18,61,34,.16);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#eaf5e6; --ink-soft:#b9d3b2; --paper:#12241a; --card:#1a3324;
+      --line:#2c4d36; --sky1:#0e2a3a; --sky2:#14301f;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 340px,var(--paper) 640px);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit; cursor:pointer; min-height:36px}
+  button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange-bright); outline-offset:2px}
+  .wrap{max-width:1160px; margin:0 auto; padding:14px 14px 34px}
+
+ s Tatrami ---------- */
+  /* ---------- Scéna s Tatrami ---------- */
+  .scene{
+    position:relative; overflow:hidden; border-radius:26px; box-shadow:var(--shadow);
+    background:linear-gradient(180deg,#8fd4f2 0%,#cdeffd 46%,#dff3cf 78%,#b7e39a 100%);
+    min-height:172px; padding:20px 22px 64px; isolation:isolate;
+    transition:background 1s ease;
+  }
+  .scene[data-season="1"]{background:linear-gradient(180deg,#5ec2f0 0%,#bdeaff 45%,#e6f7c9 78%,#a5dd7e 100%)}
+  .scene[data-season="2"]{background:linear-gradient(180deg,#f2b879 0%,#fbd9a8 45%,#f3e3b8 78%,#d9b96a 100%)}
+  .scene[data-season="3"]{background:linear-gradient(180deg,#7fa8c9 0%,#c3d9ea 45%,#eef4f8 78%,#ffffff 100%)}
+  @media (prefers-color-scheme: dark){
+    .scene{background:linear-gradient(180deg,#0d2b3d 0%,#17402e 60%,#1d4d2c 100%)}
+    .scene[data-season="1"]{background:linear-gradient(180deg,#0a3049 0%,#155233 60%,#1f5c33 100%)}
+    .scene[data-season="2"]{background:linear-gradient(180deg,#3d2a3f 0%,#6b3d2a 60%,#7a5426 100%)}
+    .scene[data-season="3"]{background:linear-gradient(180deg,#16283d 0%,#2c4356 60%,#49606e 100%)}
+  }
+  .scene .mountains{position:absolute; left:0; right:0; bottom:0; width:100%; height:96px; z-index:0}
+  .scene .sun{
+    position:absolute; top:16px; right:86px; width:52px; height:52px; border-radius:50%;
+    background:radial-gradient(circle at 38% 38%,#fff3b0,#ffd93b 65%,#f4b41a);
+    box-shadow:0 0 0 10px rgba(255,217,59,.25),0 0 44px rgba(255,201,40,.75); z-index:0;
+    animation:sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .cloud{position:absolute; z-index:0; opacity:.92; animation:drift linear infinite}
+  .cloud svg{display:block}
+  @keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(46px)}}
+  .scene-inner{position:relative; z-index:2; display:flex; justify-content:space-between; gap:14px; align-items:flex-start}
+  .scene h1{
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-weight:800; margin:0; line-height:.98;
+    font-size:clamp(34px,6vw,56px); color:var(--green-deep); letter-spacing:.2px;
+    text-shadow:0 2px 0 rgba(255,255,255,.55);
+  }
+  @media (prefers-color-scheme: dark){ .scene h1{color:#eaf7df; text-shadow:0 2px 10px rgba(0,0,0,.5)} }
+  .scene h1 .accent{color:var(--orange)}
+  .scene .subtitle{margin:8px 0 0; font-weight:800; color:#2c5236; font-size:clamp(13px,2.4vw,16px); max-width:520px}
+  @media (prefers-color-scheme: dark){ .scene .subtitle{color:#cfe6c4} }
+  .season-badge{
+    display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:6px 13px;
+    background:rgba(18,61,34,.88); color:#fff; border-radius:999px; font-weight:900; font-size:13px;
+  }
+  .season-badge .dot{width:10px;height:10px;border-radius:50%;background:#8fe388;box-shadow:0 0 8px #8fe388}
+  .scene[data-season="1"] .season-badge .dot{background:#ffd93b;box-shadow:0 0 8px #ffd93b}
+  .scene[data-season="2"] .season-badge .dot{background:#f59b23;box-shadow:0 0 8px #f59b23}
+  .scene[data-season="3"] .season-badge .dot{background:#dff2ff;box-shadow:0 0 8px #dff2ff}
+  .scene-tools{display:flex; gap:8px; flex:none}
+  .icon-btn{
+    width:42px; height:42px; border-radius:14px; border:2px solid rgba(255,255,255,.75);
+    background:rgba(255,255,255,.85); color:var(--green-deep); font-size:19px; font-weight:900;
+    display:grid; place-items:center; box-shadow:0 4px 12px rgba(18,61,34,.2); padding:0;
+  }
+  .icon-btn:active{transform:scale(.94)}
+  .bee{position:absolute; z-index:3; width:38px; height:38px; pointer-events:none; opacity:0}
+  .bee.fly{animation:beeFly 3.4s ease-in-out forwards}
+  @keyframes beeFly{
+    0%{opacity:0; transform:translate(-40px,26px) rotate(-8deg)}
+    15%{opacity:1}
+    45%{transform:translate(38vw,-14px) rotate(7deg)}
+    75%{transform:translate(68vw,30px) rotate(-6deg)}
+    100%{opacity:0; transform:translate(92vw,-6px) rotate(4deg)}
+  }
+
+  /* ---------- Štatistiky ---------- */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0}
+  .stat{
+    background:var(--card); border:1.5px solid var(--line); border-radius:16px;
+    padding:9px 13px; display:flex; align-items:center; gap:10px; box-shadow:0 4px 14px rgba(18,61,34,.07);
+    min-width:0;
+  }
+  .stat .ico{width:34px;height:34px;flex:none;display:grid;place-items:center}
+  .stat .ico svg{width:32px;height:32px}
+  .stat .lab{font-size:11px; font-weight:900; letter-spacing:.6px; text-transform:uppercase; color:var(--ink-soft); line-height:1.1}
+  .stat .val{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:21px; font-weight:800; line-height:1.05; white-space:nowrap}
+  .energy-bar{height:7px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:3px; width:100%}
+  .energy-fill{height:100%; border-radius:99px; background:linear-gradient(90deg,#57c256,#2e8b4f); transition:width .45s ease}
+  .energy-fill.low{background:linear-gradient(90deg,#f59b23,#e07b16)}
+
+  /* ---------- Rozloženie hry ---------- */
+  .game{display:grid; grid-template-columns:minmax(0,1fr) 348px; grid-template-areas:"board orders" "board tools"; gap:14px; align-items:start}
+  .board-card{grid-area:board}
+  .orders-card{grid-area:orders}
+  .tools-card{grid-area:tools}
+  .card{background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px}
+  .card h2{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:21px; margin:0 0 4px; font-weight:800}
+  .card .hint{margin:0 0 12px; color:var(--ink-soft); font-size:13.5px; font-weight:700; line-height:1.45}
+
+  /* ---------- Záhon ---------- */
+  .board-wrap{position:relative; border-radius:18px; padding:12px;
+    background:
+      radial-gradient(circle at 12% 8%,rgba(255,255,255,.35),transparent 42%),
+      linear-gradient(160deg,#3f9e57,#256b3a 55%,#1a5229);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -14px 28px rgba(0,0,0,.22);
+  }
+  .board{display:grid; grid-template-columns:repeat(5,1fr); gap:9px; position:relative; z-index:1}
+  .tile{
+    position:relative; aspect-ratio:1/1; border:none; border-radius:16px; padding:4px 2px 16px;
+    background:
+      radial-gradient(ellipse 72% 46% at 50% 88%,rgba(0,0,0,.34),transparent 70%),
+      radial-gradient(circle at 30% 24%,#96603a,#7a4a28 55%,#5d3719);
+    box-shadow:inset 0 3px 0 rgba(255,220,180,.28), inset 0 -8px 14px rgba(0,0,0,.35), 0 4px 8px rgba(0,0,0,.22);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .tile::before,.tile::after{
+    content:""; position:absolute; width:16px; height:9px; border-radius:50% 50% 0 0;
+    background:repeating-linear-gradient(90deg,#57c256 0 3px,transparent 3px 6px);
+    opacity:.85; pointer-events:none;
+  }
+  .tile::before{left:3px; bottom:2px; transform:rotate(-9deg)}
+  .tile::after{right:3px; bottom:2px; transform:rotate(9deg)}
+  .tile .hole{
+    width:34%; height:20%; border-radius:50%;
+    background:radial-gradient(ellipse at center,#3d2410 30%,#54331a 72%,transparent 78%);
+    opacity:.8;
+  }
+  .tile .art{width:92%; height:92%; pointer-events:none; filter:drop-shadow(0 4px 4px rgba(0,0,0,.28))}
+  .tile .art[data-level="1"]{transform:scale(1.5) translateY(7%)}
+  .tile .art[data-level="2"]{transform:scale(1.18)}
+  .tile .art svg{width:100%; height:100%; display:block}
+  .tile .name{
+    position:absolute; left:50%; bottom:4px; transform:translateX(-50%);
+    font-size:10px; font-weight:900; color:#fff; background:rgba(23,48,29,.72);
+    padding:1.5px 7px; border-radius:99px; white-space:nowrap; pointer-events:none; max-width:96%;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .tile .pips{position:absolute; top:5px; right:6px; display:flex; gap:2px; pointer-events:none}
+  .tile .pips i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.35)}
+  .tile .pips i.on{background:var(--gold); box-shadow:0 0 5px rgba(244,180,26,.9)}
+  .tile.selected{transform:translateY(-5px) scale(1.05); box-shadow:0 0 0 3px var(--gold),0 12px 20px rgba(0,0,0,.35); z-index:2}
+  .tile.match{box-shadow:0 0 0 3px rgba(87,194,86,.95),0 0 18px rgba(87,194,86,.75), inset 0 -8px 14px rgba(0,0,0,.35)}
+  .tile.tool-target{box-shadow:0 0 0 3px var(--orange-bright),0 0 16px rgba(245,155,35,.8)}
+  .tile.pop .art{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .tile.shake{animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .slug{
+    position:absolute; right:-2px; bottom:12px; width:44%; max-width:46px; z-index:3;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); animation:slugWiggle 1.1s ease-in-out infinite;
+    pointer-events:none;
+  }
+  .slug svg{width:100%; display:block}
+  @keyframes slugWiggle{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(-5px) rotate(2deg)}}
+  .slug-hp{position:absolute; right:4px; bottom:52px; z-index:3; display:flex; gap:2px; pointer-events:none}
+  .slug-hp i{width:14px;height:5px;border-radius:99px;background:#e4572e;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .slug-hp i.off{background:rgba(255,255,255,.4)}
+  .particle{position:absolute; z-index:5; pointer-events:none; border-radius:60% 0 60% 0}
+  .float-text{
+    position:absolute; z-index:6; pointer-events:none; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-weight:800;
+    color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.45); font-size:19px; transform:translate(-50%,-50%);
+    white-space:nowrap;
+  }
+  .rain{position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden; border-radius:18px}
+  .rain i{
+    position:absolute; top:-14px; width:2.5px; height:15px; border-radius:99px;
+    background:linear-gradient(180deg,transparent,#bfe6ff); animation:rainFall .62s linear forwards;
+  }
+  @keyframes rainFall{to{transform:translateY(560px)}}
+  .combo{
+    position:absolute; top:10px; left:50%; transform:translate(-50%,-8px); z-index:7;
+    background:linear-gradient(90deg,var(--orange),var(--orange-bright)); color:#fff;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-weight:800; font-size:17px; padding:5px 16px; border-radius:99px;
+    box-shadow:0 8px 20px rgba(224,123,22,.45); opacity:0; pointer-events:none; transition:all .25s ease;
+  }
+  .combo.show{opacity:1; transform:translate(-50%,0)}
+
+  .plant-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px}
+  .big-btn{
+    border:none; border-radius:17px; padding:12px 12px 10px; color:#fff; text-align:left;
+    display:flex; align-items:center; gap:11px; box-shadow:0 8px 18px rgba(18,61,34,.28);
+    transition:transform .13s ease, filter .13s ease;
+  }
+  .big-btn:active{transform:scale(.97)}
+  .big-btn:disabled{filter:grayscale(.55) brightness(.82); cursor:not-allowed}
+  .big-btn .b-ico{width:44px;height:44px;flex:none;background:rgba(255,255,255,.2);border-radius:13px;display:grid;place-items:center}
+  .big-btn .b-ico svg{width:38px;height:38px; transform:scale(1.55) translateY(-16%)}
+  .big-btn .b-ico{overflow:hidden}
+  .big-btn .b-title{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:18px; font-weight:800; line-height:1.05; display:block}
+  .big-btn .b-sub{font-size:12px; font-weight:800; opacity:.92; display:block; margin-top:2px}
+  .btn-plant{background:linear-gradient(140deg,#2e8b4f,#1d5c33)}
+  .btn-stone{background:linear-gradient(140deg,#8a7a68,#5f5245)}
+  .board-tip{margin:11px 2px 0; font-size:13px; font-weight:800; color:var(--ink-soft); text-align:center; line-height:1.45}
+  .board-tip b{color:var(--orange)}
+
+  /* ---------- Objednávky ---------- */
+  .orders{display:flex; flex-direction:column; gap:10px}
+  .order{
+    border:1.5px solid var(--line); border-radius:17px; padding:12px; background:var(--paper);
+    transition:border-color .2s ease, box-shadow .2s ease; position:relative; overflow:hidden;
+  }
+  .order.ready{border-color:#57c256; box-shadow:0 0 0 2px rgba(87,194,86,.35),0 8px 18px rgba(46,139,79,.18)}
+  .order-head{display:flex; gap:10px; align-items:center}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-weight:800;color:#fff;font-size:17px;
+    box-shadow:inset 0 -4px 8px rgba(0,0,0,.22);
+  }
+  .order-who{font-weight:900; font-size:14.5px; line-height:1.2}
+  .order-from{font-size:12px; font-weight:800; color:var(--ink-soft)}
+  .order-items{display:flex; align-items:center; gap:8px; margin:10px 0}
+  .order-item{
+    display:flex; align-items:center; gap:7px; background:var(--card); border:1.5px dashed var(--line);
+    border-radius:13px; padding:5px 10px 5px 5px; font-weight:900; font-size:13px;
+  }
+  .order-item .oi-art{width:38px;height:38px}
+  .order-item .oi-art svg{width:100%;height:100%}
+  .order-item.have{border-style:solid; border-color:#57c256; background:rgba(87,194,86,.12)}
+  .order-item .tick{color:#2e8b4f; font-weight:900}
+  .order-foot{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .reward{font-weight:900; font-size:13.5px; color:var(--ink-soft)}
+  .reward b{color:#b97a06; font-size:15px}
+  @media (prefers-color-scheme: dark){ .reward b{color:var(--gold)} }
+  .deliver-btn{
+    border:none; border-radius:12px; padding:9px 18px; font-weight:900; font-size:14.5px; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 6px 14px rgba(224,123,22,.35); transition:transform .13s ease;
+  }
+  .deliver-btn:active{transform:scale(.96)}
+  .deliver-btn:disabled{background:#b9c4b4; box-shadow:none; cursor:not-allowed; color:#eef3ea}
+
+  /* ---------- Nástroje ---------- */
+  .tools{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+  .tool{
+    border:1.5px solid var(--line); border-radius:16px; padding:10px 8px 9px; text-align:center;
+    background:var(--paper); position:relative; transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .tool.active{border-color:var(--orange-bright); box-shadow:0 0 0 2px rgba(245,155,35,.45)}
+  .tool .t-ico{width:46px;height:46px;margin:0 auto}
+  .tool .t-ico svg{width:100%;height:100%}
+  .tool .t-name{font-weight:900; font-size:13.5px; line-height:1.15; margin-top:3px}
+  .tool .t-desc{font-size:11px; font-weight:700; color:var(--ink-soft); line-height:1.3; min-height:28px; margin:2px 0 7px}
+  .tool .count{
+    position:absolute; top:7px; right:7px; min-width:23px; height:23px; padding:0 6px; border-radius:99px;
+    background:var(--green); color:#fff; font-weight:900; font-size:12.5px; display:grid; place-items:center;
+  }
+  .tool .count.zero{background:#a9b8a4}
+  .tool-use,.tool-buy{
+    width:100%; border:none; border-radius:10px; font-weight:900; font-size:12.5px; padding:7px 4px;
+  }
+  .tool-use{background:var(--green); color:#fff; margin-bottom:5px}
+  .tool-use:disabled{background:#b9c4b4; cursor:not-allowed}
+  .tool-buy{background:transparent; color:#b97a06; border:1.5px solid var(--gold)}
+  @media (prefers-color-scheme: dark){ .tool-buy{color:var(--gold)} }
+  .tool-buy:disabled{opacity:.45; cursor:not-allowed}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,80px); z-index:60; max-width:min(92vw,480px);
+    background:var(--green-deep); color:#fff; font-weight:800; font-size:14.5px; line-height:1.4;
+    padding:12px 18px; border-radius:16px; box-shadow:0 14px 34px rgba(0,0,0,.35);
+    transition:transform .35s cubic-bezier(.2,1.3,.4,1); text-align:center; pointer-events:none;
+  }
+  .toast.show{transform:translate(-50%,0)}
+
+  /* ---------- Overlay ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:80; display:grid; place-items:center; padding:16px;
+    background:rgba(10,32,18,.62); backdrop-filter:blur(5px);
+  }
+  .overlay[hidden]{display:none}
+  .modal{
+    background:var(--card); border-radius:26px; max-width:520px; width:100%; padding:26px 24px 22px;
+    box-shadow:0 30px 70px rgba(0,0,0,.4); text-align:center; max-height:92vh; overflow:auto;
+    animation:modalIn .4s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes modalIn{from{transform:translateY(26px) scale(.96); opacity:0}to{transform:none; opacity:1}}
+  .modal .m-art{width:150px; margin:0 auto 4px}
+  .modal .m-art svg{width:100%; display:block}
+  .modal h2{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:30px; margin:4px 0 6px; line-height:1.1}
+  .modal p{color:var(--ink-soft); font-weight:700; line-height:1.55; margin:0 0 14px; font-size:15px}
+  .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:14px 0 18px; text-align:center}
+  .step{background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:11px 8px}
+  .step .s-ico{width:52px;height:52px;margin:0 auto 5px}
+  .step .s-ico svg{width:100%;height:100%}
+  .step b{display:block; font-size:13.5px; line-height:1.25}
+  .step span{font-size:11.5px; font-weight:700; color:var(--ink-soft); line-height:1.35; display:block; margin-top:3px}
+  .start-btn{
+    border:none; border-radius:16px; padding:15px 34px; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:20px;
+    font-weight:800; color:#fff; background:linear-gradient(140deg,#2e8b4f,#1d5c33);
+    box-shadow:0 12px 26px rgba(29,92,51,.4); transition:transform .13s ease;
+  }
+  .start-btn:active{transform:scale(.96)}
+  .modal .ghost-btn{
+    display:block; margin:11px auto 0; background:none; border:none; font-weight:900;
+    color:var(--ink-soft); font-size:14px; padding:8px 14px;
+  }
+  .modal .ghost-btn[hidden]{display:none}
+  .win-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:14px 0 18px}
+  .win-stat{background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:11px 6px}
+  .win-stat .w-val{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:24px; font-weight:800; line-height:1}
+  .win-stat .w-lab{font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:var(--ink-soft); margin-top:4px}
+
+  /* ---------- Päta ---------- */
+  @media (prefers-color-scheme: dark){ .signature{color:#9fd8a8} }
+
+  @media (max-width:900px){
+    .game{grid-template-columns:minmax(0,1fr); grid-template-areas:"orders" "board" "tools"}
+    .orders{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+    .order{padding:9px 8px}
+    .avatar{display:none}
+    .order-who{font-size:12px}
+    .order-from{font-size:10.5px}
+    .order-items{flex-direction:column; align-items:stretch; gap:5px; margin:8px 0}
+    .order-item{font-size:10.5px; padding:4px 6px 4px 4px; gap:5px; flex-wrap:wrap; line-height:1.25}
+    .order-item .oi-art{width:30px;height:30px;flex:none}
+    .order-foot{flex-direction:column; align-items:stretch; gap:6px}
+    .reward{font-size:11.5px; text-align:center}
+    .deliver-btn{padding:8px 6px; font-size:13px; width:100%}
+  }
+  @media (max-width:560px){
+    .wrap{padding:10px 10px 30px}
+    .scene{padding:16px 16px 58px; min-height:150px}
+    .scene .sun{right:64px; width:40px; height:40px; top:12px}
+    .stats{grid-template-columns:repeat(2,1fr); gap:8px}
+    .card{padding:13px}
+    .board{gap:6px}
+    .board-wrap{padding:8px}
+    .tile{border-radius:12px; padding-bottom:14px}
+    .tile .name{font-size:8px; padding:1px 4px; letter-spacing:-.2px}
+    .big-btn{padding:10px 10px 9px; gap:8px}
+    .big-btn .b-ico{width:38px;height:38px}
+    .big-btn .b-title{font-size:15.5px}
+    .steps{grid-template-columns:1fr; text-align:left}
+    .step{display:flex; gap:12px; align-items:center; padding:9px 12px}
+    .step .s-ico{margin:0; flex:none; width:46px; height:46px}
+    .tools{gap:7px}
+    .tool .t-desc{min-height:40px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="scene" id="scene" data-season="0">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="cloud" style="top:14px;left:34%;animation-duration:26s" aria-hidden="true">
+      <svg width="96" height="34" viewBox="0 0 96 34"><g fill="#ffffff"><ellipse cx="30" cy="24" rx="26" ry="11"/><ellipse cx="54" cy="16" rx="22" ry="14"/><ellipse cx="74" cy="25" rx="20" ry="9"/></g></svg>
+    </div>
+    <div class="cloud" style="top:44px;left:6%;animation-duration:34s" aria-hidden="true">
+      <svg width="66" height="24" viewBox="0 0 66 24"><g fill="#ffffff" opacity=".85"><ellipse cx="22" cy="17" rx="19" ry="8"/><ellipse cx="40" cy="11" rx="16" ry="10"/></g></svg>
+    </div>
+    <svg class="mountains" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 L150 34 L250 84 L390 12 L520 78 L640 26 L770 88 L900 18 L1030 80 L1200 40 L1200 120 Z" fill="#5d84a6" opacity=".55"/>
+      <path d="M390 12 L428 38 L404 44 L388 34 L368 44 Z" fill="#ffffff" opacity=".95"/>
+      <path d="M900 18 L934 42 L912 48 L898 38 L880 47 Z" fill="#ffffff" opacity=".95"/>
+      <path d="M0 120 L0 92 Q220 58 460 86 T900 82 T1200 88 L1200 120 Z" fill="#2e7d45"/>
+      <path d="M0 120 L0 106 Q300 84 620 102 T1200 102 L1200 120 Z" fill="#1d5c33"/>
+      <g fill="#123d22">
+        <path d="M70 108 l9-24 9 24 z"/><path d="M96 110 l7-18 7 18 z"/>
+        <path d="M1060 106 l9-24 9 24 z"/><path d="M1090 109 l7-18 7 18 z"/>
+        <path d="M540 112 l7-17 7 17 z"/>
+      </g>
+      <g>
+        <circle cx="180" cy="108" r="4" fill="#fff"/><circle cx="186" cy="108" r="2" fill="#f4b41a"/>
+        <circle cx="760" cy="110" r="4" fill="#f7a8c4"/><circle cx="766" cy="110" r="2" fill="#fff"/>
+        <circle cx="980" cy="107" r="4" fill="#fff"/><circle cx="986" cy="107" r="2" fill="#f4b41a"/>
+        <circle cx="330" cy="111" r="4" fill="#c9a7eb"/><circle cx="336" cy="111" r="2" fill="#fff"/>
+      </g>
+    </svg>
+    <div class="bee" id="bee" aria-hidden="true">
+      <svg viewBox="0 0 60 60"><ellipse cx="24" cy="18" rx="13" ry="8" fill="#dff2ff" opacity=".9" transform="rotate(-24 24 18)"/><ellipse cx="40" cy="16" rx="12" ry="7" fill="#dff2ff" opacity=".75" transform="rotate(20 40 16)"/><ellipse cx="30" cy="36" rx="17" ry="14" fill="#f4b41a"/><path d="M22 24 q-3 12 0 24 M33 22 q-3 14 0 28" stroke="#3a2c14" stroke-width="6" fill="none"/><circle cx="44" cy="33" r="2.6" fill="#3a2c14"/><path d="M42 40 q4 3 8 0" stroke="#3a2c14" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+    </div>
+    <div class="scene-inner">
+      <div>
+        <h1>Malá <span class="accent">Záhrada</span></h1>
+        <p class="subtitle">Zasaď, spoj a rozkvitni záhradu pod Tatrami. Plň objednávky zákazníkov z Kežmarku a okolia — od semienka až po kráľovskú čemericu.</p>
+        <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar · objednávka 0 / 16</span></span>
+      </div>
+      <div class="scene-tools">
+        <button class="icon-btn" id="soundBtn" aria-label="Vypnúť zvuk" title="Zvuk">♪</button>
+        <button class="icon-btn" id="helpBtn" aria-label="Ako hrať" title="Ako hrať">?</button>
+        <button class="icon-btn" id="restartBtn" aria-label="Začať odznova" title="Odznova">↻</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Stav hry">
+    <div class="stat">
+      <span class="ico"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#f4b41a"/><circle cx="24" cy="24" r="15" fill="#ffd93b"/><text x="24" y="31" text-anchor="middle" font-size="19" font-weight="900" fill="#8a5a00" font-family="Arial,sans-serif">€</text></svg></span>
+      <div><div class="lab">Mince</div><div class="val" id="coinsVal">0</div></div>
+    </div>
+    <div class="stat">
+      <span class="ico"><svg viewBox="0 0 48 48"><path d="M24 42 C10 32 8 16 12 6 C24 8 36 16 37 30 C37 40 30 44 24 42Z" fill="#2e8b4f"/><path d="M15 38 C20 28 28 18 35 11" stroke="#b7e39a" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>
+      <div style="flex:1;min-width:0">
+        <div class="lab">Energia</div>
+        <div class="val" id="energyVal">0</div>
+        <div class="energy-bar"><div class="energy-fill" id="energyFill" style="width:50%"></div></div>
+      </div>
+    </div>
+    <div class="stat">
+      <span class="ico"><svg viewBox="0 0 48 48"><path d="M24 4 l5.5 12.5 L43 18 l-10 9.5 2.6 13.5 L24 34.5 12.4 41 15 27.5 5 18 l13.5-1.5Z" fill="#f59b23"/><path d="M24 10 l3.4 7.8 8.4 1-6.2 5.9 1.6 8.4L24 28.8l-7.2 4.3 1.6-8.4-6.2-5.9 8.4-1Z" fill="#ffd93b"/></svg></span>
+      <div><div class="lab">Skóre</div><div class="val" id="scoreVal">0</div></div>
+    </div>
+    <div class="stat">
+      <span class="ico"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="27" rx="5" fill="#c96a12"/><path d="M7 20 h34" stroke="#a3540d" stroke-width="3"/><path d="M17 12 v-3 a7 7 0 0 1 14 0 v3" stroke="#7a4a28" stroke-width="4" fill="none"/><circle cx="24" cy="29" r="5" fill="#ffd93b"/></svg></span>
+      <div><div class="lab">Objednávky</div><div class="val" id="ordersVal">0 / 16</div></div>
+    </div>
+  </section>
+
+  <main class="game">
+    <section class="card board-card" aria-label="Záhon">
+      <h2>Tvoj záhon</h2>
+      <p class="hint">Ťukni na rastlinu a potom na rovnakú — spoja sa do väčšej. Dve margarétky dajú hortenziu, dve hortenzie čemericu…</p>
+      <div class="board-wrap" id="boardWrap">
+        <div class="combo" id="comboBadge">Kombo ×2</div>
+        <div class="board" id="board"></div>
+      </div>
+      <div class="plant-actions">
+        <button class="big-btn btn-plant" id="plantBtn">
+          <span class="b-ico" id="plantIco"></span>
+          <span><span class="b-title">Zasadiť semienko</span><span class="b-sub">stojí 1 energiu</span></span>
+        </button>
+        <button class="big-btn btn-stone" id="stoneBtn">
+          <span class="b-ico" id="stoneIco"></span>
+          <span><span class="b-title">Položiť kameň</span><span class="b-sub">stojí 1 energiu · až po gabión</span></span>
+        </button>
+      </div>
+      <p class="board-tip" id="boardTip">Tip: rastlinu presunieš ťuknutím na prázdny záhon. Pozor na <b>slimáka</b> — zažeň ho tromi ťuknutiami, inak ti rastlinu ožerie!</p>
+    </section>
+
+    <section class="card orders-card" aria-label="Objednávky zákazníkov">
+      <h2>Objednávky zákazníkov</h2>
+      <p class="hint">Vypestuj, čo si zákazníci želajú, a odošli im to. Zelené políčka svietia aj na záhone.</p>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <section class="card tools-card" aria-label="Záhradné náradie">
+      <h2>Náradie</h2>
+      <p class="hint">Krhla rastlinu posunie o úroveň vyššie, lopata uvoľní záhon a slnko dobije energiu.</p>
+      <div class="tools" id="tools"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="startOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="m-art" id="startArt"></div>
+    <h2 id="startTitle">Vitaj v Malej Záhrade!</h2>
+    <p>Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov. Zvládneš prejsť všetkými štyrmi ročnými obdobiami?</p>
+    <div class="steps">
+      <div class="step"><div class="s-ico" data-art="flower1"></div><div><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu. Energia sa sama dopĺňa.</span></div></div>
+      <div class="step"><div class="s-ico" data-art="flower4"></div><div><b>2. Spájaj</b><span>Dve rovnaké rastliny spojíš ťuknutím na obe. Vznikne väčšia a krajšia.</span></div></div>
+      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli</b><span>Splň objednávky, zbieraj mince a dôjdi až ku kráľovskej čemerici.</span></div></div>
+    </div>
+    <button class="start-btn" id="startBtn">Začať hrať</button>
+    <button class="ghost-btn" id="startCloseBtn" hidden>Zavrieť a pokračovať v hre</button>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="m-art" id="winArt"></div>
+    <h2 id="winTitle">Záhrada roka!</h2>
+    <p>Prešiel si jarou, letom, jeseňou aj zimou a splnil všetkých 16 objednávok. Tvoja malá záhrada pod Tatrami je oficiálne najkrajšia v Kežmarku.</p>
+    <div class="win-stats">
+      <div class="win-stat"><div class="w-val" id="winScore">0</div><div class="w-lab">Skóre</div></div>
+      <div class="win-stat"><div class="w-val" id="winCoins">0</div><div class="w-lab">Mincí</div></div>
+      <div class="win-stat"><div class="w-val" id="winMerges">0</div><div class="w-lab">Spojení</div></div>
+    </div>
+    <button class="start-btn" id="continueBtn">Hrať ďalej bez konca</button>
+    <button class="ghost-btn" id="winRestartBtn">Začať novú záhradu</button>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= Dáta ================= */
+var FLOWER_NAMES = ["","Semienko","Klíčok","Sadenica","Margarétka","Hortenzia","Čemerica","Kráľovská čemerica"];
+var STONE_NAMES  = ["","Kamienok","Okruhliak","Šľapák","Gabión","Skalka s fontánou"];
+var MAX_LEVEL = { flower:7, stone:5 };
+var REWARD = {
+  flower:[0,4,10,24,52,115,250,520],
+  stone:[0,5,13,34,85,190]
+};
+var SEASONS = ["Jar","Leto","Jeseň","Zima"];
+var CUSTOMERS = [
+  ["Pani Anna","Kežmarok","#c9577a"],["Záhradkár Peter","Poprad","#2e7d9e"],
+  ["Pani Mária","Spišská Belá","#7a5aa6"],["Pán Jozef","Vrbov","#4a7c59"],
+  ["Pani Eva","Ľubica","#d9822b"],["Mladomanželia K.","Kežmarok","#b0526b"],
+  ["Pán Milan","Tvarožná","#5b7d4f"],["Pani Zuzana","Huncovce","#3f8f7a"],
+  ["Babka Ruženka","Kežmarok","#a65a8a"],["Pán Tomáš","Veľká Lomnica","#4468a8"],
+  ["Pani Katarína","Stará Lesná","#c96a12"],["Záhradkárka Lucia","Mlynčeky","#6b9e3f"]
+];
+var TOOL_DEFS = [
+  { id:"water", name:"Krhla", desc:"Rastlina povyrastie o úroveň", price:25 },
+  { id:"spade", name:"Lopata", desc:"Odstráni vec zo záhona", price:15 },
+  { id:"sun",   name:"Slnko", desc:"Okamžite +12 energie", price:20 }
+];
+
+/* ================= Obrázky (SVG) ================= */
+function petals(cx,cy,r,n,fill,inner){
+  var s="",i,a,x,y;
+  for(i=0;i<n;i++){
+    a=(Math.PI*2*i)/n;
+    x=cx+Math.cos(a)*r; y=cy+Math.sin(a)*r;
+    s+='<ellipse cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" rx="'+(r*0.62).toFixed(1)+'" ry="'+(r*0.34).toFixed(1)+
+       '" fill="'+fill+'" transform="rotate('+(a*180/Math.PI).toFixed(0)+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>';
+  }
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*0.52).toFixed(1)+'" fill="'+inner+'"/>';
+  return s;
+}
+function leaf(x,y,rot,scale,fill){
+  return '<path d="M0 0 Q14 -16 30 -14 Q28 4 8 8 Q0 6 0 0Z" fill="'+fill+'" transform="translate('+x+' '+y+') rotate('+rot+') scale('+scale+')"/>';
+}
+function flowerArt(level){
+  switch(level){
+    case 1: return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="80" rx="34" ry="13" fill="#5d3719"/><ellipse cx="50" cy="75" rx="28" ry="11" fill="#7a4a28"/>'+
+      '<ellipse cx="38" cy="72" rx="7" ry="5" fill="#d9b380" transform="rotate(-24 38 72)"/><ellipse cx="53" cy="69" rx="7" ry="5" fill="#e8c893" transform="rotate(14 53 69)"/><ellipse cx="64" cy="74" rx="6" ry="4.4" fill="#c9a068" transform="rotate(-10 64 74)"/>'+
+      '<circle cx="30" cy="79" r="2.4" fill="#96603a"/><circle cx="72" cy="80" r="2.4" fill="#96603a"/></svg>';
+    case 2: return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="86" rx="30" ry="10" fill="#5d3719"/><path d="M50 86 C50 68 50 56 50 44" stroke="#2e8b4f" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+      leaf(50,46,-158,1.05,"#3fae5c")+leaf(50,46,-22,1.05,"#57c256")+
+      '<circle cx="50" cy="42" r="4" fill="#8fe388"/></svg>';
+    case 3: return '<svg viewBox="0 0 100 100"><path d="M28 58 h44 l-5 32 a4 4 0 0 1 -4 3 H37 a4 4 0 0 1 -4-3Z" fill="#c96a3a"/><rect x="24" y="50" width="52" height="11" rx="4" fill="#a8542a"/><ellipse cx="50" cy="52" rx="22" ry="5" fill="#5d3719"/>'+
+      '<path d="M50 52 C50 40 50 32 50 24" stroke="#2e8b4f" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
+      leaf(50,30,-165,1.15,"#2e8b4f")+leaf(50,30,-15,1.15,"#3fae5c")+leaf(50,22,-120,0.95,"#57c256")+leaf(50,22,-60,0.95,"#3fae5c")+'</svg>';
+    case 4: return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="28" ry="8" fill="#5d3719"/><path d="M50 90 C48 70 47 56 46 42 M50 90 C56 74 62 64 68 56" stroke="#2e8b4f" stroke-width="4.5" fill="none" stroke-linecap="round"/>'+
+      leaf(49,72,-168,1.0,"#2e8b4f")+leaf(50,80,-12,0.9,"#3fae5c")+
+      petals(45,32,15,10,"#ffffff","#f4b41a")+petals(70,50,9,8,"#ffffff","#f4b41a")+'</svg>';
+    case 5: {
+      var s='<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="32" ry="8" fill="#5d3719"/>';
+      s+='<circle cx="30" cy="72" r="17" fill="#256b3a"/><circle cx="52" cy="78" r="19" fill="#2e8b4f"/><circle cx="72" cy="72" r="16" fill="#256b3a"/>';
+      var clusters=[[34,44,"#7fb2e8"],[58,34,"#f2a7c3"],[74,54,"#b79ae0"],[44,60,"#f7c3d8"]];
+      clusters.forEach(function(c){
+        var pts=[[0,-9],[-9,-3],[9,-3],[-6,6],[6,6],[0,1]];
+        pts.forEach(function(p){ s+='<circle cx="'+(c[0]+p[0])+'" cy="'+(c[1]+p[1])+'" r="7.5" fill="'+c[2]+'"/>'; });
+        s+='<circle cx="'+c[0]+'" cy="'+(c[1]-2)+'" r="2.4" fill="#fff" opacity=".85"/>';
+      });
+      return s+'</svg>';
+    }
+    case 6: case 7: {
+      var royal = level===7;
+      var s='<svg viewBox="0 0 100 100"><ellipse cx="50" cy="91" rx="32" ry="8" fill="#4a2f18"/>';
+      s+=leaf(50,88,-175,1.25,"#1d4d2c")+leaf(50,88,-5,1.25,"#256b3a")+leaf(50,90,-140,1.1,"#2e6b3e")+leaf(50,90,-40,1.1,"#1d4d2c");
+      s+='<path d="M38 88 C36 68 34 56 30 46 M52 88 C52 64 52 48 52 36 M66 88 C68 68 70 58 74 48" stroke="#7a9e6e" stroke-width="4" fill="none" stroke-linecap="round"/>';
+      var cols = royal ? ["#e9d8ff","#ffffff","#f7c3d8"] : ["#ffffff","#e9d8ff","#d9c2f0"];
+      s+=petals(29,42,13,6,cols[0],"#f4b41a")+petals(52,30,15,6,cols[1],"#f4b41a")+petals(75,44,13,6,cols[2],"#f4b41a");
+      if(royal){
+        s+='<path d="M36 12 L42 2 L50 10 L58 2 L64 12 L62 19 H38Z" fill="#f4b41a" stroke="#c98a06" stroke-width="1.6"/><circle cx="50" cy="14.5" r="2.6" fill="#e4572e"/>';
+        s+='<path d="M16 22 l1.8 4.6 L22 28 l-4.2 1.6 L16 34 l-1.8-4.4L10 28l4.2-1.4Z" fill="#ffd93b"/><path d="M86 16 l1.5 3.8 3.5 1.2-3.5 1.4L86 26l-1.5-3.6L81 21l3.5-1.2Z" fill="#ffd93b"/>';
+      }
+      return s+'</svg>';
+    }
+  }
+  return "";
+}
+function stoneArt(level){
+  switch(level){
+    case 1: return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="86" rx="30" ry="8" fill="#5d3719"/><ellipse cx="50" cy="72" rx="24" ry="16" fill="#9a9186"/><ellipse cx="42" cy="65" rx="12" ry="7" fill="#c4bcb0"/><circle cx="60" cy="76" r="2.6" fill="#7d756a"/><circle cx="44" cy="80" r="2" fill="#7d756a"/></svg>';
+    case 2: return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="90" rx="32" ry="8" fill="#5d3719"/>'+
+      '<ellipse cx="36" cy="78" rx="19" ry="13" fill="#8d8478"/><ellipse cx="64" cy="78" rx="19" ry="13" fill="#a39a8c"/>'+
+      '<ellipse cx="50" cy="58" rx="20" ry="14" fill="#b5ab9c"/><ellipse cx="43" cy="52" rx="9" ry="5" fill="#d6cec0"/></svg>';
+    case 3: return '<svg viewBox="0 0 100 100"><path d="M8 92 Q50 78 92 92 L92 100 L8 100Z" fill="#3fae5c"/>'+
+      '<ellipse cx="50" cy="84" rx="34" ry="11" fill="#a39a8c"/><ellipse cx="50" cy="81" rx="34" ry="11" fill="#c4bcb0"/>'+
+      '<ellipse cx="50" cy="62" rx="26" ry="9" fill="#8d8478"/><ellipse cx="50" cy="59" rx="26" ry="9" fill="#b5ab9c"/>'+
+      '<ellipse cx="50" cy="44" rx="18" ry="7" fill="#a39a8c"/><ellipse cx="50" cy="42" rx="18" ry="7" fill="#d6cec0"/>'+
+      '<path d="M14 88 q2-9 6-11 M82 88 q-2-9-6-11" stroke="#2e8b4f" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>';
+    case 4: {
+      var s='<svg viewBox="0 0 100 100"><rect x="18" y="26" width="64" height="62" rx="4" fill="#6e6357"/>';
+      var cols=["#9a9186","#b5ab9c","#8d8478","#c4bcb0","#a89a86"];
+      var seed=7;
+      function rnd(){ seed=(seed*37+11)%97; return seed/97; }
+      for(var i=0;i<26;i++){
+        var x=24+rnd()*52, y=32+rnd()*50, r=5.5+rnd()*5;
+        s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+cols[i%cols.length]+'"/>';
+      }
+      s+='<g stroke="#4c443b" stroke-width="2.2">';
+      for(var gx=18;gx<=82;gx+=10.7) s+='<line x1="'+gx+'" y1="26" x2="'+gx+'" y2="88"/>';
+      for(var gy=26;gy<=88;gy+=12.4) s+='<line x1="18" y1="'+gy+'" x2="82" y2="'+gy+'"/>';
+      s+='</g><rect x="18" y="26" width="64" height="62" rx="4" fill="none" stroke="#3d362e" stroke-width="3.4"/>';
+      s+=leaf(34,26,-150,0.85,"#3fae5c")+leaf(62,26,-30,0.85,"#57c256")+petals(50,18,8,8,"#ffffff","#f4b41a");
+      return s+'</svg>';
+    }
+    case 5: return '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="38" ry="10" fill="#7fc4e8"/><ellipse cx="50" cy="86" rx="38" ry="10" fill="#a8dcf5"/>'+
+      '<path d="M22 84 q10-5 20 0 M58 88 q10-5 20 0" stroke="#ffffff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>'+
+      '<ellipse cx="32" cy="72" rx="17" ry="14" fill="#8d8478"/><ellipse cx="68" cy="72" rx="17" ry="14" fill="#9a9186"/>'+
+      '<ellipse cx="50" cy="56" rx="19" ry="15" fill="#b5ab9c"/><ellipse cx="50" cy="38" rx="13" ry="10" fill="#c4bcb0"/>'+
+      '<path d="M50 44 C50 58 50 68 50 82" stroke="#bfe6ff" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+      '<path d="M42 50 C40 62 40 72 42 82 M58 50 C60 62 60 72 58 82" stroke="#dff2ff" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+      petals(24,58,7,8,"#f7c3d8","#f4b41a")+petals(78,56,7,8,"#ffffff","#f4b41a")+leaf(74,80,-20,0.7,"#3fae5c")+'</svg>';
+  }
+  return "";
+}
+function itemArt(type,level){ return type==="flower" ? flowerArt(level) : stoneArt(level); }
+function itemName(type,level){ return type==="flower" ? FLOWER_NAMES[level] : STONE_NAMES[level]; }
+function slugArt(){
+  return '<svg viewBox="0 0 80 52"><path d="M6 44 Q4 30 22 27 L52 24 Q72 22 74 34 Q75 44 62 45 L14 46 Q7 46 6 44Z" fill="#c98a4b"/>'+
+  '<path d="M14 44 Q30 36 52 36 Q66 36 70 42" stroke="#a86a32" stroke-width="3.4" fill="none" stroke-linecap="round"/>'+
+  '<path d="M58 25 Q60 12 68 7 M66 24 Q71 13 77 10" stroke="#c98a4b" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="69" cy="7" r="4" fill="#3a2c14"/><circle cx="78" cy="10" r="3.4" fill="#3a2c14"/>'+
+  '<circle cx="63" cy="33" r="2.4" fill="#3a2c14"/><path d="M60 39 q4 3 8 1" stroke="#7a4a1e" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+}
+function toolArt(id){
+  if(id==="water") return '<svg viewBox="0 0 100 100"><path d="M34 34 h34 l4 44 a6 6 0 0 1 -6 6 H38 a6 6 0 0 1 -6-6Z" fill="#3f8fbf"/><path d="M34 34 L14 20 l-5 9 23 17Z" fill="#2e6f99"/><ellipse cx="11" cy="24" rx="8" ry="6" fill="#7fc4e8" transform="rotate(-32 11 24)"/><path d="M68 38 q18 4 14 24 q-3 14-14 16" stroke="#2e6f99" stroke-width="7" fill="none"/><path d="M40 26 q12-12 24 0" stroke="#2e6f99" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14 44 q-3 8 0 14 M24 48 q-3 8 0 14" stroke="#7fc4e8" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+  if(id==="spade") return '<svg viewBox="0 0 100 100"><rect x="44" y="8" width="12" height="20" rx="6" fill="#c96a3a"/><rect x="46.5" y="26" width="7" height="30" fill="#a8743f"/><path d="M50 54 C34 54 30 66 34 80 C37 90 44 95 50 95 C56 95 63 90 66 80 C70 66 66 54 50 54Z" fill="#9a9186"/><path d="M50 58 L50 90" stroke="#7d756a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  return '<svg viewBox="0 0 100 100"><g stroke="#f59b23" stroke-width="6" stroke-linecap="round"><path d="M50 6v12M50 82v12M6 50h12M82 50h12M19 19l8 8M73 73l8 8M81 19l-8 8M27 73l-8 8"/></g><circle cx="50" cy="50" r="24" fill="#ffd93b"/><circle cx="42" cy="46" r="3.2" fill="#8a5a00"/><circle cx="58" cy="46" r="3.2" fill="#8a5a00"/><path d="M40 57 q10 8 20 0" stroke="#8a5a00" stroke-width="3.6" fill="none" stroke-linecap="round"/></svg>';
+}
+
+/* ================= Stav ================= */
+var board, selected, toolMode, coins, energy, score, ordersDone, merges, combo, lastMergeAt;
+var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArmed;
+var MAX_ENERGY = 40, GOAL = 16;
+var soundOn = true, audioCtx = null;
+var orderSeq = 0;
+
+var $ = function(id){ return document.getElementById(id); };
+var boardEl=$("board"), ordersEl=$("orders"), toolsEl=$("tools"), toastEl=$("toast");
+var toastTimer=null;
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3200);
+}
+
+/* ================= Zvuk ================= */
+function tone(freq,dur,type,vol,delay){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type||"sine"; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.12,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sndPop(){ tone(520,0.12,"sine",0.1); tone(780,0.1,"sine",0.06,0.05); }
+function sndMerge(level){ var base=440+level*70; tone(base,0.16,"triangle",0.14); tone(base*1.25,0.18,"triangle",0.12,0.07); tone(base*1.5,0.24,"triangle",0.12,0.14); }
+function sndDeliver(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.22,"triangle",0.13,i*0.09); }); }
+function sndError(){ tone(180,0.18,"square",0.05); }
+function sndSlug(){ tone(900,0.09,"sine",0.09); tone(650,0.12,"sine",0.09,0.07); }
+
+/* ================= Objednávky ================= */
+function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function makeOrder(){
+  var c = CUSTOMERS[randInt(0,CUSTOMERS.length-1)];
+  var items = [];
+  var flowerChance = 0.68;
+  function pickItem(){
+    if(Math.random() < flowerChance){
+      var maxF = Math.min(6, 4 + Math.floor(ordersDone/4));
+      var lvl = randInt(3, maxF);
+      if(Math.random()<0.45) lvl = Math.max(3, lvl-1);
+      return { type:"flower", level:lvl };
+    }
+    var maxS = Math.min(5, 3 + Math.floor(ordersDone/5));
+    return { type:"stone", level: randInt(3, maxS) };
+  }
+  items.push(pickItem());
+  if(ordersDone>=2 && Math.random()<0.3){
+    var second = pickItem();
+    second.level = Math.max(3, second.level-1);
+    items.push(second);
+  }
+  var reward = 0;
+  items.forEach(function(it){ reward += REWARD[it.type][it.level]; });
+  reward = Math.round(reward*1.25);
+  var energyReward = 3 + items.reduce(function(s,it){ return s+it.level; },0);
+  return { id:++orderSeq, who:c[0], from:c[1], color:c[2], items:items, reward:reward, energyReward:energyReward };
+}
+function countOnBoard(type,level){
+  var n=0;
+  board.forEach(function(cell){ if(cell && cell.type===type && cell.level===level) n++; });
+  return n;
+}
+function orderReady(order){
+  var need = {};
+  order.items.forEach(function(it){
+    var k = it.type+"-"+it.level;
+    need[k] = (need[k]||0)+1;
+  });
+  for(var k in need){
+    var parts = k.split("-");
+    if(countOnBoard(parts[0], parseInt(parts[1],10)) < need[k]) return false;
+  }
+  return true;
+}
+
+/* ================= Hra ================= */
+function resetGame(){
+  board = new Array(25).fill(null);
+  selected = null; toolMode = null;
+  coins = 40; energy = 26; score = 0; ordersDone = 0; merges = 0;
+  combo = 1; lastMergeAt = 0;
+  tools = { water:2, spade:1, sun:0 };
+  slug = null; wonShown = false; justPlaced = -1; restartArmed = false;
+  board[6]  = { type:"flower", level:1 };
+  board[7]  = { type:"flower", level:1 };
+  board[11] = { type:"flower", level:2 };
+  board[13] = { type:"flower", level:3 };
+  board[17] = { type:"stone",  level:1 };
+  board[18] = { type:"stone",  level:1 };
+  board[12] = { type:"flower", level:4 };
+  orders = [makeOrder(), makeOrder(), makeOrder()];
+  renderAll();
+}
+function seasonIndex(){
+  if(ordersDone >= GOAL) return Math.floor(ordersDone/4) % 4;
+  return Math.min(3, Math.floor(ordersDone/4));
+}
+function renderAll(){
+  renderStats(); renderBoard(); renderOrders(); renderTools();
+}
+function renderStats(){
+  $("coinsVal").textContent = coins;
+  $("energyVal").textContent = energy + " / " + MAX_ENERGY;
+  var fill = $("energyFill");
+  fill.style.width = Math.round(energy/MAX_ENERGY*100) + "%";
+  fill.classList.toggle("low", energy<=6);
+  $("scoreVal").textContent = score.toLocaleString("sk-SK");
+  $("ordersVal").textContent = Math.min(ordersDone,GOAL) + " / " + GOAL + (ordersDone>GOAL ? " (+"+(ordersDone-GOAL)+")" : "");
+  var s = seasonIndex();
+  $("scene").dataset.season = s;
+  $("seasonLabel").textContent = SEASONS[s] + " · objednávka " + Math.min(ordersDone,GOAL) + " / " + GOAL;
+  $("plantBtn").disabled = energy<1;
+  $("stoneBtn").disabled = energy<1;
+}
+function neededKeys(){
+  var set = {};
+  orders.forEach(function(o){
+    o.items.forEach(function(it){ set[it.type+"-"+it.level]=true; });
+  });
+  return set;
+}
+function renderBoard(){
+  var need = neededKeys();
+  boardEl.innerHTML = "";
+  board.forEach(function(cell,i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile";
+    if(selected===i) btn.classList.add("selected");
+    if(justPlaced===i) btn.classList.add("pop");
+    if(cell && need[cell.type+"-"+cell.level]) btn.classList.add("match");
+    if(toolMode && cell && !(slug && slug.index===i)) btn.classList.add("tool-target");
+    btn.setAttribute("aria-label", cell ? itemName(cell.type,cell.level)+", úroveň "+cell.level : "Prázdny záhon");
+    if(cell){
+      var pips = "";
+      for(var p=1;p<=MAX_LEVEL[cell.type];p++) pips += '<i class="'+(p<=cell.level?"on":"")+'"></i>';
+      btn.innerHTML = '<span class="art" data-level="'+cell.level+'">'+itemArt(cell.type,cell.level)+'</span>'+
+        '<span class="pips">'+pips+'</span>'+
+        '<span class="name">'+itemName(cell.type,cell.level)+'</span>';
+    } else {
+      btn.innerHTML = '<span class="hole"></span>';
+    }
+    if(slug && slug.index===i){
+      var hp = "";
+      for(var h=0;h<3;h++) hp += '<i class="'+(h<slug.hp?"":"off")+'"></i>';
+      btn.innerHTML += '<span class="slug-hp">'+hp+'</span><span class="slug">'+slugArt()+'</span>';
+      btn.setAttribute("aria-label","Slimák ožiera "+(cell?itemName(cell.type,cell.level):"záhon")+" — ťukni naňho!");
+    }
+    btn.addEventListener("click", function(){ onTile(i, btn); });
+    boardEl.appendChild(btn);
+  });
+  justPlaced = -1;
+}
+function renderOrders(){
+  ordersEl.innerHTML = "";
+  orders.forEach(function(order){
+    var ready = orderReady(order);
+    var card = document.createElement("div");
+    card.className = "order" + (ready ? " ready" : "");
+    var initials = order.who.replace("Pani ","").replace("Pán ","").replace("Babka ","").charAt(0);
+    var itemsHtml = order.items.map(function(it){
+      var have = countOnBoard(it.type,it.level) > 0;
+      return '<span class="order-item'+(have?" have":"")+'"><span class="oi-art">'+itemArt(it.type,it.level)+'</span>'+
+        itemName(it.type,it.level)+(have?' <span class="tick">✓</span>':"")+'</span>';
+    }).join("");
+    card.innerHTML =
+      '<div class="order-head"><span class="avatar" style="background:'+order.color+'">'+initials+'</span>'+
+      '<div><div class="order-who">'+order.who+'</div><div class="order-from">z obce '+order.from+'</div></div></div>'+
+      '<div class="order-items">'+itemsHtml+'</div>'+
+      '<div class="order-foot"><span class="reward">Odmena <b>'+order.reward+' mincí</b> · +'+order.energyReward+' energie</span>'+
+      '<button type="button" class="deliver-btn" '+(ready?"":"disabled")+'>'+(ready?"Odoslať ✓":"Ešte chýba")+'</button></div>';
+    card.querySelector(".deliver-btn").addEventListener("click", function(){ deliver(order); });
+    ordersEl.appendChild(card);
+  });
+}
+function renderTools(){
+  toolsEl.innerHTML = "";
+  TOOL_DEFS.forEach(function(def){
+    var count = tools[def.id];
+    var div = document.createElement("div");
+    div.className = "tool" + (toolMode===def.id ? " active" : "");
+    var useLabel = def.id==="sun" ? "Použiť" : (toolMode===def.id ? "Vyber záhon…" : "Použiť");
+    div.innerHTML =
+      '<span class="count'+(count===0?" zero":"")+'">'+count+'</span>'+
+      '<div class="t-ico">'+toolArt(def.id)+'</div>'+
+      '<div class="t-name">'+def.name+'</div>'+
+      '<div class="t-desc">'+def.desc+'</div>'+
+      '<button type="button" class="tool-use" '+(count===0?"disabled":"")+'>'+useLabel+'</button>'+
+      '<button type="button" class="tool-buy" '+(coins<def.price?"disabled":"")+'>Kúpiť za '+def.price+'</button>';
+    div.querySelector(".tool-use").addEventListener("click", function(){ useTool(def.id); });
+    div.querySelector(".tool-buy").addEventListener("click", function(){ buyTool(def); });
+    toolsEl.appendChild(div);
+  });
+}
+
+/* ---------- Efekty ---------- */
+function tileCenter(index){
+  var wrap = $("boardWrap").getBoundingClientRect();
+  var tile = boardEl.children[index];
+  if(!tile) return { x:wrap.width/2, y:wrap.height/2 };
+  var r = tile.getBoundingClientRect();
+  return { x:r.left-wrap.left+r.width/2, y:r.top-wrap.top+r.height/2 };
+}
+function burst(index, colors){
+  var c = tileCenter(index), wrap = $("boardWrap");
+  for(var i=0;i<16;i++){
+    var p = document.createElement("span");
+    p.className = "particle";
+    var size = 6+Math.random()*8;
+    p.style.width = size+"px"; p.style.height = size+"px";
+    p.style.left = c.x+"px"; p.style.top = c.y+"px";
+    p.style.background = colors[i%colors.length];
+    wrap.appendChild(p);
+    var angle = Math.random()*Math.PI*2, dist = 42+Math.random()*58;
+    p.animate([
+      { transform:"translate(-50%,-50%) rotate(0deg)", opacity:1 },
+      { transform:"translate("+(Math.cos(angle)*dist-8)+"px,"+(Math.sin(angle)*dist-26)+"px) rotate("+(240+Math.random()*240)+"deg)", opacity:0 }
+    ], { duration:680+Math.random()*320, easing:"cubic-bezier(.2,.8,.4,1)" }).onfinish = (function(el){ return function(){ el.remove(); }; })(p);
+  }
+}
+function floatText(index, text, color){
+  var c = tileCenter(index), wrap = $("boardWrap");
+  var el = document.createElement("span");
+  el.className = "float-text";
+  el.textContent = text;
+  if(color) el.style.color = color;
+  el.style.left = c.x+"px"; el.style.top = c.y+"px";
+  wrap.appendChild(el);
+  el.animate([
+    { transform:"translate(-50%,-50%) scale(.8)", opacity:0 },
+    { transform:"translate(-50%,-90%) scale(1.12)", opacity:1, offset:.3 },
+    { transform:"translate(-50%,-190%) scale(1)", opacity:0 }
+  ], { duration:1150, easing:"ease-out" }).onfinish = function(){ el.remove(); };
+}
+function showCombo(){
+  var badge = $("comboBadge");
+  if(combo>=2){
+    badge.textContent = "Kombo ×" + combo + "!";
+    badge.classList.add("show");
+    clearTimeout(showCombo._t);
+    showCombo._t = setTimeout(function(){ badge.classList.remove("show"); }, 1800);
+  }
+}
+
+/* ---------- Akcie ---------- */
+function emptyIndices(){
+  var out=[];
+  board.forEach(function(cell,i){ if(!cell) out.push(i); });
+  return out;
+}
+function plant(type){
+  if(overlayOpen) return;
+  if(energy<1){ toast("Nemáš energiu. Počkaj chvíľu, sama sa dopĺňa, alebo použi Slnko."); sndError(); return; }
+  var empty = emptyIndices();
+  if(empty.length===0){
+    toast("Záhon je plný! Spoj rovnaké rastliny alebo použi lopatu.");
+    sndError();
+    boardEl.classList.remove("shake"); void boardEl.offsetWidth;
+    return;
+  }
+  var idx = empty[randInt(0,empty.length-1)];
+  board[idx] = { type:type, level:1 };
+  energy--;
+  justPlaced = idx;
+  sndPop();
+  renderAll();
+}
+function onTile(i, btn){
+  if(overlayOpen) return;
+  /* Slimák */
+  if(slug && slug.index===i){
+    slug.hp--;
+    sndSlug();
+    if(slug.hp<=0){
+      var idx = slug.index;
+      slug = null;
+      score += 50;
+      burst(idx, ["#c98a4b","#8fe388","#ffd93b"]);
+      floatText(idx, "+50 · slimák zažehnaný!", "#c8f2b8");
+      toast("Slimáka si zahnal. Rastlina je v bezpečí.");
+      scheduleSlug();
+    } else {
+      floatText(i, "Ešte "+slug.hp+"×!", "#ffd9a8");
+    }
+    renderAll();
+    return;
+  }
+  /* Nástroj */
+  if(toolMode){
+    applyTool(i);
+    return;
+  }
+  var cell = board[i];
+  if(selected===null){
+    if(cell){ selected=i; sndPop(); renderBoard(); }
+    return;
+  }
+  if(selected===i){ selected=null; renderBoard(); return; }
+  var from = board[selected];
+  if(!from){ selected = cell ? i : null; renderBoard(); return; }
+  if(!cell){
+    board[i] = from; board[selected] = null;
+    selected = null; justPlaced = i; sndPop();
+    renderAll();
+    return;
+  }
+  if(from.type===cell.type && from.level===cell.level){
+    if(cell.level >= MAX_LEVEL[cell.type]){
+      toast(itemName(cell.type,cell.level)+" je už to najkrajšie, čo sa dá vypestovať.");
+      btn.classList.add("shake");
+      sndError();
+      selected = i; renderBoard();
+      return;
+    }
+    /* Spojenie! */
+    var now = Date.now();
+    combo = (now - lastMergeAt < 4500) ? Math.min(combo+1, 5) : 1;
+    lastMergeAt = now;
+    var newLevel = cell.level + 1;
+    board[i] = { type:cell.type, level:newLevel };
+    board[selected] = null;
+    selected = null;
+    merges++;
+    var gained = Math.round(10 * Math.pow(2,newLevel) * combo);
+    score += gained;
+    justPlaced = i;
+    sndMerge(newLevel);
+    renderAll();
+    burst(i, cell.type==="flower" ? ["#f7a8c4","#ffffff","#ffd93b","#8fe388"] : ["#d6cec0","#f59b23","#ffffff","#b5ab9c"]);
+    floatText(i, "+"+gained+" · "+itemName(cell.type,newLevel), "#ffffff");
+    showCombo();
+    if(cell.type==="flower" && newLevel===7) toast("Kráľovská čemerica! Vrchol záhradníckeho umenia.");
+    if(cell.type==="stone" && newLevel===5) toast("Skalka s fontánou hotová. Kameňu rozumieš ako my — 30 rokov skúseností!");
+    return;
+  }
+  /* Výmena miest */
+  board[selected] = cell;
+  board[i] = from;
+  selected = i;
+  sndPop();
+  renderAll();
+}
+function useTool(id){
+  if(overlayOpen) return;
+  if(id==="sun"){
+    if(tools.sun<=0) return;
+    tools.sun--;
+    energy = Math.min(MAX_ENERGY, energy+12);
+    toast("Slnko svieti nad Kežmarkom. +12 energie.");
+    tone(784,0.25,"triangle",0.12); tone(1047,0.3,"triangle",0.1,0.1);
+    renderAll();
+    return;
+  }
+  toolMode = (toolMode===id) ? null : id;
+  selected = null;
+  if(toolMode==="water") toast("Ťukni na rastlinu, ktorú chceš poliať. Povyrastie o úroveň.");
+  if(toolMode==="spade") toast("Ťukni na vec, ktorú chceš zo záhona odstrániť.");
+  renderAll();
+}
+function applyTool(i){
+  var cell = board[i];
+  if(!cell){ toast("Tu nič nerastie. Vyber obsadený záhon."); sndError(); return; }
+  if(toolMode==="water"){
+    if(cell.type!=="flower"){ toast("Kameň polievaním neporastie. Vyber rastlinu."); sndError(); return; }
+    if(cell.level>=MAX_LEVEL.flower){ toast("Kráľovská čemerica už vyššie neporastie."); sndError(); return; }
+    cell.level++;
+    tools.water--;
+    score += 15;
+    justPlaced = i;
+    toolMode = null;
+    sndMerge(cell.level);
+    renderAll();
+    burst(i, ["#7fc4e8","#bfe6ff","#8fe388"]);
+    floatText(i, "Povyrástla: "+itemName(cell.type,cell.level), "#cdeffd");
+    return;
+  }
+  if(toolMode==="spade"){
+    board[i] = null;
+    if(selected===i) selected = null;
+    tools.spade--;
+    toolMode = null;
+    sndPop();
+    renderAll();
+    burst(i, ["#96603a","#7a4a28","#d9b380"]);
+    toast("Záhon je voľný.");
+  }
+}
+function buyTool(def){
+  if(coins<def.price){ toast("Na "+def.name.toLowerCase()+" ti chýbajú mince. Splň objednávku."); sndError(); return; }
+  coins -= def.price;
+  tools[def.id]++;
+  sndPop();
+  toast(def.name+" je tvoja. Nájdeš ju v náradí.");
+  renderAll();
+}
+function deliver(order){
+  if(!orderReady(order)) return;
+  var prevSeason = seasonIndex();
+  order.items.forEach(function(it){
+    for(var i=0;i<board.length;i++){
+      if(board[i] && board[i].type===it.type && board[i].level===it.level){
+        if(slug && slug.index===i){ slug=null; scheduleSlug(); }
+        if(selected===i) selected=null;
+        board[i]=null;
+        break;
+      }
+    }
+  });
+  coins += order.reward;
+  energy = Math.min(MAX_ENERGY, energy + order.energyReward);
+  score += order.reward * 2;
+  ordersDone++;
+  orders[orders.indexOf(order)] = makeOrder();
+  sndDeliver();
+  renderAll();
+  var center = 12;
+  burst(center, ["#ffd93b","#f59b23","#f7a8c4","#8fe388","#ffffff"]);
+  floatText(center, "+"+order.reward+" mincí", "#ffd93b");
+  var newSeason = seasonIndex();
+  if(ordersDone===GOAL && !wonShown){
+    wonShown = true;
+    setTimeout(showWin, 650);
+  } else if(newSeason!==prevSeason){
+    toast("Prišlo nové ročné obdobie: "+SEASONS[newSeason]+"! Zákazníci chcú čoraz krajšie veci.");
+  } else {
+    toast(order.who+" ďakuje! Objednávka je na ceste — štandardne do 24 hodín.");
+  }
+}
+function showWin(){
+  $("winScore").textContent = score.toLocaleString("sk-SK");
+  $("winCoins").textContent = coins;
+  $("winMerges").textContent = merges;
+  $("winOverlay").hidden = false;
+  overlayOpen = true;
+  sndDeliver();
+  setTimeout(sndDeliver, 350);
+}
+
+/* ---------- Udalosti: počasie a slimák ---------- */
+var nextEventAt = Date.now() + 42000;
+var nextSlugAt = Date.now() + 60000;
+function scheduleSlug(){ nextSlugAt = Date.now() + randInt(55000, 90000); }
+function spawnSlug(){
+  var occupied = [];
+  board.forEach(function(cell,i){ if(cell && cell.level>=2) occupied.push(i); });
+  if(occupied.length<3){ scheduleSlug(); return; }
+  var idx = occupied[randInt(0,occupied.length-1)];
+  slug = { index:idx, hp:3, expiresAt:Date.now()+26000 };
+  toast("Slimák sa blíži k rastline "+itemName(board[idx].type,board[idx].level)+"! Zažeň ho tromi ťuknutiami.");
+  tone(392,0.2,"sine",0.1); tone(330,0.25,"sine",0.1,0.16);
+  renderBoard();
+}
+function weatherEvent(){
+  var roll = Math.random();
+  if(roll < 0.45){
+    /* Dážď */
+    var wrap = $("boardWrap");
+    var rain = document.createElement("div");
+    rain.className = "rain";
+    for(var i=0;i<70;i++){
+      var drop = document.createElement("i");
+      drop.style.left = (Math.random()*100)+"%";
+      drop.style.animationDelay = (Math.random()*0.9)+"s";
+      rain.appendChild(drop);
+    }
+    wrap.appendChild(rain);
+    setTimeout(function(){ rain.remove(); }, 2100);
+    var candidates = [];
+    board.forEach(function(cell,idx){
+      if(cell && cell.type==="flower" && cell.level<6 && !(slug && slug.index===idx)) candidates.push(idx);
+    });
+    if(candidates.length){
+      var idx = candidates[randInt(0,candidates.length-1)];
+      board[idx].level++;
+      justPlaced = idx;
+      renderAll();
+      floatText(idx, "Dážď pomohol: "+itemName("flower",board[idx].level), "#cdeffd");
+      toast("Prišiel tatranský dážď a jedna rastlina povyrástla.");
+    } else {
+      energy = Math.min(MAX_ENERGY, energy+5);
+      renderAll();
+      toast("Prišiel tatranský dážď. Záhrada ožila (+5 energie).");
+    }
+    tone(660,0.3,"sine",0.07); tone(550,0.35,"sine",0.07,0.18);
+  } else if(roll < 0.75){
+    /* Včela */
+    var bee = $("bee");
+    bee.classList.remove("fly"); void bee.offsetWidth;
+    bee.classList.add("fly");
+    energy = Math.min(MAX_ENERGY, energy+6);
+    renderStats();
+    toast("Včela opeľuje tvoje kvety. +6 energie.");
+    tone(880,0.14,"sine",0.06); tone(990,0.14,"sine",0.06,0.12); tone(880,0.18,"sine",0.06,0.24);
+  } else {
+    coins += 18;
+    renderStats(); renderTools();
+    toast("Sused ti za radu o okrasnom kameni dal 18 mincí.");
+    tone(1047,0.18,"triangle",0.1); tone(1319,0.22,"triangle",0.09,0.1);
+  }
+}
+
+/* ---------- Časovač ---------- */
+var regenCounter = 0;
+setInterval(function(){
+  if(!started || overlayOpen) return;
+  regenCounter++;
+  if(regenCounter>=8){
+    regenCounter = 0;
+    if(energy<MAX_ENERGY){ energy++; renderStats(); }
+  }
+  var now = Date.now();
+  if(now >= nextEventAt){
+    nextEventAt = now + randInt(42000, 68000);
+    weatherEvent();
+  }
+  if(!slug && now >= nextSlugAt) spawnSlug();
+  if(slug && now >= slug.expiresAt){
+    var idx = slug.index, cell = board[idx];
+    slug = null;
+    scheduleSlug();
+    if(cell){
+      if(cell.level>1){
+        cell.level--;
+        toast("Slimák stihol ožrať rastlinu. Zostala z nej "+itemName(cell.type,cell.level).toLowerCase()+".");
+      } else {
+        board[idx] = null;
+        toast("Slimák zjedol celú rastlinku. Nabudúce ho zažeň skôr!");
+      }
+      if(selected===idx) selected=null;
+    }
+    sndError();
+    renderAll();
+  }
+}, 1000);
+
+/* ---------- Ovládanie ---------- */
+$("plantBtn").addEventListener("click", function(){ plant("flower"); });
+$("stoneBtn").addEventListener("click", function(){ plant("stone"); });
+$("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "♪" : "✕";
+  this.setAttribute("aria-label", soundOn ? "Vypnúť zvuk" : "Zapnúť zvuk");
+  if(soundOn) sndPop();
+});
+$("helpBtn").addEventListener("click", function(){
+  $("startCloseBtn").hidden = false;
+  $("startBtn").textContent = "Pokračovať v hre";
+  $("startOverlay").hidden = false;
+  overlayOpen = true;
+});
+$("restartBtn").addEventListener("click", function(){
+  if(!restartArmed){
+    restartArmed = true;
+    toast("Naozaj začať novú záhradu? Ťukni na ↻ ešte raz.");
+    setTimeout(function(){ restartArmed=false; }, 3500);
+    return;
+  }
+  restartArmed = false;
+  resetGame();
+  nextEventAt = Date.now()+42000;
+  nextSlugAt = Date.now()+60000;
+  toast("Nová záhrada je pripravená. Jar sa začína!");
+});
+$("startBtn").addEventListener("click", function(){
+  $("startOverlay").hidden = true;
+  overlayOpen = false;
+  if(!started){
+    started = true;
+    toast("Zasaď semienka a spájaj rovnaké rastliny. Prvá objednávka už čaká!");
+  }
+  sndPop();
+});
+$("startCloseBtn").addEventListener("click", function(){
+  $("startOverlay").hidden = true;
+  overlayOpen = false;
+});
+$("continueBtn").addEventListener("click", function(){
+  $("winOverlay").hidden = true;
+  overlayOpen = false;
+  toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú!");
+});
+$("winRestartBtn").addEventListener("click", function(){
+  $("winOverlay").hidden = true;
+  overlayOpen = false;
+  resetGame();
+  toast("Nová záhrada je pripravená. Jar sa začína!");
+});
+
+/* ---------- Štart ---------- */
+$("plantIco").innerHTML = flowerArt(1);
+$("stoneIco").innerHTML = stoneArt(1);
+$("startArt").innerHTML = flowerArt(6);
+$("winArt").innerHTML = flowerArt(7);
+document.querySelectorAll("[data-art]").forEach(function(el){
+  var key = el.getAttribute("data-art");
+  el.innerHTML = itemArt(key.replace(/[0-9]/g,""), parseInt(key.replace(/\D/g,""),10));
+});
+started = false;
+overlayOpen = true;
+resetGame();
+})();
+</script>
+</body>
+</html>
