@@ -572,45 +572,12 @@
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
 </style>
-<style id="downloadHraStyle" data-export-remove>
-  .download-bar{
-    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px;
-    background:linear-gradient(140deg,var(--green-deep),var(--green)); color:#fff;
-    border-radius:20px; padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow);
-  }
-  .download-bar .download-text{flex:1 1 260px; min-width:0}
-  .download-bar .download-title{
-    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-    font-size:20px; font-weight:800; line-height:1.15; margin:0;
-  }
-  .download-bar .download-sub{margin:5px 0 0; font-size:14px; font-weight:700; line-height:1.45; opacity:.94}
-  .download-btn{
-    border:none; border-radius:16px; padding:16px 24px; flex:none;
-    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-    font-size:19px; font-weight:800; color:#fff;
-    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
-    box-shadow:0 10px 22px rgba(224,123,22,.45); transition:transform .13s ease;
-  }
-  .download-btn:active{transform:scale(.97)}
-  .download-btn-modal{display:block; width:100%; margin-top:14px}
-  @media (max-width:560px){
-    .download-bar{padding:14px}
-    .download-btn{width:100%; padding:17px 18px; font-size:20px}
-  }
-</style>
 </head>
 <body>
 <div class="wrap">
 
   <div id="menuView">
 
-  <section class="download-bar" data-export-remove aria-label="Stiahnutie hry na GitHub">
-    <div class="download-text">
-      <p class="download-title">Aktuálna hra na GitHub</p>
-      <p class="download-sub">Stiahni si samostatný súbor <b>hra.html</b> a nahraj ho na GitHub cez <b>+ → Upload files</b>. Prepíše starú hru, v e-shope sa potom aktualizuje sama.</p>
-    </div>
-    <button type="button" class="download-btn js-download-hra">⬇ Stiahnuť hra.html</button>
-  </section>
 
   <header class="scene" id="scene" data-season="0">
     <div class="sun" aria-hidden="true"></div>
@@ -829,7 +796,6 @@
       <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli</b><span>Splň objednávky, zbieraj mince a dôjdi až ku kráľovskej čemerici.</span></div></div>
     </div>
     <button class="start-btn" id="startBtn">Začať hrať</button>
-    <button type="button" class="download-btn download-btn-modal js-download-hra" data-export-remove>⬇ Stiahnuť hra.html na GitHub</button>
     <button class="ghost-btn" id="startCloseBtn" hidden>Zavrieť a pokračovať v hre</button>
   </div>
 </div>
@@ -862,112 +828,6 @@
   </div>
 </div>
 
-<script id="downloadHraScript" data-export-remove>
-(function(){
-"use strict";
-/* Stiahnutie aktuálnej hry ako samostatného súboru hra.html na GitHub.
-   Zo stiahnutého súboru sa odstráni toto tlačidlo aj tento skript a hra
-   sa vráti do pôvodného stavu pred začiatkom hrania — hra samotná sa nemení. */
-function buildHraHtml(){
-  var clone = document.documentElement.cloneNode(true);
-  function byId(id){ return clone.querySelector("#" + id); }
-  function setText(id, text){ var el = byId(id); if(el) el.textContent = text; }
-  function clearHtml(id){ var el = byId(id); if(el) el.innerHTML = ""; }
-  function show(id, visible){
-    var el = byId(id);
-    if(!el) return;
-    if(visible) el.removeAttribute("hidden"); else el.setAttribute("hidden", "");
-  }
-  function enable(id){
-    var el = byId(id);
-    if(el) el.removeAttribute("disabled");
-  }
-
-  /* Odstráň sťahovacie tlačidlá, ich štýly a tento skript. */
-  clone.querySelectorAll("[data-export-remove]").forEach(function(el){ el.remove(); });
-  /* Odstráň efekty, ktoré mohli vzniknúť počas hrania. */
-  clone.querySelectorAll(".rain,.particle,.float-text").forEach(function(el){ el.remove(); });
-  /* Vyprázdni časti, ktoré hra pri štarte sama znova vykreslí. */
-  ["board","orders","tools","monthlyBody","overallBody","referenceBody",
-   "plantIco","stoneIco","startArt","winArt"].forEach(clearHtml);
-  clone.querySelectorAll("[data-art]").forEach(function(el){ el.innerHTML = ""; });
-
-  /* Vráť čísla a nápisy do pôvodného stavu. */
-  var scene = byId("scene");
-  if(scene) scene.setAttribute("data-season", "0");
-  setText("seasonLabel", "Jar · objednávka 0 / 16");
-  setText("coinsVal", "0");
-  setText("energyVal", "0");
-  setText("scoreVal", "0");
-  setText("ordersVal", "0 / 16");
-  setText("tableCurrentScore", "0");
-  setText("tableCurrentDetail", "");
-  setText("monthlyPeriod", "");
-  setText("monthlyResetNote", "Sama sa vynuluje prvý deň nového mesiaca.");
-  setText("winScore", "0");
-  setText("winCoins", "0");
-  setText("winMerges", "0");
-  setText("toast", "");
-  setText("startBtn", "Začať hrať");
-  setText("menuPlayBtn", "▶ Začať hrať");
-  setText("gameSeasonLabel", "Jar · objednávka 0 / 16");
-  setText("winScoreBtn", "Zapísať skóre");
-  setText("winScoreMsg", "");
-  setText("soundBtn", "♪");
-  var soundBtn = byId("soundBtn");
-  if(soundBtn) soundBtn.setAttribute("aria-label", "Vypnúť zvuk");
-  var energyFill = byId("energyFill");
-  if(energyFill){
-    energyFill.classList.remove("low");
-    energyFill.setAttribute("style", "width:50%");
-  }
-  ["toast","comboBadge","bee"].forEach(function(id){
-    var el = byId(id);
-    if(el) el.classList.remove("show", "fly");
-  });
-
-  /* Úvodné okno viditeľné, ostatné okná a formuláre skryté ako na začiatku. */
-  show("menuView", true);
-  show("gameView", false);
-  show("startOverlay", true);
-  show("startCloseBtn", false);
-  show("winOverlay", false);
-  show("winScoreMsg", false);
-  show("winShowTableBtn", false);
-  show("winNewGameBtn", false);
-  show("showTableBtn", false);
-  show("newGameBtn", false);
-  show("tablesNewGame", false);
-  show("menuPlayBtn", true);
-  show("scoreForm", true);
-  show("winScoreForm", true);
-  ["plantBtn","stoneBtn","winPlayerName","winScoreBtn"].forEach(enable);
-  clone.querySelectorAll("input").forEach(function(el){ el.removeAttribute("value"); });
-  clone.removeAttribute("style");
-  var body = clone.querySelector("body");
-  if(body){ body.removeAttribute("style"); body.removeAttribute("class"); }
-
-  return "<!doctype html>\n" + clone.outerHTML + "\n";
-}
-
-document.querySelectorAll(".js-download-hra").forEach(function(btn){
-  btn.addEventListener("click", function(){
-    var blob = new Blob([buildHraHtml()], { type:"text/html;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "hra.html";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-    var original = btn.textContent;
-    btn.textContent = "Súbor hra.html sa sťahuje ✓";
-    setTimeout(function(){ btn.textContent = original; }, 3000);
-  });
-});
-})();
-</script>
 <script>
 (function(){
 "use strict";
