@@ -431,6 +431,9 @@
   }
   .score-form button:active{transform:scale(.97)}
   .table-note{margin:9px 2px 0; font-size:12.5px; font-weight:700; color:var(--ink-soft); line-height:1.45}
+  .table-status{margin:12px 0 0; font-size:13.5px; font-weight:900; color:#b3540d; line-height:1.45}
+  @media (prefers-color-scheme: dark){ .table-status{color:#ffb26b} }
+  .table-status[hidden]{display:none}
   .ref-item{display:flex; align-items:center; gap:9px; min-width:0}
   .ref-item .ref-art{width:40px; height:40px; flex:none}
   .ref-item .ref-art svg{width:100%; height:100%; display:block}
@@ -656,9 +659,6 @@
                 <th scope="col" class="center">Poradie</th>
                 <th scope="col">Hráč</th>
                 <th scope="col" class="num">Skóre</th>
-                <th scope="col" class="num col-coins">Mince</th>
-                <th scope="col" class="num">Objednávky</th>
-                <th scope="col" class="num">Spojenia</th>
               </tr>
             </thead>
             <tbody id="monthlyBody"></tbody>
@@ -677,16 +677,14 @@
                 <th scope="col" class="center">Poradie</th>
                 <th scope="col">Hráč</th>
                 <th scope="col" class="num">Skóre</th>
-                <th scope="col" class="num col-coins">Mince</th>
-                <th scope="col" class="num">Objednávky</th>
-                <th scope="col" class="num">Spojenia</th>
               </tr>
             </thead>
             <tbody id="overallBody"></tbody>
           </table>
         </div>
       </div>
-      <p class="table-note">Tabuľky sa ukladajú v tomto prehliadači, takže zostanú aj po zatvorení stránky. Po splnení všetkých 16 objednávok si skóre zapíšeš priamo v okne na konci hry — alebo kedykoľvek tu.</p>
+      <p class="table-status" id="tableStatus" role="status" aria-live="polite" hidden></p>
+      <p class="table-note">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Po splnení všetkých 16 objednávok si skóre zapíšeš priamo v okne na konci hry — alebo kedykoľvek tu.</p>
     </section>
 
     <section class="card" aria-label="Tabuľka rastlín a kameňov">
@@ -969,9 +967,11 @@ var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArme
 var MAX_ENERGY = 40, GOAL = 16;
 var soundOn = true, audioCtx = null;
 var orderSeq = 0;
-var monthlyRecords = [], overallRecords = [], latestRecordId = null, recordSeq = 0;
+var monthlyRecords = [], overallRecords = [], latestRecordId = null, latestRecordKey = null;
 var storedMonthKey = null, lastSubmittedSignature = null;
-var TABLES_STORAGE_KEY = "mala-zahrada-tabulky-v1";
+var SUPABASE_URL = "https://ixpdwabindvbhccifglz.supabase.co";
+var SUPABASE_KEY = "sb_publishable_sEPHAtkRVBzBMIv7XnshOg_eISaNVKu";
+var tablesLoading = false, tablesLoaded = false, tablesLoadPromise = null;
 var MONTH_NAMES = ["január","február","marec","apríl","máj","jún","júl","august","september","október","november","december"];
 
 var $ = function(id){ return document.getElementById(id); };
@@ -998,6 +998,7 @@ function updateMenuPlayBtn(){
   btn.textContent = started ? "▶ Pokračovať v hre" : "▶ Začať hrať";
 }
 function returnToMenu(targetId){
+  loadTables();
   inGameView = false;
   $("gameView").hidden = true;
   $("menuView").hidden = false;
@@ -1227,54 +1228,67 @@ function currentMonthKey(now){
   return now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
 }
 function sortRecords(list){
-  list.sort(function(a,b){ return b.score-a.score || b.orders-a.orders || b.merges-a.merges; });
+  list.sort(function(a,b){ return b.score-a.score; });
   return list;
 }
-function validRecord(r){
-  return r && typeof r.name==="string" &&
-    isFinite(r.score) && isFinite(r.coins) && isFinite(r.orders) && isFinite(r.merges);
+function supabaseRequest(path, options){
+  options = options || {};
+  var headers = { "apikey":SUPABASE_KEY, "Authorization":"Bearer "+SUPABASE_KEY };
+  if(options.body) headers["Content-Type"] = "application/json";
+  if(options.prefer) headers["Prefer"] = options.prefer;
+  return fetch(SUPABASE_URL+"/rest/v1/"+path, {
+    method: options.method || "GET",
+    headers: headers,
+    body: options.body ? JSON.stringify(options.body) : undefined
+  }).then(function(res){
+    return res.text().then(function(text){
+      var data = null;
+      try{ data = text ? JSON.parse(text) : null; }catch(e){}
+      if(!res.ok) throw new Error((data && data.message) || ("HTTP "+res.status));
+      return data;
+    });
+  });
 }
-function saveTables(){
-  try{
-    localStorage.setItem(TABLES_STORAGE_KEY, JSON.stringify({
-      monthKey: storedMonthKey,
-      monthly: monthlyRecords,
-      overall: overallRecords,
-      recordSeq: recordSeq
-    }));
-  }catch(e){ /* prehliadač ukladanie nepovolil — tabuľky zostanú aspoň počas návštevy */ }
+function mapRecord(row){
+  return { id:row.id, name:String(row.meno || "Hráč"), score:Number(row.skore) || 0, month:row.mesiac };
+}
+function setTableStatus(msg){
+  var el = $("tableStatus");
+  if(el){ el.textContent = msg || ""; el.hidden = !msg; }
 }
 function loadTables(){
+  if(tablesLoadPromise) return tablesLoadPromise;
   storedMonthKey = currentMonthKey();
-  try{
-    var raw = localStorage.getItem(TABLES_STORAGE_KEY);
-    if(raw){
-      var data = JSON.parse(raw);
-      if(data && typeof data==="object"){
-        if(Array.isArray(data.overall)){
-          overallRecords = sortRecords(data.overall.filter(validRecord)).slice(0,3);
-        }
-        if(data.monthKey === storedMonthKey && Array.isArray(data.monthly)){
-          monthlyRecords = sortRecords(data.monthly.filter(validRecord)).slice(0,6);
-        }
-        /* Ak uložený mesiac nie je aktuálny, mesačná tabuľka zostáva prázdna —
-           vynulovala sa prvý deň nového mesiaca. */
-        if(isFinite(data.recordSeq)) recordSeq = data.recordSeq;
-        monthlyRecords.concat(overallRecords).forEach(function(r){
-          if(isFinite(r.id) && r.id > recordSeq) recordSeq = r.id;
-        });
-      }
-    }
-  }catch(e){ /* poškodené alebo nedostupné úložisko — začíname s prázdnymi tabuľkami */ }
-  saveTables();
+  tablesLoading = true;
+  renderLeaderboard();
+  var month = encodeURIComponent(storedMonthKey);
+  tablesLoadPromise = Promise.all([
+    supabaseRequest("vysledky?select=*&mesiac=eq."+month+"&order=skore.desc&limit=6"),
+    supabaseRequest("vysledky?select=*&order=skore.desc&limit=3")
+  ]).then(function(results){
+    monthlyRecords = (results[0] || []).map(mapRecord);
+    overallRecords = (results[1] || []).map(mapRecord);
+    tablesLoaded = true;
+    setTableStatus("");
+    return true;
+  }).catch(function(){
+    setTableStatus("Tabuľku sa nepodarilo načítať. Skús to o chvíľu znova.");
+    return false;
+  }).then(function(ok){
+    tablesLoading = false;
+    tablesLoadPromise = null;
+    renderLeaderboard();
+    return ok;
+  });
+  return tablesLoadPromise;
 }
 function checkMonthlyReset(){
   var key = currentMonthKey();
   if(storedMonthKey === key) return false;
   storedMonthKey = key;
   monthlyRecords = [];
-  saveTables();
   renderLeaderboard();
+  loadTables();
   return true;
 }
 function updateMonthlyLabels(){
@@ -1294,15 +1308,18 @@ function renderRecordRows(body, list, emptyText){
     var tr = document.createElement("tr");
     tr.className = "empty-row";
     var td = document.createElement("td");
-    td.colSpan = 6;
+    td.colSpan = 3;
     td.textContent = emptyText;
     tr.appendChild(td);
     body.appendChild(tr);
     return;
   }
+  var highlighted = false;
   list.forEach(function(rec, i){
     var tr = document.createElement("tr");
-    if(rec.id===latestRecordId) tr.className = "latest";
+    var isLatest = !highlighted && ((latestRecordId!=null && rec.id===latestRecordId) ||
+      (latestRecordId==null && latestRecordKey && (rec.name+"|"+rec.score)===latestRecordKey));
+    if(isLatest){ tr.className = "latest"; highlighted = true; }
     var rankTd = document.createElement("td");
     rankTd.className = "center";
     var rank = document.createElement("span");
@@ -1314,73 +1331,110 @@ function renderRecordRows(body, list, emptyText){
     nameTd.className = "player-name";
     nameTd.textContent = rec.name;
     tr.appendChild(nameTd);
-    [[rec.score.toLocaleString("sk-SK"),"num"],[rec.coins,"num col-coins"],[rec.orders,"num"],[rec.merges,"num"]].forEach(function(pair){
-      var td = document.createElement("td");
-      td.className = pair[1];
-      td.textContent = pair[0];
-      tr.appendChild(td);
-    });
+    var scoreTd = document.createElement("td");
+    scoreTd.className = "num";
+    scoreTd.textContent = rec.score.toLocaleString("sk-SK");
+    tr.appendChild(scoreTd);
     body.appendChild(tr);
   });
 }
 function renderLeaderboard(){
   updateMonthlyLabels();
+  var loading = tablesLoading && !tablesLoaded;
   renderRecordRows($("monthlyBody"), monthlyRecords,
+    loading ? "Načítavam výsledky…" :
     "Tento mesiac tu ešte nie je žiadny výsledok. Hraj, nazbieraj body a zapíš sa ako prvý!");
   renderRecordRows($("overallBody"), overallRecords,
+    loading ? "Načítavam výsledky…" :
     "Zatiaľ tu nie je žiadny výsledok. Prví traja najlepší sa ukážu tu.");
 }
 function isResetName(name){
   return (name||"").trim().toLowerCase() === "hsamwe";
 }
 function resetAllTables(){
-  monthlyRecords = [];
-  overallRecords = [];
-  latestRecordId = null;
-  lastSubmittedSignature = null;
-  storedMonthKey = currentMonthKey();
-  saveTables();
-  renderLeaderboard();
+  var wait = tablesLoadPromise || Promise.resolve(true);
+  return wait.then(function(){
+    return supabaseRequest("vysledky?or=(meno.not.is.null,meno.is.null)", {
+      method:"DELETE", prefer:"return=minimal"
+    });
+  }).then(function(){
+    monthlyRecords = [];
+    overallRecords = [];
+    latestRecordId = null;
+    latestRecordKey = null;
+    lastSubmittedSignature = null;
+    storedMonthKey = currentMonthKey();
+    renderLeaderboard();
+    return loadTables();
+  }).then(function(){ return true; });
+}
+function findPlace(list, rec){
+  var idx = -1;
+  for(var i=0;i<list.length;i++){
+    if(rec.id!=null ? list[i].id===rec.id : (list[i].name===rec.name && list[i].score===rec.score)){ idx = i; break; }
+  }
+  return idx+1;
 }
 function addRecord(name, silent){
   if(isResetName(name)){
-    resetAllTables();
-    if(!silent){
-      toast("Všetky tabuľky sú vynulované.");
-      sndDeliver();
-    }
-    return { reset:true, monthlyPlace:0, overallPlace:0 };
+    return resetAllTables().then(function(){
+      if(!silent){
+        toast("Všetky tabuľky sú vynulované.");
+        sndDeliver();
+      }
+      return { reset:true, monthlyPlace:0, overallPlace:0 };
+    }).catch(function(){
+      if(!silent){ toast("Tabuľky sa nepodarilo vynulovať. Skús to o chvíľu znova."); sndError(); }
+      return { error:true };
+    });
   }
   checkMonthlyReset();
   name = (name||"").trim().slice(0,6) || "Hráč";
   var signature = [name, score, coins, ordersDone, merges].join("|");
   if(signature === lastSubmittedSignature){
     if(!silent) toast("Tento výsledok už v tabuľkách máš. Nazbieraj ďalšie body a zapíš sa znova.");
-    return false;
+    return Promise.resolve(false);
   }
-  lastSubmittedSignature = signature;
-  var rec = { id:++recordSeq, name:name, score:score, coins:coins, orders:ordersDone, merges:merges };
-  monthlyRecords = sortRecords(monthlyRecords.concat([rec])).slice(0,6);
-  overallRecords = sortRecords(overallRecords.concat([rec])).slice(0,3);
-  latestRecordId = rec.id;
-  saveTables();
-  renderLeaderboard();
-  var monthlyPlace = monthlyRecords.indexOf(rec)+1;
-  var overallPlace = overallRecords.indexOf(rec)+1;
-  if(!silent){
-    var msg;
-    if(monthlyPlace>0){
-      msg = "Zapísané — v mesačnej tabuľke si na "+monthlyPlace+". mieste";
-      msg += overallPlace>0 ? " a celkovo na "+overallPlace+". mieste!" : ".";
-    } else if(overallPlace>0){
-      msg = "Zapísané — celkovo si na "+overallPlace+". mieste!";
-    } else {
-      msg = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky to tentoraz nestačilo. Skús nazbierať viac bodov!";
-    }
-    toast(msg);
-    sndDeliver();
-  }
-  return { monthlyPlace:monthlyPlace, overallPlace:overallPlace };
+  var submittedScore = score;
+  var wait = tablesLoadPromise || Promise.resolve(true);
+  return wait.then(function(){
+    return supabaseRequest("vysledky", {
+      method:"POST",
+      prefer:"return=representation",
+      body:{ meno:name, skore:submittedScore, mesiac:currentMonthKey() }
+    });
+  }).then(function(rows){
+    lastSubmittedSignature = signature;
+    var inserted = (rows && rows[0]) ? mapRecord(rows[0]) : { id:null, name:name, score:submittedScore };
+    latestRecordId = (inserted.id!=null ? inserted.id : null);
+    latestRecordKey = inserted.name+"|"+inserted.score;
+    return loadTables().then(function(ok){
+      if(!ok){
+        monthlyRecords = sortRecords(monthlyRecords.concat([inserted])).slice(0,6);
+        overallRecords = sortRecords(overallRecords.concat([inserted])).slice(0,3);
+        renderLeaderboard();
+      }
+      var monthlyPlace = findPlace(monthlyRecords, inserted);
+      var overallPlace = findPlace(overallRecords, inserted);
+      if(!silent){
+        var msg;
+        if(monthlyPlace>0){
+          msg = "Zapísané — v mesačnej tabuľke si na "+monthlyPlace+". mieste";
+          msg += overallPlace>0 ? " a celkovo na "+overallPlace+". mieste!" : ".";
+        } else if(overallPlace>0){
+          msg = "Zapísané — celkovo si na "+overallPlace+". mieste!";
+        } else {
+          msg = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky to tentoraz nestačilo. Skús nazbierať viac bodov!";
+        }
+        toast(msg);
+        sndDeliver();
+      }
+      return { monthlyPlace:monthlyPlace, overallPlace:overallPlace };
+    });
+  }).catch(function(){
+    if(!silent){ toast("Výsledok sa nepodarilo zapísať. Skús to o chvíľu znova."); sndError(); }
+    return { error:true };
+  });
 }
 function renderReference(){
   var body = $("referenceBody");
@@ -1781,6 +1835,7 @@ $("menuPlayBtn").addEventListener("click", function(){
 });
 $("menuTableBtn").addEventListener("click", function(){
   sndPop();
+  loadTables();
   goToTable("tabulka");
 });
 $("backBtn").addEventListener("click", function(){
@@ -1797,22 +1852,30 @@ $("scoreForm").addEventListener("submit", function(ev){
     sndError();
     return;
   }
-  var scoreResult = addRecord($("playerName").value, false);
-  if(scoreResult && scoreResult.reset){
-    $("playerName").value = "";
-  } else {
-    /* Po zapísaní výsledku okienko na zapisovanie skryjeme a pri tabuľke
-       zostáva len nová hra — „Pokračovať v hre“ sa už nezobrazí. */
-    $("scoreForm").hidden = true;
-    gameEnded = true;
-    updateMenuPlayBtn();
-  }
-  $("showTableBtn").hidden = false;
-  $("newGameBtn").hidden = false;
-  goToTable("tabulka");
+  var submitBtn = $("scoreForm").querySelector("button[type=submit]");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Zapisujem…";
+  addRecord($("playerName").value, false).then(function(scoreResult){
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Zapísať výsledok";
+    if(!scoreResult || scoreResult.error) return;
+    if(scoreResult.reset){
+      $("playerName").value = "";
+    } else {
+      /* Po zapísaní výsledku okienko na zapisovanie skryjeme a pri tabuľke
+         zostáva len nová hra — „Pokračovať v hre“ sa už nezobrazí. */
+      $("scoreForm").hidden = true;
+      gameEnded = true;
+      updateMenuPlayBtn();
+    }
+    $("showTableBtn").hidden = false;
+    $("newGameBtn").hidden = false;
+    goToTable("tabulka");
+  });
 });
 $("showTableBtn").addEventListener("click", function(){
   sndPop();
+  loadTables();
   goToTable("mesacnaTabulka");
 });
 function startNewGame(){
@@ -1884,36 +1947,49 @@ $("winScoreForm").addEventListener("submit", function(ev){
     return;
   }
   $("playerName").value = name;
-  var result = addRecord(name, true);
-  if(result && result.reset){
-    msg.textContent = "Všetky tabuľky sú vynulované.";
-    msg.hidden = false;
-    nameInput.value = "";
-    $("playerName").value = "";
-  } else if(!result){
-    msg.textContent = "Tento výsledok už v tabuľkách máš zapísaný.";
-    msg.hidden = false;
-  } else if(result.monthlyPlace>0){
-    msg.textContent = "Zapísané! V mesačnej tabuľke si na "+result.monthlyPlace+". mieste"+
-      (result.overallPlace>0 ? " a celkovo na "+result.overallPlace+". mieste." : ".");
-    msg.hidden = false;
-  } else if(result.overallPlace>0){
-    msg.textContent = "Zapísané! Celkovo si na "+result.overallPlace+". mieste.";
-    msg.hidden = false;
-  } else {
-    msg.textContent = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky to tentoraz nestačilo.";
-    msg.hidden = false;
-  }
   nameInput.disabled = true;
   saveBtn.disabled = true;
-  saveBtn.textContent = (result && result.reset) ? "Vynulované ✓" : "Zapísané ✓";
-  /* Po zapísaní výsledku okienko na zapisovanie skryjeme —
-     správa a tlačidlá pod ním zostávajú viditeľné. */
-  $("winScoreForm").hidden = true;
-  if(!(result && result.reset)) $("scoreForm").hidden = true;
-  $("winShowTableBtn").hidden = false;
-  $("winNewGameBtn").hidden = false;
-  sndDeliver();
+  saveBtn.textContent = "Zapisujem…";
+  addRecord(name, true).then(function(result){
+    if(result && result.error){
+      msg.textContent = "Výsledok sa nepodarilo zapísať. Skús to o chvíľu znova.";
+      msg.hidden = false;
+      nameInput.disabled = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Zapísať skóre";
+      sndError();
+      return;
+    }
+    if(result && result.reset){
+      msg.textContent = "Všetky tabuľky sú vynulované.";
+      msg.hidden = false;
+      nameInput.value = "";
+      $("playerName").value = "";
+    } else if(!result){
+      msg.textContent = "Tento výsledok už v tabuľkách máš zapísaný.";
+      msg.hidden = false;
+    } else if(result.monthlyPlace>0){
+      msg.textContent = "Zapísané! V mesačnej tabuľke si na "+result.monthlyPlace+". mieste"+
+        (result.overallPlace>0 ? " a celkovo na "+result.overallPlace+". mieste." : ".");
+      msg.hidden = false;
+    } else if(result.overallPlace>0){
+      msg.textContent = "Zapísané! Celkovo si na "+result.overallPlace+". mieste.";
+      msg.hidden = false;
+    } else {
+      msg.textContent = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky to tentoraz nestačilo.";
+      msg.hidden = false;
+    }
+    nameInput.disabled = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = (result && result.reset) ? "Vynulované ✓" : "Zapísané ✓";
+    /* Po zapísaní výsledku okienko na zapisovanie skryjeme —
+       správa a tlačidlá pod ním zostávajú viditeľné. */
+    $("winScoreForm").hidden = true;
+    if(!(result && result.reset)) $("scoreForm").hidden = true;
+    $("winShowTableBtn").hidden = false;
+    $("winNewGameBtn").hidden = false;
+    sndDeliver();
+  });
 });
 $("winShowTableBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
