@@ -94,7 +94,7 @@
   .cover-left p{margin:0;color:#dcebd2;font-size:15.5px;line-height:1.5;max-width:34ch}
 
   /* right = text page */
-  .txt{position:absolute;inset:0;padding:clamp(20px,3vw,38px) clamp(22px,3.6vw,48px) clamp(18px,2.6vw,32px) clamp(30px,4vw,56px);
+  .txt{position:absolute;inset:0;padding:clamp(18px,2.8vw,32px) clamp(22px,3.6vw,48px) clamp(16px,2.2vw,24px) clamp(30px,4vw,56px);
     display:flex;flex-direction:column;overflow:hidden;
     background:
       radial-gradient(600px 300px at 110% -10%,rgba(122,166,84,.16),transparent 60%),
@@ -103,17 +103,20 @@
   .txt .kicker{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#5c7a3d}
   .badge{background:#3d6b34;color:#fff;border-radius:999px;padding:4px 12px;letter-spacing:.12em}
   .badge.sadivo{background:#8a5a2b}
-  .txt h2{font-family:"Lora",serif;font-size:clamp(27px,3.4vw,42px);line-height:1.05;margin:9px 0 2px;color:#22331d}
-  .txt .latin{font-family:"Lora",serif;font-style:italic;color:#7a6c4d;font-size:16.5px;margin:0 0 10px}
-  .txt .desc{font-size:clamp(14.5px,1.5vw,17px);line-height:1.58;margin:0 0 14px;color:#3a372a}
+  .txt h2{font-family:"Lora",serif;font-size:clamp(27px,3.4vw,42px);line-height:1.05;margin:7px 0 2px;color:#22331d}
+  .txt .latin{font-family:"Lora",serif;font-style:italic;color:#7a6c4d;font-size:16.5px;margin:0 0 8px}
+  .txt .desc{font-size:clamp(14.5px,1.5vw,17px);line-height:1.55;margin:0 0 11px;color:#3a372a}
   .txt .desc::first-letter{font-family:"Lora",serif;font-weight:700;font-size:2.15em;line-height:.85;
     float:left;padding:3px 8px 0 0;color:#3d6b34}
-  .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:0 0 12px}
+  /* free space on shorter chapters is shared between the sections below
+     (auto top margins) instead of pooling under "Dobrí susedia", so the
+     gardener's tip always sits right under the neighbours line */
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin:auto 0 10px}
   .fact{border-top:2px solid #d9c9a3;padding-top:7px}
   .fact dt{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8a7a52;margin-bottom:2px}
   .fact dd{margin:0;font-size:15px;font-weight:600;line-height:1.35;color:#2c2a20}
 
-  .meters{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 12px}
+  .meters{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 10px}
   .meter{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7a6c4d}
   .meter .dots3{display:inline-flex;gap:3px}
   .meter .d{width:9px;height:9px;border-radius:50%;background:#ddd0ab}
@@ -121,9 +124,9 @@
   .meter.water .d.on{background:#2f6f8f}
   .meter.level .d.on{background:#b07d2b}
 
-  .cal{margin:0 0 12px}
+  .cal{margin:auto 0 10px}
   .cal .cal-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
-  .cal .m{text-align:center;font-size:10px;font-weight:700;letter-spacing:-.01em;padding:5px 0 4px;border-radius:5px;background:#eee3c6;color:#8a7a52;white-space:nowrap;overflow:hidden}
+  .cal .m{text-align:center;font-size:10px;font-weight:700;letter-spacing:-.01em;padding:6px 0 5px;border-radius:5px;background:#eee3c6;color:#8a7a52;white-space:nowrap;overflow:hidden}
   .cal .m.sow{background:#3d6b34;color:#fff}
   .cal .m.harvest{background:#d9a93c;color:#3a2c08}
   .cal .m.both{background:linear-gradient(180deg,#3d6b34 50%,#d9a93c 50%);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -132,11 +135,13 @@
   .cal .legend .lg-sow{background:#3d6b34}
   .cal .legend .lg-harvest{background:#d9a93c}
 
-  .neighbours{font-size:14px;line-height:1.45;color:#4a4636;margin:0 0 12px}
+  .neighbours{font-size:14.5px;line-height:1.5;color:#4a4636;margin:auto 0 12px}
   .neighbours b{color:#3d6b34}
-  .tip{margin-top:auto;background:#eef3df;border:1px solid #cfdcb2;border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.5;color:#33461f}
+  /* the tip follows the neighbours line directly; its bottom margin keeps
+     the tinted box clear of the page number in the corner below it */
+  .tip{margin:0 0 22px;background:#eef3df;border:1px solid #cfdcb2;border-radius:12px;padding:12px 16px;font-size:14.5px;line-height:1.5;color:#33461f}
   .tip b{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#5c7a3d;margin-bottom:3px}
-  .pageno{position:absolute;bottom:13px;right:22px;font-family:"Lora",serif;font-style:italic;color:#a08c5f;font-size:14px}
+  .pageno{position:absolute;bottom:12px;right:24px;font-family:"Lora",serif;font-style:italic;color:#a08c5f;font-size:14px}
 
   .title-page h1{font-family:"Lora",serif;font-size:clamp(30px,4vw,46px);line-height:1.04;margin:10px 0 4px;color:#22331d}
   .title-page .sub{font-family:"Lora",serif;font-style:italic;font-size:clamp(18px,2vw,23px);color:#5c7a3d;margin:0 0 12px}
@@ -198,7 +203,7 @@
     .cal .cal-grid{gap:2px}
     .cal .m{font-size:9px;padding:4px 0 3px;border-radius:4px}
     .neighbours{font-size:12.8px;margin-bottom:7px}
-    .tip{font-size:12.8px;line-height:1.4;padding:8px 12px}
+    .tip{font-size:12.8px;line-height:1.4;padding:8px 12px;margin-bottom:0}
     .title-page h1{font-size:29px;margin:5px 0 2px}
     .title-page .sub{font-size:17px;margin-bottom:7px}
     .title-page .desc{font-size:14px;line-height:1.42;margin-bottom:6px}
@@ -217,13 +222,13 @@
     .navbtn.contents .lbl{display:inline}
   }
   @media (max-width:980px) and (min-width:721px){
-    .txt{padding:18px 22px 18px 30px}
+    .txt{padding:14px 22px 14px 30px}
     .txt h2{font-size:28px}
     .txt .desc{font-size:14px;line-height:1.45;margin-bottom:9px}
     .facts{gap:7px 14px;margin-bottom:8px}
     .fact dd{font-size:13.5px}
     .meters,.cal,.neighbours{margin-bottom:8px}
-    .tip{font-size:13px;padding:9px 12px}
+    .tip{font-size:13px;padding:9px 12px;margin-bottom:20px}
     .title-page h1{font-size:32px}
     .toc button{font-size:12.5px;padding:2px}
   }
