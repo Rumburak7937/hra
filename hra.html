@@ -24,10 +24,11 @@
       --shadow:0 10px 30px rgba(0,0,0,.45);
     }
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation}
+  html{scroll-behavior:smooth; touch-action:manipulation; -webkit-text-size-adjust:100%; overflow-y:auto}
   body{
-    margin:0; font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--ink);
+    margin:0; overflow-y:auto; overscroll-behavior-y:auto;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif; color:var(--ink);
     background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 340px,var(--paper) 640px);
     min-height:100vh;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
@@ -36,7 +37,6 @@
   button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--orange-bright); outline-offset:2px}
   .wrap{max-width:1160px; margin:0 auto; padding:14px 14px 34px}
 
- s Tatrami ---------- */
   /* ---------- Scéna s Tatrami ---------- */
   .scene{
     position:relative; overflow:hidden; border-radius:26px; box-shadow:var(--shadow);
@@ -328,6 +328,209 @@
   .win-stat{background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:11px 6px}
   .win-stat .w-val{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:24px; font-weight:800; line-height:1}
   .win-stat .w-lab{font-size:11px; font-weight:900; text-transform:uppercase; letter-spacing:.5px; color:var(--ink-soft); margin-top:4px}
+  .win-score-box{
+    background:rgba(244,180,26,.16); border:1.5px solid rgba(244,180,26,.55);
+    border-radius:18px; padding:14px; margin:0 0 16px; text-align:left;
+  }
+  .win-score-box label{display:block; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:17px; font-weight:800; margin-bottom:9px}
+  .win-score-form{display:flex; gap:9px}
+  .win-score-form > div{flex:1; min-width:0}
+  .win-score-form input{
+    width:100%; font:inherit; font-weight:800; color:var(--ink);
+    background:var(--card); border:1.5px solid var(--line); border-radius:13px; padding:12px 13px;
+  }
+  .win-score-form input:focus-visible{outline:3px solid var(--orange-bright); outline-offset:2px}
+  .win-score-form button{
+    align-self:flex-end;
+    border:none; border-radius:13px; padding:12px 18px; font-weight:900; font-size:15px; color:#fff; white-space:nowrap;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange)); box-shadow:0 8px 18px rgba(224,123,22,.38);
+  }
+  .win-score-form button:active{transform:scale(.97)}
+  .win-score-form button:disabled{background:#57c256; box-shadow:none; cursor:default}
+  .win-score-form input:disabled{opacity:.75}
+  .win-score-msg{margin:10px 0 0; font-weight:900; font-size:14px; line-height:1.45; color:var(--green)}
+  @media (prefers-color-scheme: dark){ .win-score-msg{color:#8fe388} }
+  .win-score-msg[hidden]{display:none}
+  .score-form[hidden],.win-score-form[hidden]{display:none}
+  .win-show-table-btn,.show-table-btn{
+    display:block; width:100%; margin-top:12px; border:none; border-radius:14px; padding:14px 18px;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:18px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,#2e8b4f,#1d5c33); box-shadow:0 10px 22px rgba(29,92,51,.38);
+    transition:transform .13s ease;
+  }
+  .win-show-table-btn:active,.show-table-btn:active{transform:scale(.97)}
+  .win-show-table-btn[hidden],.show-table-btn[hidden]{display:none}
+  .new-game-btn,.win-new-game-btn{
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.38);
+  }
+  @media (max-width:560px){
+    .win-score-form{flex-direction:column}
+    .win-score-form button{width:100%; padding:14px}
+  }
+
+  /* ---------- Tabuľky ---------- */
+  .tables{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:14px; margin-top:14px; align-items:start}
+  .tables-new-game{
+    grid-column:1 / -1;
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px;
+    background:linear-gradient(140deg,var(--green-deep),var(--green)); color:#fff;
+    border-radius:20px; padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .tables-new-game[hidden]{display:none}
+  .tables-new-game p{flex:1 1 260px; min-width:0; margin:0; font-weight:800; font-size:16px; line-height:1.45}
+  .tables-new-game p span{display:block; font-size:13.5px; font-weight:700; opacity:.92; margin-top:2px}
+  .tables-new-game-btn{
+    border:none; border-radius:16px; padding:16px 28px; flex:none;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:20px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.45); transition:transform .13s ease;
+  }
+  .tables-new-game-btn:active{transform:scale(.97)}
+  @media (max-width:560px){
+    .tables-new-game{padding:14px}
+    .tables-new-game-btn{width:100%; padding:17px 18px}
+  }
+  .table-scroll{border:1.5px solid var(--line); border-radius:16px; overflow:hidden; background:var(--paper)}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  caption{text-align:left; font-weight:900; padding:11px 13px 4px; color:var(--ink)}
+  thead th{
+    text-align:left; font-size:11px; letter-spacing:.55px; text-transform:uppercase; color:var(--ink-soft);
+    padding:9px 11px; background:rgba(46,139,79,.10); border-bottom:1.5px solid var(--line); white-space:nowrap;
+  }
+  tbody td{padding:9px 11px; border-bottom:1px solid var(--line); font-weight:800; vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:rgba(46,139,79,.045)}
+  tbody tr.latest{background:rgba(244,180,26,.20)}
+  td.num,th.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+  td.center,th.center{text-align:center}
+  .rank{
+    display:inline-grid; place-items:center; width:27px; height:27px; border-radius:50%;
+    background:var(--line); color:var(--ink); font-weight:900; font-size:13px;
+  }
+  .rank.r1{background:var(--gold); color:#6b4700; box-shadow:0 3px 9px rgba(244,180,26,.5)}
+  .rank.r2{background:#d9dee2; color:#46525c}
+  .rank.r3{background:#e3b18a; color:#6e3d16}
+  .empty-row td{text-align:center; color:var(--ink-soft); padding:20px 14px; line-height:1.5}
+  .current-result{
+    display:flex; flex-wrap:wrap; gap:6px 14px; align-items:baseline; margin:0 0 12px;
+    background:rgba(244,180,26,.16); border:1.5px solid rgba(244,180,26,.55);
+    border-radius:14px; padding:10px 13px; font-weight:800; font-size:14px;
+  }
+  .current-result b{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:20px}
+  .score-form{display:flex; gap:9px; margin-top:12px}
+  .score-form input{
+    flex:1; min-width:0; font:inherit; font-weight:800; color:var(--ink);
+    background:var(--paper); border:1.5px solid var(--line); border-radius:13px; padding:11px 13px;
+  }
+  .score-form input:focus-visible{outline:3px solid var(--orange-bright); outline-offset:2px}
+  .score-form button{
+    border:none; border-radius:13px; padding:11px 18px; font-weight:900; color:#fff; white-space:nowrap;
+    background:linear-gradient(140deg,#2e8b4f,#1d5c33); box-shadow:0 7px 16px rgba(29,92,51,.3);
+  }
+  .score-form button:active{transform:scale(.97)}
+  .table-note{margin:9px 2px 0; font-size:12.5px; font-weight:700; color:var(--ink-soft); line-height:1.45}
+  .ref-item{display:flex; align-items:center; gap:9px; min-width:0}
+  .ref-item .ref-art{width:40px; height:40px; flex:none}
+  .ref-item .ref-art svg{width:100%; height:100%; display:block}
+  .ref-item .ref-name{line-height:1.2}
+  .ref-item .ref-val{display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px}
+  .ref-none{color:var(--ink-soft)}
+  .level-badge{
+    display:inline-grid; place-items:center; width:27px; height:27px; border-radius:9px;
+    background:var(--green); color:#fff; font-weight:900; font-size:13px;
+  }
+  @media (max-width:900px){
+    .tables{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:560px){
+    table{font-size:12.5px}
+    thead th{padding:8px 7px; font-size:10px}
+    tbody td{padding:8px 7px}
+    .col-coins{display:none}
+    .score-form{flex-direction:column}
+    .score-form button{width:100%; padding:13px}
+    .ref-item{gap:6px}
+    .ref-item .ref-art{width:32px; height:32px}
+    .ref-item .ref-val{font-size:10.5px}
+  }
+
+  .card h3{
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:17px; margin:0 0 3px; font-weight:800;
+  }
+  .card h3 .period{color:var(--orange)}
+  .table-block{margin-top:20px}
+  .table-block .hint{margin-bottom:10px}
+  td.player-name{word-break:break-word}
+
+  /* ---------- Menu a samostatné okno hry ---------- */
+  #menuView[hidden],#gameView[hidden]{display:none}
+  #gameView{animation:gameIn .35s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes gameIn{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  .menu-play{
+    margin-top:14px; display:flex; flex-wrap:wrap; align-items:center;
+    justify-content:space-between; gap:14px 20px;
+  }
+  .menu-play-text{flex:1 1 280px; min-width:0}
+  .menu-play-text p{margin:4px 0 0; color:var(--ink-soft); font-weight:700; line-height:1.5; font-size:14.5px}
+  .menu-play-actions{display:flex; flex-wrap:wrap; gap:10px; flex:none}
+  .menu-play-btn{
+    border:none; border-radius:17px; padding:17px 34px;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:22px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 12px 26px rgba(224,123,22,.42); transition:transform .13s ease;
+  }
+  .menu-play-btn:active{transform:scale(.97)}
+  .menu-play-btn[hidden]{display:none}
+  .menu-table-btn{
+    border:2px solid var(--green); border-radius:17px; padding:15px 22px;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:17px; font-weight:800; color:var(--green); background:transparent;
+    transition:transform .13s ease;
+  }
+  @media (prefers-color-scheme: dark){ .menu-table-btn{border-color:#57c256; color:#8fe388} }
+  .menu-table-btn:active{transform:scale(.97)}
+  .game-bar{
+    position:sticky; top:10px; z-index:40;
+    display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+    background:linear-gradient(140deg,var(--green-deep),var(--green)); color:#fff;
+    border-radius:20px; padding:12px 14px; box-shadow:var(--shadow);
+    padding-top:max(12px,env(safe-area-inset-top,0px));
+  }
+  .back-btn{
+    border:none; border-radius:14px; padding:13px 20px; flex:none;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:17px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 8px 18px rgba(224,123,22,.42); transition:transform .13s ease;
+  }
+  .back-btn:active{transform:scale(.97)}
+  .game-bar-title{flex:1 1 150px; min-width:0; line-height:1.15}
+  .game-bar-title span{
+    display:block; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:21px; font-weight:800; white-space:nowrap;
+  }
+  .game-bar-title small{display:block; font-size:12.5px; font-weight:800; opacity:.9; margin-top:2px}
+  .win-back-btn{
+    display:block; width:100%; margin:0 0 14px; border:none; border-radius:16px; padding:16px 20px;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:19px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.42); transition:transform .13s ease;
+  }
+  .win-back-btn:active{transform:scale(.97)}
+  @media (max-width:560px){
+    .menu-play-actions{width:100%}
+    .menu-play-btn{flex:1 1 100%; padding:18px}
+    .menu-table-btn{flex:1 1 100%}
+    .game-bar{top:6px; padding:10px}
+    .back-btn{padding:12px 16px; font-size:16px}
+    .game-bar-title span{font-size:18px}
+    .game-bar .scene-tools{margin-left:auto}
+  }
 
   /* ---------- Päta ---------- */
   @media (prefers-color-scheme: dark){ .signature{color:#9fd8a8} }
@@ -369,9 +572,45 @@
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
 </style>
+<style id="downloadHraStyle" data-export-remove>
+  .download-bar{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 18px;
+    background:linear-gradient(140deg,var(--green-deep),var(--green)); color:#fff;
+    border-radius:20px; padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .download-bar .download-text{flex:1 1 260px; min-width:0}
+  .download-bar .download-title{
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:20px; font-weight:800; line-height:1.15; margin:0;
+  }
+  .download-bar .download-sub{margin:5px 0 0; font-size:14px; font-weight:700; line-height:1.45; opacity:.94}
+  .download-btn{
+    border:none; border-radius:16px; padding:16px 24px; flex:none;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:19px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.45); transition:transform .13s ease;
+  }
+  .download-btn:active{transform:scale(.97)}
+  .download-btn-modal{display:block; width:100%; margin-top:14px}
+  @media (max-width:560px){
+    .download-bar{padding:14px}
+    .download-btn{width:100%; padding:17px 18px; font-size:20px}
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
+
+  <div id="menuView">
+
+  <section class="download-bar" data-export-remove aria-label="Stiahnutie hry na GitHub">
+    <div class="download-text">
+      <p class="download-title">Aktuálna hra na GitHub</p>
+      <p class="download-sub">Stiahni si samostatný súbor <b>hra.html</b> a nahraj ho na GitHub cez <b>+ → Upload files</b>. Prepíše starú hru, v e-shope sa potom aktualizuje sama.</p>
+    </div>
+    <button type="button" class="download-btn js-download-hra">⬇ Stiahnuť hra.html</button>
+  </section>
 
   <header class="scene" id="scene" data-season="0">
     <div class="sun" aria-hidden="true"></div>
@@ -408,13 +647,113 @@
         <p class="subtitle">Zasaď, spoj a rozkvitni záhradu pod Tatrami. Plň objednávky zákazníkov z Kežmarku a okolia — od semienka až po kráľovskú čemericu.</p>
         <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar · objednávka 0 / 16</span></span>
       </div>
+    </div>
+  </header>
+
+  <section class="menu-play card" aria-label="Hra">
+    <div class="menu-play-text">
+      <h2>Pripravený na záhradu?</h2>
+      <p>Hra sa otvorí v samostatnom okne. Po skončení sa tlačidlom vrátiš späť sem, k tabuľkám.</p>
+    </div>
+    <div class="menu-play-actions">
+      <button type="button" class="menu-play-btn" id="menuPlayBtn">▶ Začať hrať</button>
+      <button type="button" class="menu-table-btn" id="menuTableBtn">Ukázať tabuľku</button>
+    </div>
+  </section>
+
+  <div class="tables" id="tabulka">
+    <div class="tables-new-game" id="tablesNewGame" hidden>
+      <p>Hra skončila — tu sú tabuľky výsledkov.<span>Keď si ich pozrieš, môžeš rovno začať novú záhradu.</span></p>
+      <button type="button" class="tables-new-game-btn" id="tablesNewGameBtn">▶ Začať novú hru</button>
+    </div>
+    <section class="card" aria-label="Tabuľky výsledkov">
+      <h2>Tabuľky výsledkov</h2>
+      <p class="hint">Zapíš si skóre a porovnaj záhrady medzi sebou — kto nazbiera najviac bodov?</p>
+      <p class="current-result"><span>Tvoje aktuálne skóre:</span> <b id="tableCurrentScore">0</b> <span id="tableCurrentDetail"></span></p>
+      <form class="score-form" id="scoreForm">
+        <label class="sr-only" for="playerName" style="position:absolute;left:-9999px">Tvoje meno do tabuľky</label>
+        <input id="playerName" type="text" maxlength="6" placeholder="Meno (max 6 znakov)" autocomplete="name">
+        <button type="submit">Zapísať výsledok</button>
+      </form>
+      <button type="button" class="show-table-btn" id="showTableBtn" hidden>Ukázať tabuľku</button>
+      <button type="button" class="show-table-btn new-game-btn" id="newGameBtn" hidden>Začať novú hru</button>
+
+      <div class="table-block" id="mesacnaTabulka">
+        <h3>Mesačná tabuľka — prvých 6 miest <span class="period" id="monthlyPeriod"></span></h3>
+        <p class="hint" id="monthlyResetNote">Sama sa vynuluje prvý deň nového mesiaca.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Prvých šesť výsledkov tohto mesiaca</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="center">Poradie</th>
+                <th scope="col">Hráč</th>
+                <th scope="col" class="num">Skóre</th>
+                <th scope="col" class="num col-coins">Mince</th>
+                <th scope="col" class="num">Objednávky</th>
+                <th scope="col" class="num">Spojenia</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <h3>Celková tabuľka — prví traja</h3>
+        <p class="hint">Najlepšie výsledky celkovo. Sama sa nevynuluje.</p>
+        <div class="table-scroll">
+          <table>
+            <caption>Prví traja celkovo</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="center">Poradie</th>
+                <th scope="col">Hráč</th>
+                <th scope="col" class="num">Skóre</th>
+                <th scope="col" class="num col-coins">Mince</th>
+                <th scope="col" class="num">Objednávky</th>
+                <th scope="col" class="num">Spojenia</th>
+              </tr>
+            </thead>
+            <tbody id="overallBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="table-note">Tabuľky sa ukladajú v tomto prehliadači, takže zostanú aj po zatvorení stránky. Po splnení všetkých 16 objednávok si skóre zapíšeš priamo v okne na konci hry — alebo kedykoľvek tu.</p>
+    </section>
+
+    <section class="card" aria-label="Tabuľka rastlín a kameňov">
+      <h2>Tabuľka rastlín a kameňov</h2>
+      <p class="hint">Dve rovnaké veci spojíš do jednej o úroveň vyššej. Takto rastie tvoja záhrada:</p>
+      <div class="table-scroll">
+        <table>
+          <caption>Čo z čoho vznikne</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="center">Úroveň</th>
+              <th scope="col">Rastlina</th>
+              <th scope="col">Kameň</th>
+            </tr>
+          </thead>
+          <tbody id="referenceBody"></tbody>
+        </table>
+      </div>
+      <p class="table-note">Hodnota ukazuje, koľko mincí vec prinesie v objednávke zákazníka.</p>
+    </section>
+  </div>
+  </div><!-- /menuView -->
+
+  <div id="gameView" hidden>
+    <div class="game-bar">
+      <button type="button" class="back-btn" id="backBtn">← Späť do menu</button>
+      <div class="game-bar-title"><span>Malá Záhrada</span><small id="gameSeasonLabel">Jar · objednávka 0 / 16</small></div>
       <div class="scene-tools">
+        <button class="icon-btn" id="tableBtn" aria-label="Prejsť na tabuľku výsledkov" title="Tabuľka výsledkov"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></button>
         <button class="icon-btn" id="soundBtn" aria-label="Vypnúť zvuk" title="Zvuk">♪</button>
         <button class="icon-btn" id="helpBtn" aria-label="Ako hrať" title="Ako hrať">?</button>
         <button class="icon-btn" id="restartBtn" aria-label="Začať odznova" title="Odznova">↻</button>
       </div>
     </div>
-  </header>
 
   <section class="stats" aria-label="Stav hry">
     <div class="stat">
@@ -472,7 +811,10 @@
       <div class="tools" id="tools"></div>
     </section>
   </main>
+
+  </div><!-- /gameView -->
 </div>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -487,6 +829,7 @@
       <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli</b><span>Splň objednávky, zbieraj mince a dôjdi až ku kráľovskej čemerici.</span></div></div>
     </div>
     <button class="start-btn" id="startBtn">Začať hrať</button>
+    <button type="button" class="download-btn download-btn-modal js-download-hra" data-export-remove>⬇ Stiahnuť hra.html na GitHub</button>
     <button class="ghost-btn" id="startCloseBtn" hidden>Zavrieť a pokračovať v hre</button>
   </div>
 </div>
@@ -501,11 +844,130 @@
       <div class="win-stat"><div class="w-val" id="winCoins">0</div><div class="w-lab">Mincí</div></div>
       <div class="win-stat"><div class="w-val" id="winMerges">0</div><div class="w-lab">Spojení</div></div>
     </div>
+    <div class="win-score-box">
+      <form class="win-score-form" id="winScoreForm">
+        <div>
+          <label for="winPlayerName">Zapíš si skóre do tabuliek</label>
+          <input id="winPlayerName" type="text" maxlength="6" placeholder="Meno (max 6 znakov)" autocomplete="name">
+        </div>
+        <button type="submit" id="winScoreBtn">Zapísať skóre</button>
+      </form>
+      <p class="win-score-msg" id="winScoreMsg" role="status" aria-live="polite" hidden></p>
+      <button type="button" class="win-show-table-btn" id="winShowTableBtn" hidden>Ukázať tabuľku</button>
+      <button type="button" class="win-show-table-btn win-new-game-btn" id="winNewGameBtn" hidden>Začať novú hru</button>
+    </div>
+    <button type="button" class="win-back-btn" id="winBackBtn">← Vrátiť sa späť do menu</button>
     <button class="start-btn" id="continueBtn">Hrať ďalej bez konca</button>
     <button class="ghost-btn" id="winRestartBtn">Začať novú záhradu</button>
   </div>
 </div>
 
+<script id="downloadHraScript" data-export-remove>
+(function(){
+"use strict";
+/* Stiahnutie aktuálnej hry ako samostatného súboru hra.html na GitHub.
+   Zo stiahnutého súboru sa odstráni toto tlačidlo aj tento skript a hra
+   sa vráti do pôvodného stavu pred začiatkom hrania — hra samotná sa nemení. */
+function buildHraHtml(){
+  var clone = document.documentElement.cloneNode(true);
+  function byId(id){ return clone.querySelector("#" + id); }
+  function setText(id, text){ var el = byId(id); if(el) el.textContent = text; }
+  function clearHtml(id){ var el = byId(id); if(el) el.innerHTML = ""; }
+  function show(id, visible){
+    var el = byId(id);
+    if(!el) return;
+    if(visible) el.removeAttribute("hidden"); else el.setAttribute("hidden", "");
+  }
+  function enable(id){
+    var el = byId(id);
+    if(el) el.removeAttribute("disabled");
+  }
+
+  /* Odstráň sťahovacie tlačidlá, ich štýly a tento skript. */
+  clone.querySelectorAll("[data-export-remove]").forEach(function(el){ el.remove(); });
+  /* Odstráň efekty, ktoré mohli vzniknúť počas hrania. */
+  clone.querySelectorAll(".rain,.particle,.float-text").forEach(function(el){ el.remove(); });
+  /* Vyprázdni časti, ktoré hra pri štarte sama znova vykreslí. */
+  ["board","orders","tools","monthlyBody","overallBody","referenceBody",
+   "plantIco","stoneIco","startArt","winArt"].forEach(clearHtml);
+  clone.querySelectorAll("[data-art]").forEach(function(el){ el.innerHTML = ""; });
+
+  /* Vráť čísla a nápisy do pôvodného stavu. */
+  var scene = byId("scene");
+  if(scene) scene.setAttribute("data-season", "0");
+  setText("seasonLabel", "Jar · objednávka 0 / 16");
+  setText("coinsVal", "0");
+  setText("energyVal", "0");
+  setText("scoreVal", "0");
+  setText("ordersVal", "0 / 16");
+  setText("tableCurrentScore", "0");
+  setText("tableCurrentDetail", "");
+  setText("monthlyPeriod", "");
+  setText("monthlyResetNote", "Sama sa vynuluje prvý deň nového mesiaca.");
+  setText("winScore", "0");
+  setText("winCoins", "0");
+  setText("winMerges", "0");
+  setText("toast", "");
+  setText("startBtn", "Začať hrať");
+  setText("menuPlayBtn", "▶ Začať hrať");
+  setText("gameSeasonLabel", "Jar · objednávka 0 / 16");
+  setText("winScoreBtn", "Zapísať skóre");
+  setText("winScoreMsg", "");
+  setText("soundBtn", "♪");
+  var soundBtn = byId("soundBtn");
+  if(soundBtn) soundBtn.setAttribute("aria-label", "Vypnúť zvuk");
+  var energyFill = byId("energyFill");
+  if(energyFill){
+    energyFill.classList.remove("low");
+    energyFill.setAttribute("style", "width:50%");
+  }
+  ["toast","comboBadge","bee"].forEach(function(id){
+    var el = byId(id);
+    if(el) el.classList.remove("show", "fly");
+  });
+
+  /* Úvodné okno viditeľné, ostatné okná a formuláre skryté ako na začiatku. */
+  show("menuView", true);
+  show("gameView", false);
+  show("startOverlay", true);
+  show("startCloseBtn", false);
+  show("winOverlay", false);
+  show("winScoreMsg", false);
+  show("winShowTableBtn", false);
+  show("winNewGameBtn", false);
+  show("showTableBtn", false);
+  show("newGameBtn", false);
+  show("tablesNewGame", false);
+  show("menuPlayBtn", true);
+  show("scoreForm", true);
+  show("winScoreForm", true);
+  ["plantBtn","stoneBtn","winPlayerName","winScoreBtn"].forEach(enable);
+  clone.querySelectorAll("input").forEach(function(el){ el.removeAttribute("value"); });
+  clone.removeAttribute("style");
+  var body = clone.querySelector("body");
+  if(body){ body.removeAttribute("style"); body.removeAttribute("class"); }
+
+  return "<!doctype html>\n" + clone.outerHTML + "\n";
+}
+
+document.querySelectorAll(".js-download-hra").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var blob = new Blob([buildHraHtml()], { type:"text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "hra.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    var original = btn.textContent;
+    btn.textContent = "Súbor hra.html sa sťahuje ✓";
+    setTimeout(function(){ btn.textContent = original; }, 3000);
+  });
+});
+})();
+</script>
 <script>
 (function(){
 "use strict";
@@ -643,12 +1105,51 @@ function toolArt(id){
 
 /* ================= Stav ================= */
 var board, selected, toolMode, coins, energy, score, ordersDone, merges, combo, lastMergeAt;
-var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArmed;
+var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArmed, inGameView, gameEnded;
 var MAX_ENERGY = 40, GOAL = 16;
 var soundOn = true, audioCtx = null;
 var orderSeq = 0;
+var monthlyRecords = [], overallRecords = [], latestRecordId = null, recordSeq = 0;
+var storedMonthKey = null, lastSubmittedSignature = null;
+var TABLES_STORAGE_KEY = "mala-zahrada-tabulky-v1";
+var MONTH_NAMES = ["január","február","marec","apríl","máj","jún","júl","august","september","október","november","december"];
 
 var $ = function(id){ return document.getElementById(id); };
+
+/* Rolovanie hore-dole funguje všade ako predtým — v hre,
+   v menu aj v tabuľke. Hra beží v samostatnom okne: menu
+   (úvod + tabuľky) a herné okno sa striedajú, nikdy nie naraz. */
+function goToTable(targetId){
+  $(targetId || "tabulka").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function openGame(){
+  inGameView = true;
+  $("menuView").hidden = true;
+  $("gameView").hidden = false;
+  document.body.classList.add("game-open");
+  window.scrollTo(0, 0);
+  $("backBtn").focus({ preventScroll:true });
+}
+/* Keď hra skončila a hráč je pri tabuľkách, „Pokračovať v hre“
+   sa nezobrazuje — zostáva len možnosť začať novú hru pri tabuľkách. */
+function updateMenuPlayBtn(){
+  var btn = $("menuPlayBtn");
+  btn.hidden = !!gameEnded;
+  btn.textContent = started ? "▶ Pokračovať v hre" : "▶ Začať hrať";
+}
+function returnToMenu(targetId){
+  inGameView = false;
+  $("gameView").hidden = true;
+  $("menuView").hidden = false;
+  document.body.classList.remove("game-open");
+  updateMenuPlayBtn();
+  if(targetId){
+    goToTable(targetId);
+  } else {
+    window.scrollTo(0, 0);
+    (gameEnded ? $("menuTableBtn") : $("menuPlayBtn")).focus({ preventScroll:true });
+  }
+}
 var boardEl=$("board"), ordersEl=$("orders"), toolsEl=$("tools"), toastEl=$("toast");
 var toastTimer=null;
 
@@ -733,7 +1234,8 @@ function resetGame(){
   coins = 40; energy = 26; score = 0; ordersDone = 0; merges = 0;
   combo = 1; lastMergeAt = 0;
   tools = { water:2, spade:1, sun:0 };
-  slug = null; wonShown = false; justPlaced = -1; restartArmed = false;
+  slug = null; wonShown = false; gameEnded = false; justPlaced = -1; restartArmed = false;
+  lastSubmittedSignature = null;
   board[6]  = { type:"flower", level:1 };
   board[7]  = { type:"flower", level:1 };
   board[11] = { type:"flower", level:2 };
@@ -742,6 +1244,13 @@ function resetGame(){
   board[18] = { type:"stone",  level:1 };
   board[12] = { type:"flower", level:4 };
   orders = [makeOrder(), makeOrder(), makeOrder()];
+  /* Nová hra: okienko na zapísanie skóre sa znova ukáže a odkaz
+     na novú hru pri tabuľkách sa skryje, kým hra znova neskončí. */
+  $("scoreForm").hidden = false;
+  $("showTableBtn").hidden = true;
+  $("newGameBtn").hidden = true;
+  $("tablesNewGame").hidden = true;
+  updateMenuPlayBtn();
   renderAll();
 }
 function seasonIndex(){
@@ -762,8 +1271,14 @@ function renderStats(){
   var s = seasonIndex();
   $("scene").dataset.season = s;
   $("seasonLabel").textContent = SEASONS[s] + " · objednávka " + Math.min(ordersDone,GOAL) + " / " + GOAL;
+  $("gameSeasonLabel").textContent = SEASONS[s] + " · objednávka " + Math.min(ordersDone,GOAL) + " / " + GOAL;
   $("plantBtn").disabled = energy<1;
   $("stoneBtn").disabled = energy<1;
+  var cur = $("tableCurrentScore");
+  if(cur){
+    cur.textContent = score.toLocaleString("sk-SK");
+    $("tableCurrentDetail").textContent = "· " + coins + " mincí · " + ordersDone + " objednávok · " + merges + " spojení";
+  }
 }
 function neededKeys(){
   var set = {};
@@ -844,6 +1359,186 @@ function renderTools(){
     div.querySelector(".tool-buy").addEventListener("click", function(){ buyTool(def); });
     toolsEl.appendChild(div);
   });
+}
+
+/* ---------- Tabuľky ---------- */
+function currentMonthKey(now){
+  now = now || new Date();
+  return now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
+}
+function sortRecords(list){
+  list.sort(function(a,b){ return b.score-a.score || b.orders-a.orders || b.merges-a.merges; });
+  return list;
+}
+function validRecord(r){
+  return r && typeof r.name==="string" &&
+    isFinite(r.score) && isFinite(r.coins) && isFinite(r.orders) && isFinite(r.merges);
+}
+function saveTables(){
+  try{
+    localStorage.setItem(TABLES_STORAGE_KEY, JSON.stringify({
+      monthKey: storedMonthKey,
+      monthly: monthlyRecords,
+      overall: overallRecords,
+      recordSeq: recordSeq
+    }));
+  }catch(e){ /* prehliadač ukladanie nepovolil — tabuľky zostanú aspoň počas návštevy */ }
+}
+function loadTables(){
+  storedMonthKey = currentMonthKey();
+  try{
+    var raw = localStorage.getItem(TABLES_STORAGE_KEY);
+    if(raw){
+      var data = JSON.parse(raw);
+      if(data && typeof data==="object"){
+        if(Array.isArray(data.overall)){
+          overallRecords = sortRecords(data.overall.filter(validRecord)).slice(0,3);
+        }
+        if(data.monthKey === storedMonthKey && Array.isArray(data.monthly)){
+          monthlyRecords = sortRecords(data.monthly.filter(validRecord)).slice(0,6);
+        }
+        /* Ak uložený mesiac nie je aktuálny, mesačná tabuľka zostáva prázdna —
+           vynulovala sa prvý deň nového mesiaca. */
+        if(isFinite(data.recordSeq)) recordSeq = data.recordSeq;
+        monthlyRecords.concat(overallRecords).forEach(function(r){
+          if(isFinite(r.id) && r.id > recordSeq) recordSeq = r.id;
+        });
+      }
+    }
+  }catch(e){ /* poškodené alebo nedostupné úložisko — začíname s prázdnymi tabuľkami */ }
+  saveTables();
+}
+function checkMonthlyReset(){
+  var key = currentMonthKey();
+  if(storedMonthKey === key) return false;
+  storedMonthKey = key;
+  monthlyRecords = [];
+  saveTables();
+  renderLeaderboard();
+  return true;
+}
+function updateMonthlyLabels(){
+  var now = new Date();
+  var period = $("monthlyPeriod");
+  if(period) period.textContent = "· " + MONTH_NAMES[now.getMonth()] + " " + now.getFullYear();
+  var note = $("monthlyResetNote");
+  if(note){
+    var next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+    note.textContent = "Sama sa vynuluje 1. " + MONTH_NAMES[next.getMonth()] + " " + next.getFullYear() + ".";
+  }
+}
+function renderRecordRows(body, list, emptyText){
+  if(!body) return;
+  body.innerHTML = "";
+  if(list.length===0){
+    var tr = document.createElement("tr");
+    tr.className = "empty-row";
+    var td = document.createElement("td");
+    td.colSpan = 6;
+    td.textContent = emptyText;
+    tr.appendChild(td);
+    body.appendChild(tr);
+    return;
+  }
+  list.forEach(function(rec, i){
+    var tr = document.createElement("tr");
+    if(rec.id===latestRecordId) tr.className = "latest";
+    var rankTd = document.createElement("td");
+    rankTd.className = "center";
+    var rank = document.createElement("span");
+    rank.className = "rank" + (i<3 ? " r"+(i+1) : "");
+    rank.textContent = (i+1)+".";
+    rankTd.appendChild(rank);
+    tr.appendChild(rankTd);
+    var nameTd = document.createElement("td");
+    nameTd.className = "player-name";
+    nameTd.textContent = rec.name;
+    tr.appendChild(nameTd);
+    [[rec.score.toLocaleString("sk-SK"),"num"],[rec.coins,"num col-coins"],[rec.orders,"num"],[rec.merges,"num"]].forEach(function(pair){
+      var td = document.createElement("td");
+      td.className = pair[1];
+      td.textContent = pair[0];
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+function renderLeaderboard(){
+  updateMonthlyLabels();
+  renderRecordRows($("monthlyBody"), monthlyRecords,
+    "Tento mesiac tu ešte nie je žiadny výsledok. Hraj, nazbieraj body a zapíš sa ako prvý!");
+  renderRecordRows($("overallBody"), overallRecords,
+    "Zatiaľ tu nie je žiadny výsledok. Prví traja najlepší sa ukážu tu.");
+}
+function isResetName(name){
+  return (name||"").trim().toLowerCase() === "hsamwe";
+}
+function resetAllTables(){
+  monthlyRecords = [];
+  overallRecords = [];
+  latestRecordId = null;
+  lastSubmittedSignature = null;
+  storedMonthKey = currentMonthKey();
+  saveTables();
+  renderLeaderboard();
+}
+function addRecord(name, silent){
+  if(isResetName(name)){
+    resetAllTables();
+    if(!silent){
+      toast("Všetky tabuľky sú vynulované.");
+      sndDeliver();
+    }
+    return { reset:true, monthlyPlace:0, overallPlace:0 };
+  }
+  checkMonthlyReset();
+  name = (name||"").trim().slice(0,6) || "Hráč";
+  var signature = [name, score, coins, ordersDone, merges].join("|");
+  if(signature === lastSubmittedSignature){
+    if(!silent) toast("Tento výsledok už v tabuľkách máš. Nazbieraj ďalšie body a zapíš sa znova.");
+    return false;
+  }
+  lastSubmittedSignature = signature;
+  var rec = { id:++recordSeq, name:name, score:score, coins:coins, orders:ordersDone, merges:merges };
+  monthlyRecords = sortRecords(monthlyRecords.concat([rec])).slice(0,6);
+  overallRecords = sortRecords(overallRecords.concat([rec])).slice(0,3);
+  latestRecordId = rec.id;
+  saveTables();
+  renderLeaderboard();
+  var monthlyPlace = monthlyRecords.indexOf(rec)+1;
+  var overallPlace = overallRecords.indexOf(rec)+1;
+  if(!silent){
+    var msg;
+    if(monthlyPlace>0){
+      msg = "Zapísané — v mesačnej tabuľke si na "+monthlyPlace+". mieste";
+      msg += overallPlace>0 ? " a celkovo na "+overallPlace+". mieste!" : ".";
+    } else if(overallPlace>0){
+      msg = "Zapísané — celkovo si na "+overallPlace+". mieste!";
+    } else {
+      msg = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky to tentoraz nestačilo. Skús nazbierať viac bodov!";
+    }
+    toast(msg);
+    sndDeliver();
+  }
+  return { monthlyPlace:monthlyPlace, overallPlace:overallPlace };
+}
+function renderReference(){
+  var body = $("referenceBody");
+  if(!body) return;
+  var html = "";
+  for(var lvl=1; lvl<=MAX_LEVEL.flower; lvl++){
+    html += '<tr><td class="center"><span class="level-badge">'+lvl+'</span></td>';
+    html += '<td><span class="ref-item"><span class="ref-art">'+flowerArt(lvl)+'</span><span class="ref-name">'+FLOWER_NAMES[lvl]+
+            '<span class="ref-val">hodnota '+REWARD.flower[lvl]+' mincí</span></span></span></td>';
+    if(lvl<=MAX_LEVEL.stone){
+      html += '<td><span class="ref-item"><span class="ref-art">'+stoneArt(lvl)+'</span><span class="ref-name">'+STONE_NAMES[lvl]+
+              '<span class="ref-val">hodnota '+REWARD.stone[lvl]+' mincí</span></span></span></td>';
+    } else {
+      html += '<td class="ref-none">—</td>';
+    }
+    html += '</tr>';
+  }
+  body.innerHTML = html;
 }
 
 /* ---------- Efekty ---------- */
@@ -1083,6 +1778,22 @@ function showWin(){
   $("winScore").textContent = score.toLocaleString("sk-SK");
   $("winCoins").textContent = coins;
   $("winMerges").textContent = merges;
+  var nameInput = $("winPlayerName"), saveBtn = $("winScoreBtn"), msg = $("winScoreMsg");
+  nameInput.value = $("playerName").value;
+  nameInput.disabled = false;
+  saveBtn.disabled = false;
+  saveBtn.textContent = "Zapísať skóre";
+  msg.hidden = true;
+  msg.textContent = "";
+  $("winScoreForm").hidden = false;
+  $("winShowTableBtn").hidden = true;
+  $("winNewGameBtn").hidden = true;
+  /* Hra skončila — pri tabuľkách sa objaví odkaz na začatie novej hry,
+     nech sa k nemu hráč dostane hneď po prechode k tabuľkám.
+     „Pokračovať v hre“ v menu sa skryje, zostáva len nová hra. */
+  gameEnded = true;
+  updateMenuPlayBtn();
+  $("tablesNewGame").hidden = false;
   $("winOverlay").hidden = false;
   overlayOpen = true;
   sndDeliver();
@@ -1155,7 +1866,10 @@ function weatherEvent(){
 /* ---------- Časovač ---------- */
 var regenCounter = 0;
 setInterval(function(){
-  if(!started || overlayOpen) return;
+  if(checkMonthlyReset() && started){
+    toast("Začal sa nový mesiac — mesačná tabuľka je vynulovaná. Celková TOP 3 zostáva.");
+  }
+  if(!started || overlayOpen || !inGameView) return;
   regenCounter++;
   if(regenCounter>=8){
     regenCounter = 0;
@@ -1187,6 +1901,75 @@ setInterval(function(){
 }, 1000);
 
 /* ---------- Ovládanie ---------- */
+/* Dvojklik / dvojťuk na mobile nesmie priblížiť pohľad počas hry
+   (hlavnú prácu robí touch-action:manipulation v CSS). */
+document.addEventListener("dblclick", function(ev){ ev.preventDefault(); });
+$("tableBtn").addEventListener("click", function(){
+  sndPop();
+  returnToMenu("tabulka");
+});
+$("menuPlayBtn").addEventListener("click", function(){
+  if(gameEnded){ startNewGame(); return; }
+  $("startOverlay").hidden = true;
+  overlayOpen = false;
+  if(!started){
+    started = true;
+    toast("Zasaď semienka a spájaj rovnaké rastliny. Prvá objednávka už čaká!");
+  }
+  openGame();
+  sndPop();
+});
+$("menuTableBtn").addEventListener("click", function(){
+  sndPop();
+  goToTable("tabulka");
+});
+$("backBtn").addEventListener("click", function(){
+  sndPop();
+  returnToMenu();
+  toast(gameEnded
+    ? "Si späť v menu. Novú hru začneš tlačidlom pri tabuľkách."
+    : "Si späť v menu. Hra čaká — pokračuješ tlačidlom Pokračovať v hre.");
+});
+$("scoreForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  if(score<=0 && !isResetName($("playerName").value)){
+    toast("Najprv nazbieraj nejaké body — spoj dve rovnaké rastliny.");
+    sndError();
+    return;
+  }
+  var scoreResult = addRecord($("playerName").value, false);
+  if(scoreResult && scoreResult.reset){
+    $("playerName").value = "";
+  } else {
+    /* Po zapísaní výsledku okienko na zapisovanie skryjeme a pri tabuľke
+       zostáva len nová hra — „Pokračovať v hre“ sa už nezobrazí. */
+    $("scoreForm").hidden = true;
+    gameEnded = true;
+    updateMenuPlayBtn();
+  }
+  $("showTableBtn").hidden = false;
+  $("newGameBtn").hidden = false;
+  goToTable("tabulka");
+});
+$("showTableBtn").addEventListener("click", function(){
+  sndPop();
+  goToTable("mesacnaTabulka");
+});
+function startNewGame(){
+  $("winOverlay").hidden = true;
+  $("showTableBtn").hidden = true;
+  $("newGameBtn").hidden = true;
+  resetGame();
+  nextEventAt = Date.now()+42000;
+  nextSlugAt = Date.now()+60000;
+  started = true;
+  overlayOpen = false;
+  sndPop();
+  openGame();
+  toast("Nová záhrada je pripravená. Jar sa začína!");
+}
+$("newGameBtn").addEventListener("click", startNewGame);
+$("tablesNewGameBtn").addEventListener("click", startNewGame);
 $("plantBtn").addEventListener("click", function(){ plant("flower"); });
 $("stoneBtn").addEventListener("click", function(){ plant("stone"); });
 $("soundBtn").addEventListener("click", function(){
@@ -1221,21 +2004,86 @@ $("startBtn").addEventListener("click", function(){
     started = true;
     toast("Zasaď semienka a spájaj rovnaké rastliny. Prvá objednávka už čaká!");
   }
+  if(!inGameView) openGame();
   sndPop();
 });
 $("startCloseBtn").addEventListener("click", function(){
   $("startOverlay").hidden = true;
   overlayOpen = false;
+  if(!inGameView) openGame();
 });
+$("winScoreForm").addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var nameInput = $("winPlayerName"), saveBtn = $("winScoreBtn"), msg = $("winScoreMsg");
+  var name = nameInput.value.trim();
+  if(!name){
+    msg.textContent = "Najprv napíš svoje meno, nech vieme, komu skóre patrí.";
+    msg.hidden = false;
+    nameInput.focus();
+    sndError();
+    return;
+  }
+  $("playerName").value = name;
+  var result = addRecord(name, true);
+  if(result && result.reset){
+    msg.textContent = "Všetky tabuľky sú vynulované.";
+    msg.hidden = false;
+    nameInput.value = "";
+    $("playerName").value = "";
+  } else if(!result){
+    msg.textContent = "Tento výsledok už v tabuľkách máš zapísaný.";
+    msg.hidden = false;
+  } else if(result.monthlyPlace>0){
+    msg.textContent = "Zapísané! V mesačnej tabuľke si na "+result.monthlyPlace+". mieste"+
+      (result.overallPlace>0 ? " a celkovo na "+result.overallPlace+". mieste." : ".");
+    msg.hidden = false;
+  } else if(result.overallPlace>0){
+    msg.textContent = "Zapísané! Celkovo si na "+result.overallPlace+". mieste.";
+    msg.hidden = false;
+  } else {
+    msg.textContent = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky to tentoraz nestačilo.";
+    msg.hidden = false;
+  }
+  nameInput.disabled = true;
+  saveBtn.disabled = true;
+  saveBtn.textContent = (result && result.reset) ? "Vynulované ✓" : "Zapísané ✓";
+  /* Po zapísaní výsledku okienko na zapisovanie skryjeme —
+     správa a tlačidlá pod ním zostávajú viditeľné. */
+  $("winScoreForm").hidden = true;
+  if(!(result && result.reset)) $("scoreForm").hidden = true;
+  $("winShowTableBtn").hidden = false;
+  $("winNewGameBtn").hidden = false;
+  sndDeliver();
+});
+$("winShowTableBtn").addEventListener("click", function(){
+  $("winOverlay").hidden = true;
+  overlayOpen = false;
+  sndPop();
+  returnToMenu("tabulka");
+});
+$("winBackBtn").addEventListener("click", function(){
+  $("winOverlay").hidden = true;
+  overlayOpen = false;
+  sndPop();
+  returnToMenu();
+});
+$("winNewGameBtn").addEventListener("click", startNewGame);
 $("continueBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
   overlayOpen = false;
+  /* Hráč si výslovne vybral hrať ďalej bez konca, takže sa mu
+     „Pokračovať v hre“ v menu znova zobrazí. */
+  gameEnded = false;
+  updateMenuPlayBtn();
+  $("tablesNewGame").hidden = true;
+  if(!inGameView) openGame();
   toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú!");
 });
 $("winRestartBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
   overlayOpen = false;
   resetGame();
+  openGame();
   toast("Nová záhrada je pripravená. Jar sa začína!");
 });
 
@@ -1250,6 +2098,10 @@ document.querySelectorAll("[data-art]").forEach(function(el){
 });
 started = false;
 overlayOpen = true;
+inGameView = false;
+loadTables();
+renderLeaderboard();
+renderReference();
 resetGame();
 })();
 </script>
