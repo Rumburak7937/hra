@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Hra Malá Záhrada — zasaď, spoj a rozkvitni</title>
-<meta name="description" content="Záhradná hra Malá Záhrada z Kežmarku. Sadte semienka, spájajte rastliny a kameň, plňte objednávky zákazníkov a prejdite všetkými ročnými obdobiami." />
+<title>Záhrada roka — zasaď, spoj a rozkvitni</title>
+<meta name="description" content="Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky." />
 <style>
   :root{
     color-scheme: light dark;
@@ -272,8 +272,8 @@
   .deliver-btn:disabled{background:#b9c4b4; box-shadow:none; cursor:not-allowed; color:#eef3ea}
 
   /* ---------- Nástroje ---------- */
-  /* Všetky náradia rovnaké: rovnaký rámček s ikonkou, názov
-     a tlačidlá v jednej línii, žiadne popisy pod názvom. */
+  /* Všetky náradia rovnaké: rovnaký rámček s ikonkou, názov,
+     stručný popis, na čo slúži, a tlačidlá v jednej línii. */
   .tools-card h2{margin-bottom:12px}
   .tools{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; align-items:stretch}
   .tool{
@@ -288,7 +288,8 @@
     background:rgba(46,139,79,.10); border-radius:16px; padding:5px;
   }
   .tool .t-ico svg{width:100%;height:100%;display:block}
-  .tool .t-name{font-weight:900; font-size:14px; line-height:1.2; margin:8px 0 10px}
+  .tool .t-name{font-weight:900; font-size:14px; line-height:1.2; margin:8px 0 3px}
+  .tool .t-desc{font-size:11.5px; font-weight:700; color:var(--ink-soft); line-height:1.35; margin:0 0 10px; min-height:2.7em}
   .tool .count{
     position:absolute; top:7px; right:7px; min-width:23px; height:23px; padding:0 6px; border-radius:99px;
     background:var(--green); color:#fff; font-weight:900; font-size:12.5px; display:grid; place-items:center;
@@ -303,25 +304,18 @@
   @media (prefers-color-scheme: dark){ .tool-buy{color:var(--gold)} }
   .tool-buy:disabled{opacity:.45; cursor:not-allowed}
 
-  /* ---------- Motýľ a včielka ---------- */
+  /* ---------- Včielka (len Malí záhradkári) ---------- */
   .fly-layer{position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden}
   .flyer{position:absolute; left:0; top:0; will-change:transform; filter:drop-shadow(0 6px 7px rgba(18,61,34,.32))}
-  .flyer-butterfly{width:74px; height:62px}
   .flyer-bee{width:62px; height:52px}
   .flyer-bob{width:100%; height:100%; animation:flyerBob 1.15s ease-in-out infinite}
   .flyer-bee .flyer-bob{animation-duration:.55s}
   @keyframes flyerBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-11px) rotate(3deg)}}
   .flyer svg{width:100%; height:100%; display:block; overflow:visible}
-  .flyer .wing{transform-box:fill-box}
-  .flyer-butterfly .wing-l{transform-origin:100% 55%; animation:wingFlapL .30s ease-in-out infinite alternate}
-  .flyer-butterfly .wing-r{transform-origin:0% 55%; animation:wingFlapR .30s ease-in-out infinite alternate}
-  @keyframes wingFlapL{from{transform:scaleX(1) rotate(0deg)}to{transform:scaleX(.38) rotate(-7deg)}}
-  @keyframes wingFlapR{from{transform:scaleX(1) rotate(0deg)}to{transform:scaleX(.38) rotate(7deg)}}
   .flyer-bee .bee-wing{transform-box:fill-box; transform-origin:50% 100%; animation:beeWing .09s ease-in-out infinite alternate}
   @keyframes beeWing{from{transform:rotate(-13deg) scaleY(1); opacity:.95}to{transform:rotate(17deg) scaleY(.55); opacity:.55}}
   .flyer-sparkle{position:absolute; border-radius:50%; pointer-events:none; will-change:transform,opacity}
   @media (max-width:560px){
-    .flyer-butterfly{width:60px; height:50px}
     .flyer-bee{width:52px; height:44px}
   }
 
@@ -350,6 +344,7 @@
   .modal .m-art{width:150px; margin:0 auto 4px}
   .modal .m-art svg{width:100%; display:block}
   .modal h2{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:30px; margin:4px 0 6px; line-height:1.1}
+  .modal h2 .accent{color:var(--orange)}
   .modal p{color:var(--ink-soft); font-weight:700; line-height:1.55; margin:0 0 14px; font-size:15px}
   .steps{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:14px 0 18px; text-align:center}
   .step{background:var(--paper); border:1.5px solid var(--line); border-radius:16px; padding:11px 8px}
@@ -733,9 +728,9 @@
     </div>
     <div class="scene-inner">
       <div>
-        <h1>Malá <span class="accent">Záhrada</span></h1>
-        <p class="subtitle">Zasaď, spoj a rozkvitni záhradu pod Tatrami. Plň objednávky zákazníkov z Kežmarku a okolia — od semienka až po kráľovskú čemericu.</p>
-        <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar · 0/5 v sezóne · celkovo 0/20</span></span>
+        <h1>Záhrada <span class="accent">roka</span></h1>
+        <p class="subtitle">Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.</p>
+        <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar (1/4) · 0/5 v sezóne · celkovo 0/20</span></span>
       </div>
     </div>
   </header>
@@ -743,19 +738,18 @@
   <section class="menu-play card" aria-label="Výber obtiažnosti a hra">
     <div class="menu-play-text">
       <h2>Vyber si obtiažnosť</h2>
-      <p>Ťukni na režim a potom na veľké tlačidlo. Hra sa otvorí v samostatnom okne a po skončení sa vrátiš späť sem, k tabuľkám. Každý režim má vlastnú tabuľku.</p>
     </div>
     <div class="mode-select" role="group" aria-label="Obtiažnosť">
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
         <span class="mode-art" id="menuArtMali" aria-hidden="true"></span>
         <span><b>Malí záhradkári</b>
-        <span class="mode-desc">Bez časového limitu na zákazku a <b>bez limitu objednávok</b> — zákazky sa obmieňajú a rovnaká sa po sebe neopakuje. Jediný limit je čas: celá hra trvá najviac <b>25 minút</b> a má vlastnú tabuľku.</span>
+        <span class="mode-desc">Bez náhlenia · 25 minút</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
       <button type="button" class="mode-card" data-mode-card="velki" aria-pressed="true">
         <span class="mode-art" id="menuArtVelki" aria-hidden="true"></span>
         <span><b>Veľkí záhradkári</b>
-        <span class="mode-desc"><b>90 sekúnd</b> na každú zákazku. Zákazky sa postupne sťažujú a obmieňajú — rovnaká sa po sebe neopakuje, len občas sa môže vrátiť neskôr. Vlastná tabuľka.</span>
+        <span class="mode-desc">90 sekúnd na zákazku</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
     </div>
@@ -903,7 +897,7 @@
   <div id="gameView" hidden>
     <div class="game-bar">
       <button type="button" class="back-btn" id="backBtn">← Späť do menu</button>
-      <div class="game-bar-title"><span>Malá Záhrada</span><small id="gameSeasonLabel">Jar · 0/5 v sezóne · celkovo 0/20</small></div>
+      <div class="game-bar-title"><span>Záhrada roka</span><small id="gameSeasonLabel">Jar (1/4) · 0/5 v sezóne · celkovo 0/20</small></div>
       <span class="game-timer" id="gameTimer">90 s na zákazku</span>
       <div class="scene-tools">
         <button class="icon-btn" id="tableBtn" aria-label="Prejsť na tabuľky výsledkov" title="Tabuľky výsledkov"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></button>
@@ -979,24 +973,24 @@
 <div class="overlay" id="startOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div class="m-art" id="startArt"></div>
-    <h2 id="startTitle">Vitaj v Malej Záhrade!</h2>
-    <p id="startIntro">Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov — celkovo 20, po 5 v každom ročnom období, a každá ďalšia je o niečo ťažšia. Zvládneš prejsť celým rokom?</p>
+    <h2 id="startTitle">Záhrada <span class="accent">roka</span></h2>
+    <p id="startIntro">Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.</p>
     <div class="steps">
       <div class="step"><div class="s-ico" data-art="flower1"></div><div><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu. Energia sa sama dopĺňa.</span></div></div>
       <div class="step"><div class="s-ico" data-art="flower4"></div><div><b>2. Spájaj</b><span>Dve rovnaké rastliny spojíš ťuknutím na obe. Vznikne väčšia a krajšia.</span></div></div>
-      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b id="step3Title">3. Odošli včas</b><span id="step3Text">Na každú objednávku máš 90 sekúnd. Nestihneš? Zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí, len po 0.</span></div></div>
+      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b id="step3Title">3. Odošli včas</b><span id="step3Text">Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde, objednávka sa započíta ako nesplnená a odmena sa ti odpočíta z mincí.</span></div></div>
     </div>
     <div class="mode-select" id="startModeSelect" role="group" aria-label="Obtiažnosť">
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
         <span class="mode-art" id="startArtMali" aria-hidden="true"></span>
         <span><b>Malí záhradkári</b>
-        <span class="mode-desc">Bez limitu objednávok aj zákazky, len 25 minút na celú hru. Vlastná tabuľka.</span>
+        <span class="mode-desc">Bez náhlenia · 25 minút</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
       <button type="button" class="mode-card" data-mode-card="velki" aria-pressed="true">
         <span class="mode-art" id="startArtVelki" aria-hidden="true"></span>
         <span><b>Veľkí záhradkári</b>
-        <span class="mode-desc">90 sekúnd na zákazku, zákazky sa sťažujú a obmieňajú. Vlastná tabuľka.</span>
+        <span class="mode-desc">90 sekúnd na zákazku</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
     </div>
@@ -1055,9 +1049,9 @@ var CUSTOMERS = [
   ["Pani Katarína","Stará Lesná","#c96a12"],["Záhradkárka Lucia","Mlynčeky","#6b9e3f"]
 ];
 var TOOL_DEFS = [
-  { id:"water", name:"Krhla", price:25 },
-  { id:"spade", name:"Lopata", price:15 },
-  { id:"sun",   name:"Slnko", price:20 }
+  { id:"water", name:"Krhla", price:25, desc:"Rastlina povyrastie o úroveň" },
+  { id:"spade", name:"Lopata", price:15, desc:"Odstráni vec zo záhona" },
+  { id:"sun",   name:"Slnko", price:20, desc:"Pridá 12 energie" }
 ];
 
 /* ================= Obrázky (SVG) ================= */
@@ -1115,6 +1109,71 @@ function flowerArt(level){
     }
   }
   return "";
+}
+
+/* Ikonky režimov: dievča a chlapec pre malých záhradkárov,
+   rodičia (mama a otec) pre veľkých záhradkárov. */
+function kidsArt(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
+  /* dievča vľavo */
+  '<circle cx="11" cy="45" r="8.5" fill="#7a4a28"/><circle cx="45" cy="45" r="8.5" fill="#7a4a28"/>'+
+  '<rect x="11" y="18" width="34" height="40" rx="17" fill="#7a4a28"/>'+
+  '<rect x="23" y="50" width="10" height="15" rx="4" fill="#eaa876"/>'+
+  '<path d="M7 96 Q10 67 28 65 Q46 67 49 96Z" fill="#e86a9a"/>'+
+  '<path d="M20 67 Q28 73 36 67 L33 62 Q28 66 23 62Z" fill="#ffffff"/>'+
+  '<circle cx="28" cy="38" r="16" fill="#f6c79b"/>'+
+  '<path d="M12 36 Q13 20 28 19 Q43 20 44 36 Q36 27 28 28 Q20 27 12 36Z" fill="#7a4a28"/>'+
+  '<ellipse cx="15" cy="17" rx="6.5" ry="4.2" fill="#f4b41a" transform="rotate(-28 15 17)"/>'+
+  '<ellipse cx="25" cy="14" rx="6.5" ry="4.2" fill="#f4b41a" transform="rotate(24 25 14)"/>'+
+  '<circle cx="20" cy="16" r="3.2" fill="#e07b16"/>'+
+  '<circle cx="22" cy="40" r="2.3" fill="#3a2c14"/><circle cx="34" cy="40" r="2.3" fill="#3a2c14"/>'+
+  '<path d="M23 47 Q28 52 33 47" stroke="#3a2c14" stroke-width="2.8" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="17.5" cy="46" r="3.4" fill="#f7a8c4" opacity=".8"/><circle cx="38.5" cy="46" r="3.4" fill="#f7a8c4" opacity=".8"/>'+
+  petals(28,85,6.5,5,"#ffffff","#f4b41a")+
+  /* chlapec vpravo */
+  '<circle cx="54" cy="41" r="4.5" fill="#f2bd8f"/><circle cx="86" cy="41" r="4.5" fill="#f2bd8f"/>'+
+  '<rect x="65" y="50" width="10" height="15" rx="4" fill="#e5a26e"/>'+
+  '<path d="M50 96 Q53 67 70 65 Q87 67 90 96Z" fill="#f59b23"/>'+
+  '<path d="M58 96 L60 77 h20 l2 19Z" fill="#2e8b4f"/><rect x="59" y="65" width="6" height="14" rx="3" fill="#2e8b4f"/><rect x="75" y="65" width="6" height="14" rx="3" fill="#2e8b4f"/>'+
+  '<circle cx="70" cy="38" r="16" fill="#f2bd8f"/>'+
+  '<path d="M54 36 Q54 24 60 20 L59 38Z M86 36 Q86 24 80 20 L81 38Z" fill="#5d3719"/>'+
+  '<path d="M54 34 Q55 17 70 16 Q85 17 86 34Z" fill="#2e8b4f"/>'+
+  '<ellipse cx="70" cy="35" rx="20" ry="4.6" fill="#1d5c33"/><circle cx="70" cy="16" r="3.2" fill="#f4b41a"/>'+
+  '<circle cx="64" cy="42" r="2.3" fill="#3a2c14"/><circle cx="76" cy="42" r="2.3" fill="#3a2c14"/>'+
+  '<path d="M65 49 Q70 54 75 49" stroke="#3a2c14" stroke-width="2.8" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="59.5" cy="48" r="3.4" fill="#f7a8c4" opacity=".7"/><circle cx="80.5" cy="48" r="3.4" fill="#f7a8c4" opacity=".7"/>'+
+  petals(70,87,5.5,5,"#ffffff","#f4b41a")+'</svg>';
+}
+function parentsArt(){
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'+
+  /* mama vľavo */
+  '<circle cx="28" cy="11" r="8" fill="#6b3d1e"/>'+
+  '<rect x="9" y="14" width="38" height="54" rx="19" fill="#6b3d1e"/>'+
+  '<rect x="23" y="49" width="10" height="15" rx="4" fill="#e5a26e"/>'+
+  '<path d="M5 96 Q9 66 28 64 Q47 66 51 96Z" fill="#2e8b4f"/>'+
+  '<path d="M19 96 L21 76 Q28 71 35 76 L37 96Z" fill="#e8f7e2"/>'+
+  '<circle cx="28" cy="36" r="16.5" fill="#f2bd8f"/>'+
+  '<path d="M12 34 Q13 18 28 17 Q43 18 44 34 Q36 25 28 26 Q20 25 12 34Z" fill="#6b3d1e"/>'+
+  '<circle cx="12" cy="46" r="2.5" fill="#f4b41a"/><circle cx="44" cy="46" r="2.5" fill="#f4b41a"/>'+
+  '<circle cx="22" cy="38" r="2.3" fill="#3a2c14"/><circle cx="34" cy="38" r="2.3" fill="#3a2c14"/>'+
+  '<path d="M18.5 35 l-2.5-2 M37.5 35 l2.5-2" stroke="#3a2c14" stroke-width="2" stroke-linecap="round"/>'+
+  '<path d="M23 46 Q28 51 33 46" stroke="#b3540d" stroke-width="2.8" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="17.5" cy="44" r="3.4" fill="#f7a8c4" opacity=".7"/><circle cx="38.5" cy="44" r="3.4" fill="#f7a8c4" opacity=".7"/>'+
+  petals(42,17,6.5,5,"#f7a8c4","#f4b41a")+
+  petals(28,86,6.5,5,"#f7c3d8","#f4b41a")+
+  /* otec vpravo */
+  '<circle cx="54" cy="39" r="4.5" fill="#eaa876"/><circle cx="86" cy="39" r="4.5" fill="#eaa876"/>'+
+  '<rect x="65" y="49" width="10" height="15" rx="4" fill="#d9965f"/>'+
+  '<path d="M50 96 Q53 66 70 64 Q87 66 90 96Z" fill="#2e6f99"/>'+
+  '<path d="M61 65 L70 79 L79 65 L74 63 Q70 66 66 63Z" fill="#e8f2f8"/>'+
+  '<circle cx="70" cy="36" r="16.5" fill="#eaa876"/>'+
+  '<path d="M55 40 Q56 55 70 56 Q84 55 85 40 Q82 51 70 51 Q58 51 55 40Z" fill="#4a3421"/>'+
+  '<path d="M54 33 Q55 16 70 15 Q85 16 86 33 Q80 23 70 23 Q60 23 54 33Z" fill="#3a2c14"/>'+
+  '<path d="M60 34 q4-2.5 8 0 M72 34 q4-2.5 8 0" stroke="#3a2c14" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="64" cy="38" r="2.3" fill="#3a2c14"/><circle cx="76" cy="38" r="2.3" fill="#3a2c14"/>'+
+  '<path d="M65 45 Q70 49.5 75 45" stroke="#7a3d12" stroke-width="2.8" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="59.5" cy="44" r="3.2" fill="#f7a8c4" opacity=".55"/><circle cx="80.5" cy="44" r="3.2" fill="#f7a8c4" opacity=".55"/>'+
+  '</svg>';
 }
 function stoneArt(level){
   switch(level){
@@ -1193,10 +1252,13 @@ var gameTimeLeft = MALI_GAME_TIME;
 var recentOrderSignatures = [], recentPrimaryKeys = [], recentPrimaryTypes = [], recentCustomers = [];
 var discardArmed = false, overlayContext = "welcome";
 var MAX_ENERGY = 40;
-/* Veľkí záhradkári: celkovo 20 objednávok, 5 na každé ročné
-   obdobie, každá objednávka má limit 90 sekúnd. Malí záhradkári
-   nemajú limit objednávok — hrajú, kým neuplynie 25 minút,
-   a len štyri ročné obdobia (jar, leto, jeseň, zima) sa im striedajú každých 5 objednávok dokola. */
+/* Len štyri sezóny: jar, leto, jeseň a zima — každá po
+   5 objednávkach, spolu 20. Po zime už ďalšia sezóna
+   nezačína a jar sa v tej istej hre nevracia.
+   Veľkí záhradkári: celkovo 20 objednávok, každá má limit
+   90 sekúnd. Malí záhradkári nemajú limit objednávok —
+   hrajú, kým neuplynie 25 minút, a po zime zostávajú
+   v zime až do konca hry. */
 var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 90;
 var soundOn = true, audioCtx = null;
 var orderSeq = 0;
@@ -1250,11 +1312,7 @@ function updateModeTexts(){
       (started ? " — režimu, ktorý práve hráš." : " — režimu, ktorý máš vybraný.");
   }
   var intro = $("startIntro");
-  if(intro){
-    intro.textContent = selectedMode === "mali"
-      ? "Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky bez limitu. Malí záhradkári: bez limitu na zákazku, len 25 minút na celú hru a vlastná tabuľka. Len štyri ročné obdobia dokola a zákazky sa obmieňajú — rovnaká sa po sebe neopakuje."
-      : "Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov — celkovo 20, po 5 v každom ročnom období, a každá ďalšia je o niečo ťažšia. Režim Veľkí záhradkári: 90 sekúnd na zákazku a zákazky sa obmieňajú — rovnaká sa po sebe neopakuje, len občas sa môže vrátiť neskôr. Zvládneš prejsť celým rokom?";
-  }
+  if(intro) intro.textContent = "Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.";
   var stepTitle = $("step3Title"), stepText = $("step3Text");
   if(stepTitle && stepText){
     if(selectedMode === "mali"){
@@ -1262,7 +1320,7 @@ function updateModeTexts(){
       stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 25 minút a zostávajúci čas vidíš hore v hre.";
     } else {
       stepTitle.textContent = "3. Odošli včas";
-      stepText.textContent = "Na každú objednávku máš 90 sekúnd. Nestihneš? Zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí, len po 0.";
+      stepText.textContent = "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde, objednávka sa započíta ako nesplnená a odmena sa ti odpočíta z mincí.";
     }
   }
   if(overlayContext === "welcome"){
@@ -1512,11 +1570,12 @@ function resetGame(){
   renderAll();
 }
 function seasonIndex(){
-  /* 5 objednávok na sezónu. U veľkých po 20. objednávke zostáva
-     zima, kým si hráč nezvolí hru ďalej bez konca. Malí nemajú
-     limit objednávok, takže sa im obdobia striedajú dokola. */
-  if(mode !== "mali" && ordersDone >= GOAL && !endless) return 3;
-  return Math.floor(ordersDone/ORDERS_PER_SEASON) % 4;
+  /* Len 4 sezóny: jar, leto, jeseň a zima, každá po
+     5 objednávkach. Po zime (od 20. objednávky) už ďalšia
+     sezóna nezačína — hra zostáva v zime a jar sa v tej
+     istej hre nevracia, ani u malých záhradkárov, ani
+     v hre veľkých záhradkárov bez konca. */
+  return Math.min(SEASONS.length-1, Math.floor(ordersDone/ORDERS_PER_SEASON));
 }
 function renderAll(){
   renderStats(); renderBoard(); renderOrders(); renderTools();
@@ -1546,8 +1605,10 @@ function renderStats(){
     : Math.min(ordersDone,GOAL) + " / " + GOAL + (ordersDone>GOAL ? " (+"+(ordersDone-GOAL)+")" : "");
   var s = seasonIndex();
   $("scene").dataset.season = s;
-  var inSeason = (mode !== "mali" && ordersDone>=GOAL && !endless) ? ORDERS_PER_SEASON : ordersDone % ORDERS_PER_SEASON;
-  var seasonText = SEASONS[s] + " · " + inSeason + "/" + ORDERS_PER_SEASON + " v sezóne · celkovo " +
+  /* V zime, poslednej zo 4 sezón, počítadlo zostáva na 5/5 —
+     ďalšie objednávky už novú sezónu neotvárajú. */
+  var inSeason = Math.min(ORDERS_PER_SEASON, ordersDone - s*ORDERS_PER_SEASON);
+  var seasonText = SEASONS[s] + " (" + (s+1) + "/" + SEASONS.length + ") · " + inSeason + "/" + ORDERS_PER_SEASON + " v sezóne · celkovo " +
     (mode === "mali" ? ordersDone + " · bez limitu objednávok"
       : endless ? ordersDone : Math.min(ordersDone,GOAL) + "/" + GOAL);
   $("seasonLabel").textContent = seasonText;
@@ -1660,6 +1721,7 @@ function renderTools(){
       '<span class="count'+(count===0?" zero":"")+'">'+count+'</span>'+
       '<div class="t-ico">'+toolArt(def.id)+'</div>'+
       '<div class="t-name">'+def.name+'</div>'+
+      '<div class="t-desc">'+def.desc+'</div>'+
       '<button type="button" class="tool-use" '+(count===0?"disabled":"")+'>'+useLabel+'</button>'+
       '<button type="button" class="tool-buy" '+(coins<def.price?"disabled":"")+'>Kúpiť za '+def.price+'</button>';
     div.querySelector(".tool-use").addEventListener("click", function(){ useTool(def.id); });
@@ -1805,28 +1867,6 @@ function renderLeaderboard(){
     loading ? "Načítavam výsledky…" :
     "Zatiaľ tu nie je žiadny výsledok veľkých záhradkárov. Prví traja najlepší sa ukážu tu.");
 }
-function isResetName(name){
-  return (name||"").trim().toLowerCase() === "hsamwe";
-}
-function resetAllTables(){
-  var wait = tablesLoadPromise || Promise.resolve(true);
-  return wait.then(function(){
-    return supabaseRequest("vysledky?or=(meno.not.is.null,meno.is.null)", {
-      method:"DELETE", prefer:"return=minimal"
-    });
-  }).then(function(){
-    monthlyRecords = [];
-    overallRecords = [];
-    monthlyRecordsMali = [];
-    overallRecordsMali = [];
-    latestRecordId = null;
-    latestRecordKey = null;
-    lastSubmittedSignature = null;
-    storedMonthKey = currentMonthKey();
-    renderLeaderboard();
-    return loadTables();
-  }).then(function(){ return true; });
-}
 function findPlace(list, rec){
   var idx = -1;
   for(var i=0;i<list.length;i++){
@@ -1835,18 +1875,6 @@ function findPlace(list, rec){
   return idx+1;
 }
 function addRecord(name, silent){
-  if(isResetName(name)){
-    return resetAllTables().then(function(){
-      if(!silent){
-        toast("Všetky tabuľky malých aj veľkých záhradkárov sú vynulované.");
-        sndDeliver();
-      }
-      return { reset:true, monthlyPlace:0, overallPlace:0 };
-    }).catch(function(){
-      if(!silent){ toast("Tabuľky sa nepodarilo vynulovať. Skús to o chvíľu znova."); sndError(); }
-      return { error:true };
-    });
-  }
   checkMonthlyReset();
   name = (name||"").trim().slice(0,6) || "Hráč";
   var signature = [mode, name, score, coins, ordersDone, merges].join("|");
@@ -2224,8 +2252,8 @@ function deliver(order){
   } else {
     toast(order.who+" ďakuje! Objednávka je na ceste — štandardne do 24 hodín.");
   }
-  /* Oslava splnenej objednávky — hlavne u malých záhradkárov. */
-  if(Math.random() < (mode === "mali" ? 0.38 : 0.12)){
+  /* Oslava splnenej objednávky — včielka len u malých záhradkárov. */
+  if(mode === "mali" && Math.random() < 0.38){
     setTimeout(function(){ spawnFlyer(); }, 450);
   }
 }
@@ -2273,39 +2301,13 @@ function showWin(reason){
   setTimeout(sndDeliver, 350);
 }
 
-/* ---------- Motýľ a včielka ----------
-   Občas preletia cez záhon — hlavne u malých záhradkárov,
-   kde priletia častejšie a aj po splnenej objednávke.
-   U veľkých záhradkárov len zriedkavo. Letia v oblúku cez
-   celú obrazovku, mávajú krídlami a nechávajú za sebou
-   jemné zlaté trblietky. Klikaniu neprekážajú. */
+/* ---------- Včielka (len Malí záhradkári) ----------
+   Občas preletí cez záhon — len u malých záhradkárov,
+   aj po splnenej objednávke. U veľkých záhradkárov
+   nepriletí. Letí v oblúku cez celú obrazovku, máva
+   krídlami a necháva za sebou jemné zlaté trblietky.
+   Klikaniu neprekáža. */
 var nextFlyerAt = Date.now() + 9000;
-var BUTTERFLY_COLORS = [
-  ["#f59b23","#e4572e","#ffd93b"],
-  ["#b79ae0","#7a5aa6","#f2a7c3"],
-  ["#f7a8c4","#d95d8f","#ffffff"],
-  ["#7fb2e8","#3f6fb5","#bfe6ff"]
-];
-function butterflyArt(){
-  var c = BUTTERFLY_COLORS[randInt(0,BUTTERFLY_COLORS.length-1)];
-  return '<svg viewBox="0 0 100 84">'+
-    '<g class="wing wing-l">'+
-      '<ellipse cx="27" cy="27" rx="25" ry="18" fill="'+c[0]+'" transform="rotate(-24 27 27)"/>'+
-      '<ellipse cx="30" cy="56" rx="20" ry="15" fill="'+c[1]+'" transform="rotate(20 30 56)"/>'+
-      '<circle cx="24" cy="25" r="6" fill="'+c[2]+'"/><circle cx="33" cy="57" r="4.4" fill="'+c[2]+'"/>'+
-    '</g>'+
-    '<g class="wing wing-r">'+
-      '<ellipse cx="73" cy="27" rx="25" ry="18" fill="'+c[0]+'" transform="rotate(24 73 27)"/>'+
-      '<ellipse cx="70" cy="56" rx="20" ry="15" fill="'+c[1]+'" transform="rotate(-20 70 56)"/>'+
-      '<circle cx="76" cy="25" r="6" fill="'+c[2]+'"/><circle cx="67" cy="57" r="4.4" fill="'+c[2]+'"/>'+
-    '</g>'+
-    '<ellipse cx="50" cy="44" rx="5.4" ry="24" fill="#3a2c14"/>'+
-    '<circle cx="50" cy="17" r="6.4" fill="#3a2c14"/>'+
-    '<path d="M47 12 Q38 2 31 3 M53 12 Q62 2 69 3" stroke="#3a2c14" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
-    '<circle cx="31" cy="3" r="3" fill="'+c[1]+'"/><circle cx="69" cy="3" r="3" fill="'+c[1]+'"/>'+
-    '<circle cx="48" cy="16" r="1.5" fill="#fff"/><circle cx="52" cy="16" r="1.5" fill="#fff"/>'+
-  '</svg>';
-}
 function beeArt(){
   return '<svg viewBox="0 0 100 84">'+
     '<ellipse class="bee-wing" cx="40" cy="22" rx="21" ry="11" fill="#dff2ff" opacity=".9" transform="rotate(-26 40 22)"/>'+
@@ -2319,27 +2321,23 @@ function beeArt(){
   '</svg>';
 }
 function flyerAllowed(){
+  if(mode !== "mali") return false;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   return started && inGameView && !overlayOpen && !document.hidden && !gameEnded;
 }
 function scheduleFlyer(first){
-  /* Malí záhradkári: častejšie. Veľkí: len občas. */
-  if(first){
-    nextFlyerAt = Date.now() + (mode === "mali" ? randInt(5000,9000) : randInt(24000,40000));
-  } else {
-    nextFlyerAt = Date.now() + (mode === "mali" ? randInt(17000,32000) : randInt(45000,75000));
-  }
+  /* Včielka lieta len u malých záhradkárov. */
+  nextFlyerAt = Date.now() + (first ? randInt(5000,9000) : randInt(17000,32000));
 }
-function spawnFlyer(kind){
+function spawnFlyer(){
   if(!flyerAllowed()) return false;
   var layer = $("flyLayer");
   if(!layer || layer.querySelectorAll(".flyer").length >= 2) return false;
-  kind = kind || (Math.random() < 0.58 ? "butterfly" : "bee");
   var el = document.createElement("div");
-  el.className = "flyer flyer-" + kind;
+  el.className = "flyer flyer-bee";
   var bob = document.createElement("div");
   bob.className = "flyer-bob";
-  bob.innerHTML = kind === "butterfly" ? butterflyArt() : beeArt();
+  bob.innerHTML = beeArt();
   el.appendChild(bob);
   layer.appendChild(el);
 
@@ -2348,8 +2346,8 @@ function spawnFlyer(kind){
   var startX = fromLeft ? -90 : w + 30;
   var endX = fromLeft ? w + 30 : -90;
   var baseY = h * (0.14 + Math.random()*0.42);
-  var amp = kind === "butterfly" ? 46 + Math.random()*54 : 26 + Math.random()*34;
-  var loops = kind === "butterfly" ? 2.4 : 3.6;
+  var amp = 26 + Math.random()*34;
+  var loops = 3.6;
   var frames = [];
   var steps = 24;
   for(var i=0;i<=steps;i++){
@@ -2357,7 +2355,7 @@ function spawnFlyer(kind){
     var x = startX + (endX-startX)*t;
     var y = baseY + Math.sin(t*Math.PI*loops) * amp * Math.sin(t*Math.PI)
                   - Math.sin(t*Math.PI) * h * 0.05;
-    var tilt = Math.cos(t*Math.PI*loops) * (kind === "butterfly" ? 13 : 8);
+    var tilt = Math.cos(t*Math.PI*loops) * 8;
     frames.push({
       transform:"translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+tilt.toFixed(1)+"deg)",
       opacity: t<0.04 ? t/0.04 : (t>0.96 ? (1-t)/0.04 : 1),
@@ -2365,15 +2363,15 @@ function spawnFlyer(kind){
     });
   }
   /* Včielka pozerá doprava — pri lete doľava ju otočíme. */
-  if(kind === "bee" && !fromLeft){
+  if(!fromLeft){
     var svg = bob.querySelector("svg");
     if(svg) svg.style.transform = "scaleX(-1)";
   }
-  var duration = kind === "butterfly" ? randInt(9500,13500) : randInt(6500,9000);
+  var duration = randInt(6500,9000);
   var anim = el.animate(frames, { duration:duration, easing:"ease-in-out", fill:"forwards" });
 
   /* Jemná trblietavá stopa za letom. */
-  var sparkleColors = kind === "butterfly" ? ["#ffd93b","#f7a8c4","#ffffff"] : ["#ffd93b","#fff3b0","#ffffff"];
+  var sparkleColors = ["#ffd93b","#fff3b0","#ffffff"];
   var trail = setInterval(function(){
     if(!el.isConnected){ clearInterval(trail); return; }
     var r = el.getBoundingClientRect();
@@ -2445,15 +2443,16 @@ function weatherEvent(){
     }
     tone(660,0.3,"sine",0.07); tone(550,0.35,"sine",0.07,0.18);
   } else if(roll < 0.75){
-    /* Včela — priletí priamo cez záhon v hre */
-    if(!spawnFlyer("bee")){
+    /* Včielka priletí len u malých záhradkárov; u veľkých
+       zostáva len bonus energie bez animácie. */
+    if(mode === "mali" && !spawnFlyer()){
       var bee = $("bee");
       bee.classList.remove("fly"); void bee.offsetWidth;
       bee.classList.add("fly");
     }
     energy = Math.min(MAX_ENERGY, energy+6);
     renderStats();
-    toast("Včela opeľuje tvoje kvety. +6 energie.");
+    toast(mode === "mali" ? "Včela opeľuje tvoje kvety. +6 energie." : "Záhrada ožila. +6 energie.");
     tone(880,0.14,"sine",0.06); tone(990,0.14,"sine",0.06,0.12); tone(880,0.18,"sine",0.06,0.24);
   } else {
     coins += 18;
@@ -2503,7 +2502,7 @@ setInterval(function(){
     weatherEvent();
   }
   if(!slug && now >= nextSlugAt) spawnSlug();
-  if(now >= nextFlyerAt){
+  if(mode === "mali" && now >= nextFlyerAt){
     if(spawnFlyer()) scheduleFlyer(false);
     else nextFlyerAt = now + 6000;
   }
@@ -2587,7 +2586,7 @@ $("backBtn").addEventListener("click", function(){
 });
 $("scoreForm").addEventListener("submit", function(ev){
   ev.preventDefault();
-  if(score<=0 && !isResetName($("playerName").value)){
+  if(score<=0){
     toast("Najprv nazbieraj nejaké body — spoj dve rovnaké rastliny.");
     sndError();
     return;
@@ -2599,15 +2598,11 @@ $("scoreForm").addEventListener("submit", function(ev){
     submitBtn.disabled = false;
     submitBtn.textContent = "Zapísať výsledok";
     if(!scoreResult || scoreResult.error) return;
-    if(scoreResult.reset){
-      $("playerName").value = "";
-    } else {
-      /* Po zapísaní výsledku okienko na zapisovanie skryjeme a pri tabuľke
-         zostáva len nová hra — „Pokračovať v hre“ sa už nezobrazí. */
-      $("scoreForm").hidden = true;
-      gameEnded = true;
-      updateMenuPlayBtn();
-    }
+    /* Po zapísaní výsledku okienko na zapisovanie skryjeme a pri tabuľke
+       zostáva len nová hra — „Pokračovať v hre“ sa už nezobrazí. */
+    $("scoreForm").hidden = true;
+    gameEnded = true;
+    updateMenuPlayBtn();
     $("showTableBtn").hidden = false;
     $("newGameBtn").hidden = false;
     goToTable("tabulka");
@@ -2711,12 +2706,7 @@ $("winScoreForm").addEventListener("submit", function(ev){
       sndError();
       return;
     }
-    if(result && result.reset){
-      msg.textContent = "Všetky tabuľky malých aj veľkých záhradkárov sú vynulované.";
-      msg.hidden = false;
-      nameInput.value = "";
-      $("playerName").value = "";
-    } else if(!result){
+    if(!result){
       msg.textContent = "Tento výsledok už v tabuľkách máš zapísaný.";
       msg.hidden = false;
     } else if(result.monthlyPlace>0){
@@ -2732,11 +2722,11 @@ $("winScoreForm").addEventListener("submit", function(ev){
     }
     nameInput.disabled = true;
     saveBtn.disabled = true;
-    saveBtn.textContent = (result && result.reset) ? "Vynulované ✓" : "Zapísané ✓";
+    saveBtn.textContent = "Zapísané ✓";
     /* Po zapísaní výsledku okienko na zapisovanie skryjeme —
        správa a tlačidlá pod ním zostávajú viditeľné. */
     $("winScoreForm").hidden = true;
-    if(!(result && result.reset)) $("scoreForm").hidden = true;
+    $("scoreForm").hidden = true;
     $("winShowTableBtn").hidden = false;
     $("winNewGameBtn").hidden = false;
     sndDeliver();
@@ -2776,12 +2766,12 @@ $("winRestartBtn").addEventListener("click", function(){
 
 /* ---------- Štart ---------- */
 $("plantIco").innerHTML = flowerArt(1);
-$("menuArtMali").innerHTML = flowerArt(4);
-$("lbArtMali").innerHTML = flowerArt(3);
-$("lbArtVelki").innerHTML = flowerArt(6);
-$("menuArtVelki").innerHTML = flowerArt(4);
-$("startArtMali").innerHTML = flowerArt(4);
-$("startArtVelki").innerHTML = flowerArt(4);
+$("menuArtMali").innerHTML = kidsArt();
+$("lbArtMali").innerHTML = kidsArt();
+$("lbArtVelki").innerHTML = parentsArt();
+$("menuArtVelki").innerHTML = parentsArt();
+$("startArtMali").innerHTML = kidsArt();
+$("startArtVelki").innerHTML = parentsArt();
 $("stoneIco").innerHTML = stoneArt(1);
 $("startArt").innerHTML = flowerArt(6);
 $("winArt").innerHTML = flowerArt(7);
