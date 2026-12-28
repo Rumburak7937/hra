@@ -784,7 +784,7 @@
 
     <section class="card orders-card" aria-label="Objednávky zákazníkov">
       <h2>Objednávky zákazníkov</h2>
-      <p class="hint">Celkovo <b>20 objednávok — 5 v každom ročnom období</b>. Na každú objednávku máš <b>90 sekúnd</b>. Ak ju nestihneš odoslať, zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí (len po 0, do mínusu nie). Čas beží len počas hry, nie v menu ani v návode. Zelené políčka svietia aj na záhone.</p>
+      <p class="hint">Celkovo <b>20 objednávok — 5 v každom ročnom období</b>. Na každú objednávku máš <b>90 sekúnd</b> a každá ďalšia je o niečo ťažšia — zákazníci chcú krajšie veci a častejšie aj dve naraz. Po hre sa obtiažnosť obnoví na počiatočnú a v hre bez konca začne znova postupne rásť. Ak ju nestihneš odoslať, zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí (len po 0, do mínusu nie). Čas beží len počas hry, nie v menu ani v návode. Zelené políčka svietia aj na záhone.</p>
       <div class="orders" id="orders"></div>
     </section>
 
@@ -805,7 +805,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div class="m-art" id="startArt"></div>
     <h2 id="startTitle">Vitaj v Malej Záhrade!</h2>
-    <p>Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov — celkovo 20, po 5 v každom ročnom období. Zvládneš prejsť celým rokom?</p>
+    <p>Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov — celkovo 20, po 5 v každom ročnom období, a každá ďalšia je o niečo ťažšia. Zvládneš prejsť celým rokom?</p>
     <div class="steps">
       <div class="step"><div class="s-ico" data-art="flower1"></div><div><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu. Energia sa sama dopĺňa.</span></div></div>
       <div class="step"><div class="s-ico" data-art="flower4"></div><div><b>2. Spájaj</b><span>Dve rovnaké rastliny spojíš ťuknutím na obe. Vznikne väčšia a krajšia.</span></div></div>
@@ -1069,29 +1069,49 @@ function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
 function makeOrder(){
   var c = CUSTOMERS[randInt(0,CUSTOMERS.length-1)];
   var items = [];
-  /* Náročnosť rastie po sezónach (5 objednávok na sezónu), aby sa
-     dala objednávka stihnúť do časového limitu: jar úroveň 3,
-     leto 3–4, jeseň 4, zima 4–5. */
-  var season = seasonIndex();
-  var flowerLvl = [[3,3],[3,4],[4,4],[4,5]][season];
-  var stoneLvl  = [[3,3],[3,3],[3,4],[4,4]][season];
-  var secondChance = [0,0.1,0.2,0.3][season];
-  function pickItem(){
-    if(Math.random() < 0.68){
-      return { type:"flower", level: randInt(flowerLvl[0], flowerLvl[1]) };
-    }
-    return { type:"stone", level: randInt(stoneLvl[0], stoneLvl[1]) };
+  /* Postupná obtiažnosť: každá ďalšia vydaná objednávka je o niečo
+     ťažšia než predchádzajúca — nerastie skokom po ročných
+     obdobiach, ale plynulo podľa poradia objednávky v hre.
+     Prvá objednávka chce jednu vec úrovne 3. Do 20. objednávky
+     priemerná úroveň rastliny stúpne na 4,6, kameňa na 4,0 a
+     šanca, že zákazník chce dve veci naraz, na 40 %.
+     Po hre (po 20. objednávke) sa obtiažnosť obnoví na
+     počiatočnú a v hre bez konca začne znova postupne rásť
+     od ľahkých objednávok, rovnako ako pri novej hre. */
+  var step = ordersIssued % GOAL;          /* poradie v hre: 0 až 19, potom znova 0 */
+  var progress = step/(GOAL-1);            /* 0 až 1 počas 20 objednávok */
+  var flowerMean = 3 + 1.6*progress;       /* 3 → 4,6 */
+  var stoneMean  = 3 + 1.0*progress;       /* 3 → 4,0 */
+  var secondChance = 0.40*progress;        /* 0 % → 40 % */
+  function levelFromMean(mean){
+    var base = Math.floor(mean);
+    return base + (Math.random() < mean-base ? 1 : 0);
   }
-  items.push(pickItem());
+  function pickItem(meanDrop){
+    if(Math.random() < 0.68){
+      return { type:"flower", level: Math.max(3, levelFromMean(flowerMean-meanDrop)) };
+    }
+    return { type:"stone", level: Math.max(3, levelFromMean(stoneMean-meanDrop)) };
+  }
+  items.push(pickItem(0));
   if(Math.random() < secondChance){
-    var second = pickItem();
-    second.level = Math.max(3, second.level-1);
+    var second = pickItem(1);
+    /* Druhá vec je o úroveň ľahšia a nikdy nie úplne rovnaká ako
+       prvá — dve rovnaké veľké veci by boli náhly skok, nie
+       postupné sťaženie. */
+    if(second.type===items[0].type && second.level===items[0].level){
+      if(second.level>3) second.level--;
+      else second.type = second.type==="flower" ? "stone" : "flower";
+    }
     items.push(second);
   }
   var reward = 0;
   items.forEach(function(it){ reward += REWARD[it.type][it.level]; });
   reward = Math.round(reward*1.25);
-  var energyReward = 3 + items.reduce(function(sum,it){ return sum+it.level; },0);
+  /* Ťažšie objednávky vrátia aj o niečo viac energie, aby sa
+     dalo stíhať sadiť aj pri najťažších zákazkách. */
+  var energyReward = 3 + items.reduce(function(sum,it){ return sum+it.level; },0) +
+                     Math.round(progress*3);
   var timeLimit = ORDER_TIME;
   ordersIssued++;
   return { id:++orderSeq, who:c[0], from:c[1], color:c[2], items:items, reward:reward,
@@ -2153,7 +2173,7 @@ $("continueBtn").addEventListener("click", function(){
   $("tablesNewGame").hidden = true;
   renderAll();
   if(!inGameView) openGame();
-  toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú — každá objednávka má 90 sekúnd!");
+  toast("Hráš ďalej bez konca — obtiažnosť sa obnovila na počiatočnú a znova bude postupne rásť. Každá objednávka má 90 sekúnd!");
 });
 $("winRestartBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
