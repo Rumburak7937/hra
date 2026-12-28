@@ -227,6 +227,21 @@
     transition:border-color .2s ease, box-shadow .2s ease; position:relative; overflow:hidden;
   }
   .order.ready{border-color:#57c256; box-shadow:0 0 0 2px rgba(87,194,86,.35),0 8px 18px rgba(46,139,79,.18)}
+  .order.warn{border-color:#f59b23}
+  .order.urgent{border-color:#e4572e; box-shadow:0 0 0 2px rgba(228,87,46,.4); animation:orderPulse 1s ease-in-out infinite}
+  @keyframes orderPulse{50%{box-shadow:0 0 0 6px rgba(228,87,46,.16)}}
+  .order-timer{display:flex; align-items:center; gap:8px; margin:0 0 10px}
+  .timer-clock{font-weight:900; font-size:14.5px; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--ink-soft)}
+  .order.warn .timer-clock{color:#b3540d}
+  .order.urgent .timer-clock{color:#d63c14}
+  @media (prefers-color-scheme: dark){
+    .order.warn .timer-clock{color:#ffb26b}
+    .order.urgent .timer-clock{color:#ff9d7a}
+  }
+  .timer-bar{flex:1; height:8px; border-radius:99px; background:var(--line); overflow:hidden}
+  .timer-fill{height:100%; border-radius:99px; background:linear-gradient(90deg,#57c256,#2e8b4f); transition:width 1s linear}
+  .order.warn .timer-fill{background:linear-gradient(90deg,#f59b23,#e07b16)}
+  .order.urgent .timer-fill{background:linear-gradient(90deg,#e4572e,#c93a12)}
   .order-head{display:flex; gap:10px; align-items:center}
   .avatar{
     width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -540,7 +555,7 @@
 
   @media (max-width:900px){
     .game{grid-template-columns:minmax(0,1fr); grid-template-areas:"orders" "board" "tools"}
-    .orders{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+    .orders{display:grid; grid-template-columns:repeat(auto-fit,minmax(96px,1fr)); gap:8px}
     .order{padding:9px 8px}
     .avatar{display:none}
     .order-who{font-size:12px}
@@ -551,6 +566,9 @@
     .order-foot{flex-direction:column; align-items:stretch; gap:6px}
     .reward{font-size:11.5px; text-align:center}
     .deliver-btn{padding:8px 6px; font-size:13px; width:100%}
+    .order-timer{flex-direction:column; align-items:stretch; gap:3px; margin-bottom:8px}
+    .timer-clock{text-align:center; font-size:13.5px}
+    .timer-bar{flex:none; width:100%}
   }
   @media (max-width:560px){
     .wrap{padding:10px 10px 30px}
@@ -615,7 +633,7 @@
       <div>
         <h1>Malá <span class="accent">Záhrada</span></h1>
         <p class="subtitle">Zasaď, spoj a rozkvitni záhradu pod Tatrami. Plň objednávky zákazníkov z Kežmarku a okolia — od semienka až po kráľovskú čemericu.</p>
-        <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar · objednávka 0 / 16</span></span>
+        <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar · 0/5 v sezóne · celkovo 0/20</span></span>
       </div>
     </div>
   </header>
@@ -684,7 +702,7 @@
         </div>
       </div>
       <p class="table-status" id="tableStatus" role="status" aria-live="polite" hidden></p>
-      <p class="table-note">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Po splnení všetkých 16 objednávok si skóre zapíšeš priamo v okne na konci hry — alebo kedykoľvek tu.</p>
+      <p class="table-note">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Po 20. objednávke (splnenej či nesplnenej po minútovom limite) si skóre zapíšeš priamo v okne na konci hry — alebo kedykoľvek tu.</p>
     </section>
 
     <section class="card" aria-label="Tabuľka rastlín a kameňov">
@@ -711,7 +729,7 @@
   <div id="gameView" hidden>
     <div class="game-bar">
       <button type="button" class="back-btn" id="backBtn">← Späť do menu</button>
-      <div class="game-bar-title"><span>Malá Záhrada</span><small id="gameSeasonLabel">Jar · objednávka 0 / 16</small></div>
+      <div class="game-bar-title"><span>Malá Záhrada</span><small id="gameSeasonLabel">Jar · 0/5 v sezóne · celkovo 0/20</small></div>
       <div class="scene-tools">
         <button class="icon-btn" id="tableBtn" aria-label="Prejsť na tabuľku výsledkov" title="Tabuľka výsledkov"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></button>
         <button class="icon-btn" id="soundBtn" aria-label="Vypnúť zvuk" title="Zvuk">♪</button>
@@ -739,7 +757,7 @@
     </div>
     <div class="stat">
       <span class="ico"><svg viewBox="0 0 48 48"><rect x="7" y="12" width="34" height="27" rx="5" fill="#c96a12"/><path d="M7 20 h34" stroke="#a3540d" stroke-width="3"/><path d="M17 12 v-3 a7 7 0 0 1 14 0 v3" stroke="#7a4a28" stroke-width="4" fill="none"/><circle cx="24" cy="29" r="5" fill="#ffd93b"/></svg></span>
-      <div><div class="lab">Objednávky</div><div class="val" id="ordersVal">0 / 16</div></div>
+      <div><div class="lab">Objednávky</div><div class="val" id="ordersVal">0 / 20</div></div>
     </div>
   </section>
 
@@ -766,7 +784,7 @@
 
     <section class="card orders-card" aria-label="Objednávky zákazníkov">
       <h2>Objednávky zákazníkov</h2>
-      <p class="hint">Vypestuj, čo si zákazníci želajú, a odošli im to. Zelené políčka svietia aj na záhone.</p>
+      <p class="hint">Celkovo <b>20 objednávok — 5 v každom ročnom období</b>. Na každú máš <b>1 minútu</b>: ak ju nestihneš odoslať, zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí (len po 0, do mínusu nie). Čas beží len počas hry, nie v menu ani v návode. Zelené políčka svietia aj na záhone.</p>
       <div class="orders" id="orders"></div>
     </section>
 
@@ -787,11 +805,11 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div class="m-art" id="startArt"></div>
     <h2 id="startTitle">Vitaj v Malej Záhrade!</h2>
-    <p>Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov. Zvládneš prejsť všetkými štyrmi ročnými obdobiami?</p>
+    <p>Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky zákazníkov — celkovo 20, po 5 v každom ročnom období. Zvládneš prejsť celým rokom?</p>
     <div class="steps">
       <div class="step"><div class="s-ico" data-art="flower1"></div><div><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu. Energia sa sama dopĺňa.</span></div></div>
       <div class="step"><div class="s-ico" data-art="flower4"></div><div><b>2. Spájaj</b><span>Dve rovnaké rastliny spojíš ťuknutím na obe. Vznikne väčšia a krajšia.</span></div></div>
-      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli</b><span>Splň objednávky, zbieraj mince a dôjdi až ku kráľovskej čemerici.</span></div></div>
+      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli do minúty</b><span>Na každú objednávku máš 1 minútu. Nestihneš? Zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí, len po 0.</span></div></div>
     </div>
     <button class="start-btn" id="startBtn">Začať hrať</button>
     <button class="ghost-btn" id="startCloseBtn" hidden>Zavrieť a pokračovať v hre</button>
@@ -802,7 +820,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
     <div class="m-art" id="winArt"></div>
     <h2 id="winTitle">Záhrada roka!</h2>
-    <p>Prešiel si jarou, letom, jeseňou aj zimou a splnil všetkých 16 objednávok. Tvoja malá záhrada pod Tatrami je oficiálne najkrajšia v Kežmarku.</p>
+    <p id="winText">Prešiel si jarou, letom, jeseňou aj zimou a všetkých 20 objednávok (5 v každom období) je za tebou.</p>
     <div class="win-stats">
       <div class="win-stat"><div class="w-val" id="winScore">0</div><div class="w-lab">Skóre</div></div>
       <div class="win-stat"><div class="w-val" id="winCoins">0</div><div class="w-lab">Mincí</div></div>
@@ -964,7 +982,11 @@ function toolArt(id){
 /* ================= Stav ================= */
 var board, selected, toolMode, coins, energy, score, ordersDone, merges, combo, lastMergeAt;
 var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArmed, inGameView, gameEnded;
-var MAX_ENERGY = 40, GOAL = 16;
+var ordersFulfilled, ordersMissed, ordersIssued, endless;
+var MAX_ENERGY = 40;
+/* Celkovo 20 objednávok, 5 na každé ročné obdobie,
+   na každú objednávku je limit 1 minúta. */
+var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 60;
 var soundOn = true, audioCtx = null;
 var orderSeq = 0;
 var monthlyRecords = [], overallRecords = [], latestRecordId = null, latestRecordKey = null;
@@ -1014,11 +1036,11 @@ function returnToMenu(targetId){
 var boardEl=$("board"), ordersEl=$("orders"), toolsEl=$("tools"), toastEl=$("toast");
 var toastTimer=null;
 
-function toast(msg){
+function toast(msg, duration){
   toastEl.textContent = msg;
   toastEl.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3200);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, duration || 3200);
 }
 
 /* ================= Zvuk ================= */
@@ -1047,19 +1069,21 @@ function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
 function makeOrder(){
   var c = CUSTOMERS[randInt(0,CUSTOMERS.length-1)];
   var items = [];
-  var flowerChance = 0.68;
+  /* Náročnosť rastie po sezónach (5 objednávok na sezónu), aby sa
+     dala objednávka stihnúť do minútového limitu: jar úroveň 3,
+     leto 3–4, jeseň 4, zima 4–5. */
+  var season = seasonIndex();
+  var flowerLvl = [[3,3],[3,4],[4,4],[4,5]][season];
+  var stoneLvl  = [[3,3],[3,3],[3,4],[4,4]][season];
+  var secondChance = [0,0.1,0.2,0.3][season];
   function pickItem(){
-    if(Math.random() < flowerChance){
-      var maxF = Math.min(6, 4 + Math.floor(ordersDone/4));
-      var lvl = randInt(3, maxF);
-      if(Math.random()<0.45) lvl = Math.max(3, lvl-1);
-      return { type:"flower", level:lvl };
+    if(Math.random() < 0.68){
+      return { type:"flower", level: randInt(flowerLvl[0], flowerLvl[1]) };
     }
-    var maxS = Math.min(5, 3 + Math.floor(ordersDone/5));
-    return { type:"stone", level: randInt(3, maxS) };
+    return { type:"stone", level: randInt(stoneLvl[0], stoneLvl[1]) };
   }
   items.push(pickItem());
-  if(ordersDone>=2 && Math.random()<0.3){
+  if(Math.random() < secondChance){
     var second = pickItem();
     second.level = Math.max(3, second.level-1);
     items.push(second);
@@ -1067,8 +1091,10 @@ function makeOrder(){
   var reward = 0;
   items.forEach(function(it){ reward += REWARD[it.type][it.level]; });
   reward = Math.round(reward*1.25);
-  var energyReward = 3 + items.reduce(function(s,it){ return s+it.level; },0);
-  return { id:++orderSeq, who:c[0], from:c[1], color:c[2], items:items, reward:reward, energyReward:energyReward };
+  var energyReward = 3 + items.reduce(function(sum,it){ return sum+it.level; },0);
+  ordersIssued++;
+  return { id:++orderSeq, who:c[0], from:c[1], color:c[2], items:items, reward:reward,
+           energyReward:energyReward, timeLeft:ORDER_TIME };
 }
 function countOnBoard(type,level){
   var n=0;
@@ -1093,6 +1119,7 @@ function resetGame(){
   board = new Array(25).fill(null);
   selected = null; toolMode = null;
   coins = 40; energy = 26; score = 0; ordersDone = 0; merges = 0;
+  ordersFulfilled = 0; ordersMissed = 0; ordersIssued = 0; endless = false;
   combo = 1; lastMergeAt = 0;
   tools = { water:2, spade:1, sun:0 };
   slug = null; wonShown = false; gameEnded = false; justPlaced = -1; restartArmed = false;
@@ -1115,8 +1142,10 @@ function resetGame(){
   renderAll();
 }
 function seasonIndex(){
-  if(ordersDone >= GOAL) return Math.floor(ordersDone/4) % 4;
-  return Math.min(3, Math.floor(ordersDone/4));
+  /* 5 objednávok na sezónu; po 20. objednávke zostáva zima,
+     kým si hráč nezvolí hru ďalej bez konca. */
+  if(ordersDone >= GOAL && !endless) return 3;
+  return Math.floor(ordersDone/ORDERS_PER_SEASON) % 4;
 }
 function renderAll(){
   renderStats(); renderBoard(); renderOrders(); renderTools();
@@ -1131,14 +1160,18 @@ function renderStats(){
   $("ordersVal").textContent = Math.min(ordersDone,GOAL) + " / " + GOAL + (ordersDone>GOAL ? " (+"+(ordersDone-GOAL)+")" : "");
   var s = seasonIndex();
   $("scene").dataset.season = s;
-  $("seasonLabel").textContent = SEASONS[s] + " · objednávka " + Math.min(ordersDone,GOAL) + " / " + GOAL;
-  $("gameSeasonLabel").textContent = SEASONS[s] + " · objednávka " + Math.min(ordersDone,GOAL) + " / " + GOAL;
+  var inSeason = (ordersDone>=GOAL && !endless) ? ORDERS_PER_SEASON : ordersDone % ORDERS_PER_SEASON;
+  var seasonText = SEASONS[s] + " · " + inSeason + "/" + ORDERS_PER_SEASON + " v sezóne · celkovo " +
+    (endless ? ordersDone : Math.min(ordersDone,GOAL) + "/" + GOAL);
+  $("seasonLabel").textContent = seasonText;
+  $("gameSeasonLabel").textContent = seasonText;
   $("plantBtn").disabled = energy<1;
   $("stoneBtn").disabled = energy<1;
   var cur = $("tableCurrentScore");
   if(cur){
     cur.textContent = score.toLocaleString("sk-SK");
-    $("tableCurrentDetail").textContent = "· " + coins + " mincí · " + ordersDone + " objednávok · " + merges + " spojení";
+    $("tableCurrentDetail").textContent = "· " + coins + " mincí · " + ordersFulfilled + " splnených · " +
+      ordersMissed + " nesplnených objednávok · " + merges + " spojení";
   }
 }
 function neededKeys(){
@@ -1180,12 +1213,32 @@ function renderBoard(){
   });
   justPlaced = -1;
 }
+function formatOrderTime(sec){
+  sec = Math.max(0, sec);
+  return Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0");
+}
+/* Odpočet sa aktualizuje priamo v kartách, aby sa každú sekundu
+   nemuseli prekresľovať celé objednávky (a tlačidlo Odoslať). */
+function updateOrderTimers(){
+  orders.forEach(function(order){
+    var card = ordersEl.querySelector('[data-order-id="'+order.id+'"]');
+    if(!card) return;
+    card.classList.toggle("urgent", order.timeLeft<=10);
+    card.classList.toggle("warn", order.timeLeft>10 && order.timeLeft<=20);
+    var clock = card.querySelector(".timer-clock");
+    if(clock) clock.textContent = formatOrderTime(order.timeLeft);
+    var fill = card.querySelector(".timer-fill");
+    if(fill) fill.style.width = Math.max(0,Math.round(order.timeLeft/ORDER_TIME*100)) + "%";
+  });
+}
 function renderOrders(){
   ordersEl.innerHTML = "";
   orders.forEach(function(order){
     var ready = orderReady(order);
     var card = document.createElement("div");
-    card.className = "order" + (ready ? " ready" : "");
+    card.className = "order" + (ready ? " ready" : "") +
+      (order.timeLeft<=10 ? " urgent" : (order.timeLeft<=20 ? " warn" : ""));
+    card.dataset.orderId = order.id;
     var initials = order.who.replace("Pani ","").replace("Pán ","").replace("Babka ","").charAt(0);
     var itemsHtml = order.items.map(function(it){
       var have = countOnBoard(it.type,it.level) > 0;
@@ -1196,6 +1249,10 @@ function renderOrders(){
       '<div class="order-head"><span class="avatar" style="background:'+order.color+'">'+initials+'</span>'+
       '<div><div class="order-who">'+order.who+'</div><div class="order-from">z obce '+order.from+'</div></div></div>'+
       '<div class="order-items">'+itemsHtml+'</div>'+
+      '<div class="order-timer" aria-label="Zostávajúci čas na objednávku">'+
+      '<span class="timer-clock">'+formatOrderTime(order.timeLeft)+'</span>'+
+      '<span class="timer-bar"><span class="timer-fill" style="display:block;width:'+
+        Math.max(0,Math.round(order.timeLeft/ORDER_TIME*100))+'%"></span></span></div>'+
       '<div class="order-foot"><span class="reward">Odmena <b>'+order.reward+' mincí</b> · +'+order.energyReward+' energie</span>'+
       '<button type="button" class="deliver-btn" '+(ready?"":"disabled")+'>'+(ready?"Odoslať ✓":"Ešte chýba")+'</button></div>';
     card.querySelector(".deliver-btn").addEventListener("click", function(){ deliver(order); });
@@ -1655,7 +1712,76 @@ function buyTool(def){
   toast(def.name+" je tvoja. Nájdeš ju v náradí.");
   renderAll();
 }
+/* Po vyriešení objednávky príde ďalší zákazník, kým sa nevydá
+   všetkých 20 objednávok (v hre bez konca chodia ďalej). */
+function replaceOrder(order){
+  var idx = orders.indexOf(order);
+  if(idx<0) return;
+  if(!endless && ordersIssued>=GOAL){ orders.splice(idx,1); }
+  else { orders[idx] = makeOrder(); }
+}
+function finishIfGoalReached(delay){
+  if(ordersDone===GOAL && !wonShown && !endless){
+    wonShown = true;
+    setTimeout(showWin, delay);
+    return true;
+  }
+  return false;
+}
+/* Limit vypršal: zákazník odíde bez odmeny, objednávka sa započíta
+   do 20 a odmena, ktorú mal hráč dostať, sa odpočíta z mincí —
+   ale len po 0, mince nikdy neklesnú do záporných hodnôt.
+   Rastliny zostávajú na záhone. */
+function expireOrders(expired){
+  var prevSeason = seasonIndex();
+  var totalPenalty = 0, names = [], coinsBefore = coins;
+  expired.forEach(function(order){
+    if(orders.indexOf(order)<0) return;
+    totalPenalty += order.reward;
+    names.push(order.who);
+    coins = Math.max(0, coins - order.reward);
+    ordersMissed++;
+    ordersDone++;
+    replaceOrder(order);
+  });
+  if(!names.length) return;
+  var deducted = coinsBefore - coins;
+  sndError();
+  tone(330,0.25,"sine",0.1,0.16); tone(262,0.35,"sine",0.1,0.34);
+  renderAll();
+  if(deducted>0) floatText(12, "−"+deducted+" mincí", "#ff9d7a");
+  var msg;
+  if(names.length===1){
+    msg = "Čas vypršal! Zákazník ("+names[0]+") odišiel bez nákupu. Objednávka sa započítala a odmena "+
+          totalPenalty+" mincí sa ti odpočítala z mincí"+
+          (deducted<totalPenalty ? " — len po 0, odpočítalo sa "+deducted+" mincí." : ".");
+  } else {
+    msg = "Čas vypršal "+names.length+" zákazníkom naraz ("+names.join(", ")+"). Odišli bez nákupu, "+
+          "objednávky sa započítali a odmeny spolu "+totalPenalty+" mincí sa ti odpočítali z mincí"+
+          (deducted<totalPenalty ? " — len po 0, odpočítalo sa "+deducted+" mincí." : ".");
+  }
+  var newSeason = seasonIndex();
+  if(finishIfGoalReached(1500)){
+    msg += " To bola posledná, 20. objednávka.";
+  } else if(newSeason!==prevSeason){
+    msg += " Prišlo nové ročné obdobie: "+SEASONS[newSeason]+"!";
+  }
+  toast(msg, 5200);
+}
+/* Sekundový odpočet všetkých čakajúcich objednávok. */
+function tickOrders(){
+  var expired = [], soonest = ORDER_TIME;
+  orders.forEach(function(order){
+    order.timeLeft--;
+    if(order.timeLeft<=0) expired.push(order);
+    else if(order.timeLeft<soonest) soonest = order.timeLeft;
+  });
+  if(expired.length){ expireOrders(expired); return; }
+  if(soonest<=5) tone(880,0.09,"sine",0.05);
+  updateOrderTimers();
+}
 function deliver(order){
+  if(order.timeLeft<=0){ expireOrders([order]); return; }
   if(!orderReady(order)) return;
   var prevSeason = seasonIndex();
   order.items.forEach(function(it){
@@ -1671,17 +1797,17 @@ function deliver(order){
   coins += order.reward;
   energy = Math.min(MAX_ENERGY, energy + order.energyReward);
   score += order.reward * 2;
+  ordersFulfilled++;
   ordersDone++;
-  orders[orders.indexOf(order)] = makeOrder();
+  replaceOrder(order);
   sndDeliver();
   renderAll();
   var center = 12;
   burst(center, ["#ffd93b","#f59b23","#f7a8c4","#8fe388","#ffffff"]);
   floatText(center, "+"+order.reward+" mincí", "#ffd93b");
   var newSeason = seasonIndex();
-  if(ordersDone===GOAL && !wonShown){
-    wonShown = true;
-    setTimeout(showWin, 650);
+  if(finishIfGoalReached(650)){
+    toast(order.who+" ďakuje! To bola posledná, 20. objednávka.");
   } else if(newSeason!==prevSeason){
     toast("Prišlo nové ročné obdobie: "+SEASONS[newSeason]+"! Zákazníci chcú čoraz krajšie veci.");
   } else {
@@ -1689,6 +1815,11 @@ function deliver(order){
   }
 }
 function showWin(){
+  $("winTitle").textContent = ordersFulfilled>=15 ? "Záhrada roka!" :
+    (ordersFulfilled>=10 ? "Rok v záhrade je za tebou!" : "Rok sa skončil");
+  $("winText").textContent = "Prešiel si jarou, letom, jeseňou aj zimou a všetkých 20 objednávok "+
+    "(5 v každom období) je za tebou. Splnených: "+ordersFulfilled+" / 20 · nesplnených po minútovom limite: "+
+    ordersMissed+(ordersMissed ? " — za tie sa ti odmeny odpočítali z mincí, najviac po 0." : ". Ani jeden zákazník neodišiel naprázdno!");
   $("winScore").textContent = score.toLocaleString("sk-SK");
   $("winCoins").textContent = coins;
   $("winMerges").textContent = merges;
@@ -1782,6 +1913,11 @@ var regenCounter = 0;
 setInterval(function(){
   if(checkMonthlyReset() && started){
     toast("Začal sa nový mesiac — mesačná tabuľka je vynulovaná. Celková TOP 3 zostáva.");
+  }
+  /* Odpočet objednávok beží len počas hry — nie v menu, nie pri
+     otvorenom návode/záverečnom okne a nie na pozadí. */
+  if(started && inGameView && !overlayOpen && !document.hidden && orders && orders.length){
+    tickOrders();
   }
   if(!started || overlayOpen || !inGameView) return;
   regenCounter++;
@@ -2010,10 +2146,13 @@ $("continueBtn").addEventListener("click", function(){
   /* Hráč si výslovne vybral hrať ďalej bez konca, takže sa mu
      „Pokračovať v hre“ v menu znova zobrazí. */
   gameEnded = false;
+  endless = true;
+  while(orders.length<3) orders.push(makeOrder());
   updateMenuPlayBtn();
   $("tablesNewGame").hidden = true;
+  renderAll();
   if(!inGameView) openGame();
-  toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú!");
+  toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú — na každú objednávku máš stále 1 minútu!");
 });
 $("winRestartBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
