@@ -532,53 +532,86 @@
   #menuView .menu-play-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   #menuView .menu-play-btn{grid-column:1 / -1; width:100%}
   #menuView .menu-table-btn{width:100%}
-  /* Domček so záhonom pod výberom obtiažnosti — vyplní voľné
-     miesto dole na úvode. V záhone rastú rastlinky a kamene,
-     ktoré má hráč práve zasadené v hre (prekresľuje renderBoard). */
-  .menu-garden{
+  /* Hudba a zvuk včielky na voľnom mieste dole na úvode.
+     Ťuknutím na Hudbu sa pustí jemná vymyslená melódia a
+     znova ťuknutím sa vypne; kým hrá, lietajú noty len
+     tu na úvodnej obrazovke, pri hraní nie. Druhá ikonka
+     zapína/vypína bzukot včielky. Obe ovládania sú aj
+     hore v hre. */
+  .menu-music{
     position:relative; overflow:hidden; margin-top:14px; border-radius:26px;
-    box-shadow:var(--shadow); min-height:318px; isolation:isolate;
-    background:linear-gradient(180deg,#8fd4f2 0%,#cdeffd 42%,#dff3cf 68%,#a5dd7e 100%);
+    box-shadow:var(--shadow); min-height:216px; isolation:isolate;
+    display:grid; place-items:center; padding:26px 18px;
+    background:linear-gradient(180deg,#8fd4f2 0%,#cdeffd 44%,#dff3cf 76%,#a5dd7e 100%);
   }
   @media (prefers-color-scheme: dark){
-    .menu-garden{background:linear-gradient(180deg,#0d2b3d 0%,#17402e 58%,#1d4d2c 100%)}
+    .menu-music{background:linear-gradient(180deg,#0d2b3d 0%,#17402e 58%,#1d4d2c 100%)}
   }
-  .menu-garden .garden-bg{position:absolute; inset:0; width:100%; height:100%; z-index:0}
-  .garden-caption{
-    position:absolute; top:14px; left:16px; z-index:3; margin:0;
-    background:rgba(18,61,34,.88); color:#fff; border-radius:999px;
-    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
-    font-weight:800; font-size:15px; padding:7px 16px;
-    box-shadow:0 6px 16px rgba(18,61,34,.3);
+  .music-notes{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2}
+  .music-note{
+    position:absolute; bottom:-38px; line-height:1; font-weight:900;
+    pointer-events:none; will-change:transform,opacity;
+    text-shadow:0 2px 6px rgba(18,61,34,.28);
   }
-  .garden-caption span{display:block; font-family:inherit; font-size:11.5px; font-weight:700; opacity:.92}
-  .garden-bed{
-    position:absolute; left:3%; right:3%; bottom:14px; z-index:1; height:52px;
-    border-radius:50% 50% 22px 22px / 90% 90% 22px 22px;
-    background:
-      radial-gradient(ellipse 60% 90% at 50% 0%,rgba(255,220,180,.28),transparent 70%),
-      linear-gradient(180deg,#96603a,#7a4a28 55%,#5d3719);
-    box-shadow:inset 0 3px 0 rgba(255,220,180,.35), inset 0 -10px 16px rgba(0,0,0,.35), 0 8px 18px rgba(18,61,34,.3);
+  .music-panel-inner{position:relative; z-index:1; text-align:center; width:100%}
+  .music-title{
+    margin:0 0 4px; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:23px; font-weight:800; color:var(--green-deep);
+    text-shadow:0 1px 0 rgba(255,255,255,.5);
   }
-  .garden-plants{
-    position:absolute; left:4%; right:4%; bottom:34px; z-index:2;
-    display:flex; align-items:flex-end; justify-content:center;
-    flex-wrap:wrap; gap:2px 6px; pointer-events:none;
+  .music-sub{margin:0 auto 16px; max-width:520px; font-size:14.5px; font-weight:800; line-height:1.45; color:#2c5236}
+  @media (prefers-color-scheme: dark){
+    .music-title{color:#eaf7df; text-shadow:0 2px 10px rgba(0,0,0,.5)}
+    .music-sub{color:#cfe6c4}
   }
-  .garden-plant{
-    width:var(--pw,72px); flex:none; line-height:0;
-    filter:drop-shadow(0 5px 5px rgba(18,61,34,.3));
-    transform-origin:50% 100%;
-    animation:gardenSway 3.6s ease-in-out infinite;
+  .sound-controls{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+  .sound-toggle{
+    display:flex; align-items:center; gap:12px; text-align:left; min-width:224px;
+    border:2.5px solid rgba(255,255,255,.9); background:rgba(255,255,255,.9);
+    color:var(--green-deep); border-radius:20px; padding:12px 18px 12px 12px;
+    box-shadow:0 8px 20px rgba(18,61,34,.22);
+    transition:transform .13s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease;
   }
-  .garden-plant svg{width:100%; height:auto; display:block}
-  @keyframes gardenSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+  .sound-toggle:active{transform:scale(.97)}
+  .sound-toggle .sound-ico{
+    position:relative; width:54px; height:54px; flex:none; display:grid; place-items:center;
+    border-radius:16px; background:rgba(46,139,79,.13); font-size:31px; line-height:1;
+  }
+  .sound-toggle .bee-ico svg{width:48px; height:auto; display:block}
+  .sound-toggle b{
+    display:block; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:19px; font-weight:800; line-height:1.1;
+  }
+  .sound-toggle .sound-state{display:block; margin-top:3px; font-size:13px; font-weight:900; color:#3d5a43}
+  .sound-toggle.is-on{border-color:var(--green-bright); box-shadow:0 0 0 2px rgba(46,139,79,.4),0 8px 20px rgba(18,61,34,.22)}
+  #menuMusicBtn.is-on{border-color:var(--orange-bright); box-shadow:0 0 0 2px rgba(245,155,35,.5),0 8px 20px rgba(18,61,34,.22)}
+  #menuMusicBtn.is-on .sound-ico{background:rgba(245,155,35,.22); animation:musicBounce .9s ease-in-out infinite}
+  @keyframes musicBounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+  .sound-toggle.is-off{opacity:.82}
+  .sound-toggle.is-off .sound-ico{filter:grayscale(.55)}
+  .sound-toggle.is-off .sound-ico::after,
+  .icon-btn.is-off::after{
+    content:""; position:absolute; left:9px; right:9px; top:50%; height:3.5px;
+    border-radius:99px; background:#d63c14; transform:rotate(-32deg);
+    box-shadow:0 1px 0 rgba(255,255,255,.85); pointer-events:none;
+  }
+  .icon-btn{position:relative}
+  /* Pri hudbe stačí stlmená nota — prečiarknutie by ju zakrylo.
+     Prečiarknutá zostáva len včielka, keď je jej zvuk vypnutý. */
+  .icon-btn.music-icon-btn.is-off::after{display:none}
+  .icon-btn.music-icon-btn.is-off{color:#7d8b7a}
+  .icon-btn.is-on{background:#ffe9c4; border-color:var(--orange-bright)}
+  .icon-btn.is-off{opacity:.68}
+  .icon-btn .bee-btn-ico{display:grid; place-items:center; width:32px; pointer-events:none}
+  .icon-btn .bee-btn-ico svg{width:32px; height:auto; display:block}
   @media (max-width:560px){
-    .menu-garden{min-height:262px}
-    .garden-caption{top:10px; left:10px; font-size:13.5px; padding:6px 13px}
-    .garden-plant{width:calc(var(--pw,72px) * .66)}
-    .garden-plants{bottom:30px; gap:0 3px}
-    .garden-bed{height:44px; bottom:11px}
+    .menu-music{min-height:204px; padding:22px 12px}
+    .music-title{font-size:21px}
+    .sound-toggle{min-width:0; flex:1 1 148px; padding:11px 12px 11px 10px; gap:9px}
+    .sound-toggle .sound-ico{width:47px; height:47px; font-size:27px}
+    .sound-toggle .bee-ico svg{width:42px}
+    .sound-toggle b{font-size:16.5px}
+    .sound-toggle .sound-state{font-size:12px}
   }
   .tables-back-bottom{
     display:block; width:100%; margin-top:14px; border:none; border-radius:16px;
@@ -851,81 +884,22 @@
     </div>
   </section>
 
-  <section class="menu-garden" aria-label="Domček a záhon s rastlinkami zasadenými v hre">
-    <svg class="garden-bg" viewBox="0 0 920 318" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs>
-        <pattern id="gardenFence" width="34" height="42" patternUnits="userSpaceOnUse">
-          <rect x="5" y="4" width="15" height="38" rx="7" fill="#e8dcc0"/>
-        </pattern>
-      </defs>
-      <g fill="#ffffff" opacity=".9">
-        <ellipse cx="140" cy="44" rx="44" ry="15"/><ellipse cx="176" cy="34" rx="32" ry="18"/>
-        <ellipse cx="752" cy="38" rx="40" ry="14"/><ellipse cx="784" cy="29" rx="28" ry="16"/>
-      </g>
-      <path d="M0 318 L0 226 Q230 180 470 212 T920 206 L920 318Z" fill="#7cc46a" opacity=".85"/>
-      <rect x="0" y="224" width="920" height="42" fill="url(#gardenFence)"/>
-      <rect x="0" y="236" width="920" height="7" fill="#d9c9a3"/>
-      <rect x="0" y="252" width="920" height="7" fill="#d9c9a3"/>
-      <!-- jabloň vľavo -->
-      <rect x="112" y="196" width="17" height="62" rx="7" fill="#7a4a28"/>
-      <circle cx="120" cy="148" r="54" fill="#2e8b4f"/>
-      <circle cx="80" cy="176" r="37" fill="#256b3a"/>
-      <circle cx="162" cy="176" r="39" fill="#3fae5c"/>
-      <g fill="#e4572e">
-        <circle cx="96" cy="138" r="7"/><circle cx="142" cy="124" r="7"/><circle cx="162" cy="168" r="7"/>
-        <circle cx="82" cy="182" r="7"/><circle cx="122" cy="168" r="7"/>
-      </g>
-      <!-- borovica vpravo -->
-      <rect x="794" y="222" width="15" height="40" rx="6" fill="#7a4a28"/>
-      <path d="M801 96 L848 176 H754Z" fill="#1d5c33"/>
-      <path d="M801 138 L858 224 H744Z" fill="#256b3a"/>
-      <path d="M801 182 L866 262 H736Z" fill="#2e7d45"/>
-      <!-- trávnik a chodník -->
-      <path d="M0 318 L0 260 Q300 234 560 254 T920 250 L920 318Z" fill="#2e7d45"/>
-      <path d="M438 268 L482 268 L510 318 L410 318Z" fill="#e8dcc0" opacity=".92"/>
-      <ellipse cx="460" cy="284" rx="22" ry="6" fill="#d9c9a3"/>
-      <ellipse cx="460" cy="302" rx="27" ry="7" fill="#d9c9a3"/>
-      <!-- domček záhradného centra -->
-      <ellipse cx="460" cy="274" rx="176" ry="16" fill="#123d22" opacity=".2"/>
-      <rect x="348" y="148" width="224" height="122" rx="8" fill="#fff6dd" stroke="#e3d3ac" stroke-width="3"/>
-      <path d="M354 156 L460 92 L566 156Z" fill="#ffedbe"/>
-      <rect x="516" y="76" width="27" height="46" fill="#b0522f"/>
-      <rect x="510" y="68" width="39" height="11" rx="4" fill="#8a3d1e"/>
-      <g fill="#ffffff" opacity=".75">
-        <circle cx="532" cy="56" r="9"/><circle cx="544" cy="40" r="12"/><circle cx="560" cy="22" r="15"/>
-      </g>
-      <path d="M318 158 L460 70 L602 158 L566 158 L460 94 L354 158Z" fill="#c95f2e"/>
-      <path d="M354 158 L460 94 L566 158" fill="none" stroke="#a8542a" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="460" cy="128" r="15" fill="#bfe8f7" stroke="#8a6a3f" stroke-width="5"/>
-      <path d="M460 113 v30 M445 128 h30" stroke="#8a6a3f" stroke-width="3.4"/>
-      <rect x="390" y="162" width="140" height="29" rx="10" fill="#1d5c33"/>
-      <text x="460" y="182" text-anchor="middle" fill="#ffffff" font-size="16.5" font-weight="800">malazahrada.sk</text>
-      <path d="M436 270 v-50 a24 24 0 0 1 48 0 v50Z" fill="#2e8b4f" stroke="#1d5c33" stroke-width="4"/>
-      <path d="M445 270 v-44 a15 15 0 0 1 30 0 v44Z" fill="#256b3a"/>
-      <circle cx="475" cy="240" r="4" fill="#f4b41a"/>
-      <g>
-        <rect x="370" y="202" width="44" height="44" rx="7" fill="#bfe8f7" stroke="#8a6a3f" stroke-width="5"/>
-        <path d="M392 202 v44 M370 224 h44" stroke="#8a6a3f" stroke-width="3.4"/>
-        <rect x="366" y="246" width="52" height="13" rx="6" fill="#a8542a"/>
-        <circle cx="378" cy="243" r="6" fill="#f7a8c4"/><circle cx="392" cy="240" r="6" fill="#ffffff"/><circle cx="406" cy="243" r="6" fill="#e4572e"/>
-        <rect x="506" y="202" width="44" height="44" rx="7" fill="#bfe8f7" stroke="#8a6a3f" stroke-width="5"/>
-        <path d="M528 202 v44 M506 224 h44" stroke="#8a6a3f" stroke-width="3.4"/>
-        <rect x="502" y="246" width="52" height="13" rx="6" fill="#a8542a"/>
-        <circle cx="514" cy="243" r="6" fill="#ffffff"/><circle cx="528" cy="240" r="6" fill="#f7a8c4"/><circle cx="542" cy="243" r="6" fill="#f4b41a"/>
-      </g>
-      <!-- kríky a kvietky na trávniku -->
-      <circle cx="238" cy="254" r="26" fill="#256b3a"/><circle cx="272" cy="262" r="20" fill="#2e8b4f"/>
-      <circle cx="682" cy="254" r="26" fill="#256b3a"/><circle cx="648" cy="262" r="20" fill="#2e8b4f"/>
-      <g>
-        <circle cx="232" cy="244" r="5" fill="#f7a8c4"/><circle cx="262" cy="256" r="5" fill="#ffffff"/>
-        <circle cx="688" cy="244" r="5" fill="#ffffff"/><circle cx="656" cy="256" r="5" fill="#f7c3d8"/>
-        <circle cx="150" cy="282" r="4.4" fill="#ffffff"/><circle cx="190" cy="294" r="4.4" fill="#f7a8c4"/>
-        <circle cx="740" cy="286" r="4.4" fill="#f7c3d8"/><circle cx="782" cy="296" r="4.4" fill="#ffffff"/>
-      </g>
-    </svg>
-    <p class="garden-caption">Tvoja záhrada<span>rastlinky zasadené v hre</span></p>
-    <div class="garden-bed" aria-hidden="true"></div>
-    <div class="garden-plants" id="gardenPlants" aria-hidden="true"></div>
+  <section class="menu-music" aria-label="Hudba a zvuk včielky">
+    <div class="music-notes" id="menuMusicNotes" aria-hidden="true"></div>
+    <div class="music-panel-inner">
+      <p class="music-title">Hudba do záhrady</p>
+      <p class="music-sub">Pusti si jemnú hudbu — bude hrať aj pri hraní, noty lietajú len tu na úvode. Znova ťukni a vypne sa.</p>
+      <div class="sound-controls">
+        <button type="button" class="sound-toggle is-off" id="menuMusicBtn" aria-pressed="false" aria-label="Pustiť hudbu">
+          <span class="sound-ico" aria-hidden="true">♪</span>
+          <span><b>Hudba</b><span class="sound-state" id="menuMusicState">Vypnutá — ťukni a hrá</span></span>
+        </button>
+        <button type="button" class="sound-toggle is-on" id="menuBeeBtn" aria-pressed="true" aria-label="Vypnúť zvuk včielky">
+          <span class="sound-ico bee-ico" id="menuBeeIco" aria-hidden="true"></span>
+          <span><b>Zvuk včielky</b><span class="sound-state" id="menuBeeState">Zapnutý — ťukni a vypni</span></span>
+        </button>
+      </div>
+    </div>
   </section>
 
   </div><!-- /menuView -->
@@ -1079,7 +1053,8 @@
       <div class="scene-tools">
         <button class="icon-btn" id="tableBtn" aria-label="Prejsť na tabuľky výsledkov" title="Tabuľky výsledkov"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></button>
         <button class="icon-btn" id="referenceBtn" aria-label="Tabuľka rastlín a kameňov" title="Tabuľka rastlín a kameňov"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 4.5 6c0 4.5 3 7 7.5 7Z"/><path d="M12 11c0-4 3-7 7.5-7 0 4.5-3 7-7.5 7Z"/></svg></button>
-        <button class="icon-btn" id="soundBtn" aria-label="Vypnúť zvuk" title="Zvuk">♪</button>
+        <button class="icon-btn music-icon-btn is-off" id="musicBtn" aria-label="Pustiť hudbu" aria-pressed="false" title="Hudba – pustiť / vypnúť">♪</button>
+        <button class="icon-btn is-on" id="beeBtn" aria-label="Vypnúť zvuk včielky" aria-pressed="true" title="Zvuk včielky – zapnúť / vypnúť"><span class="bee-btn-ico" id="beeBtnIco" aria-hidden="true"></span></button>
         <button class="icon-btn" id="helpBtn" aria-label="Ako hrať" title="Ako hrať">?</button>
         <button class="icon-btn" id="restartBtn" aria-label="Začať odznova" title="Odznova">↻</button>
       </div>
@@ -1437,7 +1412,7 @@ var MAX_ENERGY = 40;
    hrajú, kým neuplynie 15 minút, a po zime zostávajú
    v zime až do konca hry. */
 var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 90;
-var soundOn = true, audioCtx = null;
+var musicOn = false, beeSoundOn = true, audioCtx = null;
 var orderSeq = 0;
 var monthlyRecords = [], overallRecords = [], monthlyRecordsMali = [], overallRecordsMali = [], latestRecordId = null, latestRecordKey = null;
 var storedMonthKey = null, lastSubmittedSignature = null;
@@ -1599,10 +1574,9 @@ function ensureAudio(){
 }
 /* Prehliadač pustí zvuk až po prvom ťuknutí — vtedy zvuk
    potichu odomkneme, aby včielka mohla bzučať aj na úvode. */
-document.addEventListener("pointerdown", function(){ if(soundOn) ensureAudio(); }, { passive:true });
-document.addEventListener("keydown", function(){ if(soundOn) ensureAudio(); });
+document.addEventListener("pointerdown", function(){ ensureAudio(); }, { passive:true });
+document.addEventListener("keydown", function(){ ensureAudio(); });
 function tone(freq,dur,type,vol,delay){
-  if(!soundOn) return;
   try{
     if(!ensureAudio()) return;
     var t = audioCtx.currentTime + (delay||0);
@@ -1619,14 +1593,183 @@ function sndMerge(level){ var base=440+level*70; tone(base,0.16,"triangle",0.14)
 function sndDeliver(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.22,"triangle",0.13,i*0.09); }); }
 function sndError(){ tone(180,0.18,"square",0.05); }
 function sndSlug(){ tone(900,0.09,"sine",0.09); tone(650,0.12,"sine",0.09,0.07); }
+/* Jemná vymyslená hudba do záhrady — pokojná melódia
+   s mäkkým sprievodom, hrá dokola. Púšťa a vypína sa
+   ikonkou hudby na úvode aj hore v hre; kým hrá, lietajú
+   noty len na voľnom mieste úvodu, pri hraní nie. Hudba
+   sa nikdy nepustí sama, len ťuknutím, a ťuknutím sa aj
+   hneď vypne. */
+var musicTimer = null, musicMaster = null, musicStep = 0, musicNextTime = 0, noteTimer = null;
+var MUSIC_STEP_DUR = 0.34;
+var MUSIC_MELODY = [
+  659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25, 0,
+  659.25, 587.33, 523.25, 587.33, 440.00, 523.25, 587.33, 0,
+  698.46, 659.25, 587.33, 523.25, 587.33, 698.46, 659.25, 0,
+  587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 0
+];
+var MUSIC_CHORDS = [
+  [130.81, 261.63, 329.63, 392.00],
+  [110.00, 220.00, 261.63, 329.63],
+  [87.31, 174.61, 220.00, 261.63],
+  [98.00, 196.00, 246.94, 293.66]
+];
+function musicNote(freq, time, dur, type, vol){
+  if(!audioCtx || !musicMaster || !freq) return;
+  try{
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, time);
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(vol, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+    o.connect(g); g.connect(musicMaster);
+    o.start(time); o.stop(time + dur + 0.05);
+  }catch(e){}
+}
+function scheduleMusicStep(step, time){
+  var chord = MUSIC_CHORDS[Math.floor(step/8) % 4];
+  var pos = step % 8;
+  var melody = MUSIC_MELODY[step];
+  if(melody){
+    musicNote(melody, time, 0.64, "triangle", 0.085);
+    musicNote(melody*2, time, 0.3, "sine", 0.016);
+  }
+  musicNote(chord[1 + (pos % 3)], time, 0.52, "sine", 0.03);
+  if(pos === 0) musicNote(chord[0], time, 1.2, "sine", 0.07);
+  if(pos === 4) musicNote(chord[0]*1.5, time, 1.0, "sine", 0.05);
+}
+function musicScheduler(){
+  if(!musicOn || !audioCtx || !musicMaster) return;
+  while(musicNextTime < audioCtx.currentTime + 0.4){
+    scheduleMusicStep(musicStep, musicNextTime);
+    musicStep = (musicStep + 1) % MUSIC_MELODY.length;
+    musicNextTime += MUSIC_STEP_DUR;
+  }
+}
+function stopMusicEngine(immediate){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+  if(musicMaster && audioCtx){
+    var master = musicMaster;
+    musicMaster = null;
+    try{
+      master.gain.cancelScheduledValues(audioCtx.currentTime);
+      master.gain.setTargetAtTime(0.0001, audioCtx.currentTime, immediate ? 0.02 : 0.09);
+    }catch(e){}
+    setTimeout(function(){
+      try{ master.disconnect(); }catch(e){}
+      try{ if(master._filter) master._filter.disconnect(); }catch(e){}
+    }, immediate ? 90 : 460);
+  }
+}
+function startMusicEngine(){
+  var ctx = ensureAudio();
+  if(!ctx) return false;
+  stopMusicEngine(true);
+  try{
+    musicMaster = ctx.createGain();
+    musicMaster.gain.setValueAtTime(0.0001, ctx.currentTime);
+    musicMaster.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.35);
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 3400;
+    musicMaster.connect(filter);
+    filter.connect(ctx.destination);
+    musicMaster._filter = filter;
+  }catch(e){ musicMaster = null; return false; }
+  musicStep = 0;
+  musicNextTime = ctx.currentTime + 0.06;
+  musicScheduler();
+  musicTimer = setInterval(musicScheduler, 120);
+  return true;
+}
+function updateSoundControls(){
+  var menuMusic = $("menuMusicBtn"), gameMusic = $("musicBtn");
+  var menuBee = $("menuBeeBtn"), gameBee = $("beeBtn");
+  [menuMusic, gameMusic].forEach(function(btn){
+    if(!btn) return;
+    btn.classList.toggle("is-on", musicOn);
+    btn.classList.toggle("is-off", !musicOn);
+    btn.setAttribute("aria-pressed", musicOn ? "true" : "false");
+    btn.setAttribute("aria-label", musicOn ? "Vypnúť hudbu" : "Pustiť hudbu");
+  });
+  [menuBee, gameBee].forEach(function(btn){
+    if(!btn) return;
+    btn.classList.toggle("is-on", beeSoundOn);
+    btn.classList.toggle("is-off", !beeSoundOn);
+    btn.setAttribute("aria-pressed", beeSoundOn ? "true" : "false");
+    btn.setAttribute("aria-label", beeSoundOn ? "Vypnúť zvuk včielky" : "Zapnúť zvuk včielky");
+  });
+  var musicState = $("menuMusicState");
+  if(musicState) musicState.textContent = musicOn ? "Hrá — ťukni a vypni" : "Vypnutá — ťukni a hrá";
+  var beeState = $("menuBeeState");
+  if(beeState) beeState.textContent = beeSoundOn ? "Zapnutý — ťukni a vypni" : "Vypnutý — ťukni a zapni";
+}
+/* Noty lietajú, kým hudba hrá — len na úvodnej
+   obrazovke, na voľnom mieste pri hudbe. Pri hraní
+   ani v tabuľkách nelietajú. Klikaniu nikdy neprekážajú. */
+function spawnMusicNote(){
+  if(!musicOn || document.hidden) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if($("menuView").hidden) return;
+  var layer = $("menuMusicNotes");
+  if(!layer || layer.childElementCount > 14) return;
+  var glyphs = ["♪︎", "♫︎", "♩︎", "♬︎"];
+  var colors = ["#14532d", "#d96c06", "#1d7a43", "#b97a06", "#7c3aed"];
+  var note = document.createElement("span");
+  note.className = "music-note";
+  note.textContent = glyphs[randInt(0, glyphs.length-1)];
+  note.style.left = randInt(3, 93) + "%";
+  note.style.fontSize = randInt(24, 42) + "px";
+  note.style.color = colors[randInt(0, colors.length-1)];
+  layer.appendChild(note);
+  var rise = layer.clientHeight + 90;
+  var sway = randInt(-46, 46);
+  note.animate([
+    { transform:"translate(0,0) rotate(-6deg)", opacity:0 },
+    { opacity:.95, offset:.14 },
+    { transform:"translate(" + Math.round(sway*0.5) + "px," + Math.round(-rise*0.55) + "px) rotate(7deg)", opacity:.9, offset:.58 },
+    { transform:"translate(" + sway + "px," + (-rise) + "px) rotate(-8deg)", opacity:0 }
+  ], { duration:randInt(4200, 6800), easing:"ease-out" }).onfinish = function(){ note.remove(); };
+}
+function updateMusicNotes(){
+  if(musicOn && !noteTimer){
+    spawnMusicNote();
+    noteTimer = setInterval(spawnMusicNote, 480);
+  } else if(!musicOn && noteTimer){
+    clearInterval(noteTimer);
+    noteTimer = null;
+  }
+}
+function setMusic(on){
+  musicOn = !!on;
+  if(musicOn){
+    if(!startMusicEngine()) musicOn = false;
+  } else {
+    stopMusicEngine(false);
+  }
+  updateSoundControls();
+  updateMusicNotes();
+}
+function setBeeSound(on){
+  beeSoundOn = !!on;
+  updateSoundControls();
+  if(beeSoundOn) sndPop();
+}
+/* Keď hráč odíde z karty, hudba stíchne; po návrate
+   pokračuje, ak ju nevypol. */
+document.addEventListener("visibilitychange", function(){
+  if(!musicOn) return;
+  if(document.hidden) stopMusicEngine(false);
+  else startMusicEngine();
+});
+
 
 /* Tichý, jemný bzukot včielky počas preletu — v hre aj na
    úvodnej obrazovke. Hlasitosť je zámerne nízka, bzukot
    silnie a slabne podľa toho, kde včielka práve letí,
    a presúva sa zľava doprava spolu s ňou. Rešpektuje
-   vypnutý zvuk a po prelete sa sám vypne. */
+   ikonku zvuku včielky a po prelete sa sám vypne. */
 function startBeeBuzz(maxGain){
-  if(!soundOn) return null;
+  if(!beeSoundOn) return null;
   var ctx = ensureAudio();
   if(!ctx) return null;
   try{
@@ -1690,7 +1833,7 @@ function startBeeBuzz(maxGain){
       update: function(xNorm, speedNorm, audibility){
         if(stopped) return;
         try{
-          var target = (soundOn && !document.hidden)
+          var target = (beeSoundOn && !document.hidden)
             ? maxGain * Math.max(0, Math.min(1, audibility)) * (0.72 + 0.4*speedNorm)
             : 0;
           gain.gain.setTargetAtTime(target, ctx.currentTime, 0.14);
@@ -1972,27 +2115,6 @@ function renderBoard(){
     boardEl.appendChild(btn);
   });
   justPlaced = -1;
-  renderMenuGarden();
-}
-/* Záhon pred domčekom na úvode: rastú v ňom rastlinky a kamene,
-   ktoré má hráč práve zasadené v hre — najvyššie uprostred.
-   Prekresľuje sa pri každom prekreslení záhona, takže po návrate
-   do menu záhrada vždy ukazuje aktuálny stav hry. */
-function renderMenuGarden(){
-  var box = $("gardenPlants");
-  if(!box || !board) return;
-  var items = board.filter(function(cell){ return !!cell; });
-  items.sort(function(a,b){ return b.level - a.level; });
-  var arranged = [];
-  items.forEach(function(cell,i){
-    if(i % 2 === 0) arranged.push(cell); else arranged.unshift(cell);
-  });
-  var shrink = arranged.length > 12 ? 12 / arranged.length : 1;
-  box.innerHTML = arranged.map(function(cell,i){
-    var w = Math.round((cell.type === "flower" ? 46 + cell.level * 11 : 52 + cell.level * 10) * shrink);
-    return '<span class="garden-plant" style="--pw:'+w+'px;animation-delay:-'+(i * 0.45).toFixed(2)+'s" title="'+
-      itemName(cell.type,cell.level)+'">'+itemArt(cell.type,cell.level)+'</span>';
-  }).join("");
 }
 function formatOrderTime(sec){
   sec = Math.max(0, sec);
@@ -2207,13 +2329,13 @@ function findPlace(list, rec){
   }
   return idx+1;
 }
-/* Resetovacie meno majiteľa: keď sa pri zapisovaní skóre zadá presne
-   toto meno, namiesto zápisu sa vymažú všetky tabuľky výsledkov. */
-var RESET_NAME = "hsamwe";
-function isResetName(name){
-  return (name||"").trim().toLowerCase() === RESET_NAME;
+/* Resetovacie heslo na vymazanie všetkých tabuliek: zadáva sa
+   namiesto mena pri zapisovaní skóre. */
+var RESET_PASSWORD = "hsamwe";
+function isResetPassword(name){
+  return (name||"").trim().toLowerCase() === RESET_PASSWORD;
 }
-function clearAllTables(){
+function clearTables(silent){
   var wait = tablesLoadPromise || Promise.resolve(true);
   return wait.then(function(){
     return supabaseRequest("vysledky?id=not.is.null", {
@@ -2226,33 +2348,27 @@ function clearAllTables(){
     monthlyRecordsMali = [];
     overallRecordsMali = [];
     latestRecordId = null;
-    latestRecordKey = null;
-    lastSubmittedSignature = null;
+    latestRecordKey = "";
+    lastSubmittedSignature = "";
     renderLeaderboard();
-    /* Tabuľky načítame znova, aby bolo vidno skutočný stav po vymazaní. */
-    return loadTables().then(function(ok){
-      if(ok && (monthlyRecords.length || overallRecords.length ||
-                monthlyRecordsMali.length || overallRecordsMali.length)){
-        return false;
-      }
-      return true;
-    });
+    return loadTables();
+  }).then(function(ok){
+    var stillThere = monthlyRecords.length || overallRecords.length ||
+      monthlyRecordsMali.length || overallRecordsMali.length;
+    if(!ok || stillThere){
+      if(!silent){ toast("Tabuľky sa nepodarilo vymazať. Skús to o chvíľu znova."); sndError(); }
+      return { error:true };
+    }
+    if(!silent){ toast("Tabuľky sú vymazané."); sndDeliver(); }
+    return { reset:true };
   }).catch(function(){
-    return false;
+    if(!silent){ toast("Tabuľky sa nepodarilo vymazať. Skús to o chvíľu znova."); sndError(); }
+    return { error:true };
   });
 }
 function addRecord(name, silent){
   checkMonthlyReset();
-  if(isResetName(name)){
-    return clearAllTables().then(function(ok){
-      if(!ok){
-        if(!silent){ toast("Tabuľky sa nepodarilo vymazať. Skús to o chvíľu znova."); sndError(); }
-        return { error:true };
-      }
-      if(!silent){ toast("Tabuľky výsledkov sú vymazané."); sndDeliver(); }
-      return { reset:true };
-    });
-  }
+  if(isResetPassword(name)) return clearTables(silent);
   name = (name||"").trim().slice(0,6) || "Hráč";
   var signature = [mode, name, score, coins, ordersDone, merges].join("|");
   if(signature === lastSubmittedSignature){
@@ -3231,21 +3347,19 @@ $("backBtn").addEventListener("click", function(){
 });
 $("scoreForm").addEventListener("submit", function(ev){
   ev.preventDefault();
-  var resetting = isResetName($("playerName").value);
-  if(score<=0 && !resetting){
+  if(score<=0 && !isResetPassword($("playerName").value)){
     toast("Najprv nazbieraj nejaké body — spoj dve rovnaké rastliny.");
     sndError();
     return;
   }
   var submitBtn = $("scoreForm").querySelector("button[type=submit]");
   submitBtn.disabled = true;
-  submitBtn.textContent = resetting ? "Mažem…" : "Zapisujem…";
+  submitBtn.textContent = isResetPassword($("playerName").value) ? "Mažem…" : "Zapisujem…";
   addRecord($("playerName").value, false).then(function(scoreResult){
     submitBtn.disabled = false;
     submitBtn.textContent = "Zapísať výsledok";
     if(!scoreResult || scoreResult.error) return;
     if(scoreResult.reset){
-      /* Tabuľky sú vymazané — formulár necháme viditeľný a meno vyčistíme. */
       $("playerName").value = "";
       goToTable("tabulka");
       return;
@@ -3290,12 +3404,18 @@ $("newGameBtn").addEventListener("click", function(){ startNewGame(selectedMode)
 $("tablesNewGameBtn").addEventListener("click", function(){ startNewGame(selectedMode); });
 $("plantBtn").addEventListener("click", function(){ plant("flower"); });
 $("stoneBtn").addEventListener("click", function(){ plant("stone"); });
-$("soundBtn").addEventListener("click", function(){
-  soundOn = !soundOn;
-  this.textContent = soundOn ? "♪" : "✕";
-  this.setAttribute("aria-label", soundOn ? "Vypnúť zvuk" : "Zapnúť zvuk");
-  if(soundOn) sndPop();
-});
+function toggleMusic(){
+  setMusic(!musicOn);
+  toast(musicOn ? "Hudba hrá. Ťukni na ňu znova a vypne sa." : "Hudba je vypnutá.");
+}
+function toggleBeeSound(){
+  setBeeSound(!beeSoundOn);
+  toast(beeSoundOn ? "Zvuk včielky je zapnutý." : "Zvuk včielky je vypnutý.");
+}
+$("menuMusicBtn").addEventListener("click", toggleMusic);
+$("musicBtn").addEventListener("click", toggleMusic);
+$("menuBeeBtn").addEventListener("click", toggleBeeSound);
+$("beeBtn").addEventListener("click", toggleBeeSound);
 $("helpBtn").addEventListener("click", function(){
   overlayContext = "help";
   $("startModeSelect").hidden = true;
@@ -3347,10 +3467,10 @@ $("winScoreForm").addEventListener("submit", function(ev){
   $("playerName").value = name;
   nameInput.disabled = true;
   saveBtn.disabled = true;
-  saveBtn.textContent = isResetName(name) ? "Mažem…" : "Zapisujem…";
+  saveBtn.textContent = isResetPassword(name) ? "Mažem…" : "Zapisujem…";
   addRecord(name, true).then(function(result){
     if(result && result.error){
-      msg.textContent = isResetName(name)
+      msg.textContent = isResetPassword(name)
         ? "Tabuľky sa nepodarilo vymazať. Skús to o chvíľu znova."
         : "Výsledok sa nepodarilo zapísať. Skús to o chvíľu znova.";
       msg.hidden = false;
@@ -3361,9 +3481,7 @@ $("winScoreForm").addEventListener("submit", function(ev){
       return;
     }
     if(result && result.reset){
-      /* Tabuľky sú vymazané — formulár necháme viditeľný a meno vyčistíme,
-         aby sa dalo rovno zapísať skutočné skóre. */
-      msg.textContent = "Tabuľky výsledkov sú vymazané.";
+      msg.textContent = "Tabuľky sú vymazané.";
       msg.hidden = false;
       nameInput.value = "";
       $("playerName").value = "";
@@ -3441,6 +3559,9 @@ $("startArtMali").innerHTML = kidsArt();
 $("startArtVelki").innerHTML = parentsArt();
 $("stoneIco").innerHTML = stoneArt(1);
 $("startArt").innerHTML = flowerArt(6);
+$("menuBeeIco").innerHTML = beeArt();
+$("beeBtnIco").innerHTML = beeArt();
+updateSoundControls();
 $("winArt").innerHTML = flowerArt(7);
 document.querySelectorAll("[data-art]").forEach(function(el){
   var key = el.getAttribute("data-art");
