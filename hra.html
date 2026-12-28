@@ -532,6 +532,54 @@
   #menuView .menu-play-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   #menuView .menu-play-btn{grid-column:1 / -1; width:100%}
   #menuView .menu-table-btn{width:100%}
+  /* Domček so záhonom pod výberom obtiažnosti — vyplní voľné
+     miesto dole na úvode. V záhone rastú rastlinky a kamene,
+     ktoré má hráč práve zasadené v hre (prekresľuje renderBoard). */
+  .menu-garden{
+    position:relative; overflow:hidden; margin-top:14px; border-radius:26px;
+    box-shadow:var(--shadow); min-height:318px; isolation:isolate;
+    background:linear-gradient(180deg,#8fd4f2 0%,#cdeffd 42%,#dff3cf 68%,#a5dd7e 100%);
+  }
+  @media (prefers-color-scheme: dark){
+    .menu-garden{background:linear-gradient(180deg,#0d2b3d 0%,#17402e 58%,#1d4d2c 100%)}
+  }
+  .menu-garden .garden-bg{position:absolute; inset:0; width:100%; height:100%; z-index:0}
+  .garden-caption{
+    position:absolute; top:14px; left:16px; z-index:3; margin:0;
+    background:rgba(18,61,34,.88); color:#fff; border-radius:999px;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-weight:800; font-size:15px; padding:7px 16px;
+    box-shadow:0 6px 16px rgba(18,61,34,.3);
+  }
+  .garden-caption span{display:block; font-family:inherit; font-size:11.5px; font-weight:700; opacity:.92}
+  .garden-bed{
+    position:absolute; left:3%; right:3%; bottom:14px; z-index:1; height:52px;
+    border-radius:50% 50% 22px 22px / 90% 90% 22px 22px;
+    background:
+      radial-gradient(ellipse 60% 90% at 50% 0%,rgba(255,220,180,.28),transparent 70%),
+      linear-gradient(180deg,#96603a,#7a4a28 55%,#5d3719);
+    box-shadow:inset 0 3px 0 rgba(255,220,180,.35), inset 0 -10px 16px rgba(0,0,0,.35), 0 8px 18px rgba(18,61,34,.3);
+  }
+  .garden-plants{
+    position:absolute; left:4%; right:4%; bottom:34px; z-index:2;
+    display:flex; align-items:flex-end; justify-content:center;
+    flex-wrap:wrap; gap:2px 6px; pointer-events:none;
+  }
+  .garden-plant{
+    width:var(--pw,72px); flex:none; line-height:0;
+    filter:drop-shadow(0 5px 5px rgba(18,61,34,.3));
+    transform-origin:50% 100%;
+    animation:gardenSway 3.6s ease-in-out infinite;
+  }
+  .garden-plant svg{width:100%; height:auto; display:block}
+  @keyframes gardenSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+  @media (max-width:560px){
+    .menu-garden{min-height:262px}
+    .garden-caption{top:10px; left:10px; font-size:13.5px; padding:6px 13px}
+    .garden-plant{width:calc(var(--pw,72px) * .66)}
+    .garden-plants{bottom:30px; gap:0 3px}
+    .garden-bed{height:44px; bottom:11px}
+  }
   .tables-back-bottom{
     display:block; width:100%; margin-top:14px; border:none; border-radius:16px;
     padding:16px 20px; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
@@ -785,7 +833,7 @@
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
         <span class="mode-art" id="menuArtMali" aria-hidden="true"></span>
         <span><b>Malí záhradkári</b>
-        <span class="mode-desc">Bez náhlenia · 20 minút</span>
+        <span class="mode-desc">Bez náhlenia · 15 minút</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
       <button type="button" class="mode-card" data-mode-card="velki" aria-pressed="true">
@@ -801,6 +849,83 @@
       <button type="button" class="menu-table-btn" id="menuTableBtn">Ukázať tabuľky</button>
       <button type="button" class="menu-table-btn" id="menuReferenceBtn">Tabuľka rastlín a kameňov</button>
     </div>
+  </section>
+
+  <section class="menu-garden" aria-label="Domček a záhon s rastlinkami zasadenými v hre">
+    <svg class="garden-bg" viewBox="0 0 920 318" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <pattern id="gardenFence" width="34" height="42" patternUnits="userSpaceOnUse">
+          <rect x="5" y="4" width="15" height="38" rx="7" fill="#e8dcc0"/>
+        </pattern>
+      </defs>
+      <g fill="#ffffff" opacity=".9">
+        <ellipse cx="140" cy="44" rx="44" ry="15"/><ellipse cx="176" cy="34" rx="32" ry="18"/>
+        <ellipse cx="752" cy="38" rx="40" ry="14"/><ellipse cx="784" cy="29" rx="28" ry="16"/>
+      </g>
+      <path d="M0 318 L0 226 Q230 180 470 212 T920 206 L920 318Z" fill="#7cc46a" opacity=".85"/>
+      <rect x="0" y="224" width="920" height="42" fill="url(#gardenFence)"/>
+      <rect x="0" y="236" width="920" height="7" fill="#d9c9a3"/>
+      <rect x="0" y="252" width="920" height="7" fill="#d9c9a3"/>
+      <!-- jabloň vľavo -->
+      <rect x="112" y="196" width="17" height="62" rx="7" fill="#7a4a28"/>
+      <circle cx="120" cy="148" r="54" fill="#2e8b4f"/>
+      <circle cx="80" cy="176" r="37" fill="#256b3a"/>
+      <circle cx="162" cy="176" r="39" fill="#3fae5c"/>
+      <g fill="#e4572e">
+        <circle cx="96" cy="138" r="7"/><circle cx="142" cy="124" r="7"/><circle cx="162" cy="168" r="7"/>
+        <circle cx="82" cy="182" r="7"/><circle cx="122" cy="168" r="7"/>
+      </g>
+      <!-- borovica vpravo -->
+      <rect x="794" y="222" width="15" height="40" rx="6" fill="#7a4a28"/>
+      <path d="M801 96 L848 176 H754Z" fill="#1d5c33"/>
+      <path d="M801 138 L858 224 H744Z" fill="#256b3a"/>
+      <path d="M801 182 L866 262 H736Z" fill="#2e7d45"/>
+      <!-- trávnik a chodník -->
+      <path d="M0 318 L0 260 Q300 234 560 254 T920 250 L920 318Z" fill="#2e7d45"/>
+      <path d="M438 268 L482 268 L510 318 L410 318Z" fill="#e8dcc0" opacity=".92"/>
+      <ellipse cx="460" cy="284" rx="22" ry="6" fill="#d9c9a3"/>
+      <ellipse cx="460" cy="302" rx="27" ry="7" fill="#d9c9a3"/>
+      <!-- domček záhradného centra -->
+      <ellipse cx="460" cy="274" rx="176" ry="16" fill="#123d22" opacity=".2"/>
+      <rect x="348" y="148" width="224" height="122" rx="8" fill="#fff6dd" stroke="#e3d3ac" stroke-width="3"/>
+      <path d="M354 156 L460 92 L566 156Z" fill="#ffedbe"/>
+      <rect x="516" y="76" width="27" height="46" fill="#b0522f"/>
+      <rect x="510" y="68" width="39" height="11" rx="4" fill="#8a3d1e"/>
+      <g fill="#ffffff" opacity=".75">
+        <circle cx="532" cy="56" r="9"/><circle cx="544" cy="40" r="12"/><circle cx="560" cy="22" r="15"/>
+      </g>
+      <path d="M318 158 L460 70 L602 158 L566 158 L460 94 L354 158Z" fill="#c95f2e"/>
+      <path d="M354 158 L460 94 L566 158" fill="none" stroke="#a8542a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="460" cy="128" r="15" fill="#bfe8f7" stroke="#8a6a3f" stroke-width="5"/>
+      <path d="M460 113 v30 M445 128 h30" stroke="#8a6a3f" stroke-width="3.4"/>
+      <rect x="390" y="162" width="140" height="29" rx="10" fill="#1d5c33"/>
+      <text x="460" y="182" text-anchor="middle" fill="#ffffff" font-size="16.5" font-weight="800">malazahrada.sk</text>
+      <path d="M436 270 v-50 a24 24 0 0 1 48 0 v50Z" fill="#2e8b4f" stroke="#1d5c33" stroke-width="4"/>
+      <path d="M445 270 v-44 a15 15 0 0 1 30 0 v44Z" fill="#256b3a"/>
+      <circle cx="475" cy="240" r="4" fill="#f4b41a"/>
+      <g>
+        <rect x="370" y="202" width="44" height="44" rx="7" fill="#bfe8f7" stroke="#8a6a3f" stroke-width="5"/>
+        <path d="M392 202 v44 M370 224 h44" stroke="#8a6a3f" stroke-width="3.4"/>
+        <rect x="366" y="246" width="52" height="13" rx="6" fill="#a8542a"/>
+        <circle cx="378" cy="243" r="6" fill="#f7a8c4"/><circle cx="392" cy="240" r="6" fill="#ffffff"/><circle cx="406" cy="243" r="6" fill="#e4572e"/>
+        <rect x="506" y="202" width="44" height="44" rx="7" fill="#bfe8f7" stroke="#8a6a3f" stroke-width="5"/>
+        <path d="M528 202 v44 M506 224 h44" stroke="#8a6a3f" stroke-width="3.4"/>
+        <rect x="502" y="246" width="52" height="13" rx="6" fill="#a8542a"/>
+        <circle cx="514" cy="243" r="6" fill="#ffffff"/><circle cx="528" cy="240" r="6" fill="#f7a8c4"/><circle cx="542" cy="243" r="6" fill="#f4b41a"/>
+      </g>
+      <!-- kríky a kvietky na trávniku -->
+      <circle cx="238" cy="254" r="26" fill="#256b3a"/><circle cx="272" cy="262" r="20" fill="#2e8b4f"/>
+      <circle cx="682" cy="254" r="26" fill="#256b3a"/><circle cx="648" cy="262" r="20" fill="#2e8b4f"/>
+      <g>
+        <circle cx="232" cy="244" r="5" fill="#f7a8c4"/><circle cx="262" cy="256" r="5" fill="#ffffff"/>
+        <circle cx="688" cy="244" r="5" fill="#ffffff"/><circle cx="656" cy="256" r="5" fill="#f7c3d8"/>
+        <circle cx="150" cy="282" r="4.4" fill="#ffffff"/><circle cx="190" cy="294" r="4.4" fill="#f7a8c4"/>
+        <circle cx="740" cy="286" r="4.4" fill="#f7c3d8"/><circle cx="782" cy="296" r="4.4" fill="#ffffff"/>
+      </g>
+    </svg>
+    <p class="garden-caption">Tvoja záhrada<span>rastlinky zasadené v hre</span></p>
+    <div class="garden-bed" aria-hidden="true"></div>
+    <div class="garden-plants" id="gardenPlants" aria-hidden="true"></div>
   </section>
 
   </div><!-- /menuView -->
@@ -830,7 +955,7 @@
       <button type="button" class="show-table-btn" id="showTableBtn" hidden>Ukázať tabuľky</button>
       <button type="button" class="show-table-btn new-game-btn" id="newGameBtn" hidden>Začať novú hru</button>
       <p class="table-status" id="tableStatus" role="status" aria-live="polite" hidden></p>
-      <p class="table-note" id="tableNote">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Malí záhradkári hrajú bez limitu objednávok, len 20 minút; veľkí majú 20 objednávok a 90 sekúnd na zákazku. Skóre si zapíšeš v okne na konci hry — alebo kedykoľvek tu.</p>
+      <p class="table-note" id="tableNote">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Malí záhradkári hrajú bez limitu objednávok, len 15 minút; veľkí majú 20 objednávok a 90 sekúnd na zákazku. Skóre si zapíšeš v okne na konci hry — alebo kedykoľvek tu.</p>
     </section>
 
     <section class="card" aria-label="Tabuľka malých záhradkárov">
@@ -838,7 +963,7 @@
         <span class="lb-art" id="lbArtMali" aria-hidden="true"></span>
         <h2>Malí záhradkári</h2>
       </div>
-      <p class="hint">Bez limitu objednávok a bez limitu na zákazku — celá hra najviac 20 minút.</p>
+      <p class="hint">Bez limitu objednávok a bez limitu na zákazku — celá hra najviac 15 minút.</p>
       <div class="table-block" id="mesacnaTabulkaMali">
         <h3>Mesačná tabuľka — prvých 6 miest <span class="period monthly-period"></span></h3>
         <p class="hint monthly-reset-note">Sama sa vynuluje prvý deň nového mesiaca.</p>
@@ -1036,7 +1161,7 @@
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
         <span class="mode-art" id="startArtMali" aria-hidden="true"></span>
         <span><b>Malí záhradkári</b>
-        <span class="mode-desc">Bez náhlenia · 20 minút</span>
+        <span class="mode-desc">Bez náhlenia · 15 minút</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
       <button type="button" class="mode-card" data-mode-card="velki" aria-pressed="true">
@@ -1286,7 +1411,7 @@ var ordersFulfilled, ordersMissed, ordersIssued, endless;
 /* Dve obtiažnosti:
    - Malí záhradkári: bez časového limitu na zákazku a bez
      limitu objednávok — jediný limit je čas, celá hra trvá
-     najviac 20 minút, vlastná (samostatná) tabuľka.
+     najviac 15 minút, vlastná (samostatná) tabuľka.
    - Veľkí záhradkári: 20 objednávok a 90 sekúnd na zákazku
      ako doteraz, vlastná tabuľka.
    Tabuľky sa v databáze odlišujú príponou mesiaca: veľkí majú
@@ -1296,7 +1421,7 @@ var MODES = {
   mali:  { name:"Malí záhradkári",  genitive:"malých záhradkárov",  suffix:"-mali" },
   velki: { name:"Veľkí záhradkári", genitive:"veľkých záhradkárov", suffix:"" }
 };
-var MALI_GAME_TIME = 20*60;
+var MALI_GAME_TIME = 15*60;
 var mode = "velki";          /* režim práve hranej hry */
 var selectedMode = "velki";  /* režim vybraný v menu / úvode */
 var referenceReturnTo = "menu"; /* kam sa vrátiť zo samostatného okna rastlín a kameňov */
@@ -1309,7 +1434,7 @@ var MAX_ENERGY = 40;
    nezačína a jar sa v tej istej hre nevracia.
    Veľkí záhradkári: celkovo 20 objednávok, každá má limit
    90 sekúnd. Malí záhradkári nemajú limit objednávok —
-   hrajú, kým neuplynie 20 minút, a po zime zostávajú
+   hrajú, kým neuplynie 15 minút, a po zime zostávajú
    v zime až do konca hry. */
 var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 90;
 var soundOn = true, audioCtx = null;
@@ -1385,13 +1510,13 @@ function updateModeTexts(){
   if(intro) intro.textContent = "Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.";
   var menuNote = $("menuModeNote");
   if(menuNote) menuNote.textContent = selectedMode === "mali"
-    ? "Bez náhlenia a bez limitu objednávok — celá hra trvá najviac 20 minút."
+    ? "Bez náhlenia a bez limitu objednávok — celá hra trvá najviac 15 minút."
     : "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.";
   var stepTitle = $("step3Title"), stepText = $("step3Text");
   if(stepTitle && stepText){
     if(selectedMode === "mali"){
       stepTitle.textContent = "3. Bez náhlenia";
-      stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 20 minút a zostávajúci čas vidíš hore v hre.";
+      stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 15 minút a zostávajúci čas vidíš hore v hre.";
     } else {
       stepTitle.textContent = "3. Odošli včas";
       stepText.textContent = "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.";
@@ -1609,7 +1734,7 @@ function makeOrder(){
      počiatočnú a začne znova postupne rásť od ľahkých zákaziek.
      Malí záhradkári nemajú limit objednávok, takže sa im
      obtiažnosť po 20 zákazkách obnoví a rastie znova dokola,
-     kým neuplynie 20 minút. */
+     kým neuplynie 15 minút. */
   var step = ordersIssued % GOAL;          /* poradie v cykle: 0 až 19, potom znova 0 */
   var progress = step/(GOAL-1);            /* 0 až 1 počas cyklu 20 objednávok */
   var isMali = mode === "mali";
@@ -1847,6 +1972,27 @@ function renderBoard(){
     boardEl.appendChild(btn);
   });
   justPlaced = -1;
+  renderMenuGarden();
+}
+/* Záhon pred domčekom na úvode: rastú v ňom rastlinky a kamene,
+   ktoré má hráč práve zasadené v hre — najvyššie uprostred.
+   Prekresľuje sa pri každom prekreslení záhona, takže po návrate
+   do menu záhrada vždy ukazuje aktuálny stav hry. */
+function renderMenuGarden(){
+  var box = $("gardenPlants");
+  if(!box || !board) return;
+  var items = board.filter(function(cell){ return !!cell; });
+  items.sort(function(a,b){ return b.level - a.level; });
+  var arranged = [];
+  items.forEach(function(cell,i){
+    if(i % 2 === 0) arranged.push(cell); else arranged.unshift(cell);
+  });
+  var shrink = arranged.length > 12 ? 12 / arranged.length : 1;
+  box.innerHTML = arranged.map(function(cell,i){
+    var w = Math.round((cell.type === "flower" ? 46 + cell.level * 11 : 52 + cell.level * 10) * shrink);
+    return '<span class="garden-plant" style="--pw:'+w+'px;animation-delay:-'+(i * 0.45).toFixed(2)+'s" title="'+
+      itemName(cell.type,cell.level)+'">'+itemArt(cell.type,cell.level)+'</span>';
+  }).join("");
 }
 function formatOrderTime(sec){
   sec = Math.max(0, sec);
@@ -2043,7 +2189,7 @@ function renderLeaderboard(){
   var loading = tablesLoading && !tablesLoaded;
   renderRecordRows($("monthlyBodyMali"), monthlyRecordsMali,
     loading ? "Načítavam výsledky…" :
-    "Tento mesiac tu ešte nie je žiadny výsledok malých záhradkárov. Hraj 20 minút bez limitu objednávok, nazbieraj body a zapíš sa ako prvý!");
+    "Tento mesiac tu ešte nie je žiadny výsledok malých záhradkárov. Hraj 15 minút bez limitu objednávok, nazbieraj body a zapíš sa ako prvý!");
   renderRecordRows($("overallBodyMali"), overallRecordsMali,
     loading ? "Načítavam výsledky…" :
     "Zatiaľ tu nie je žiadny výsledok malých záhradkárov. Prví traja najlepší sa ukážu tu.");
@@ -2383,7 +2529,7 @@ function buyTool(def){
 /* Po vyriešení objednávky príde ďalší zákazník. U veľkých
    záhradkárov len kým sa nevydá všetkých 20 objednávok (v hre
    bez konca chodia ďalej); malí záhradkári nemajú limit
-   objednávok, zákazníci chodia, kým neuplynie 20 minút. */
+   objednávok, zákazníci chodia, kým neuplynie 15 minút. */
 function replaceOrder(order){
   var idx = orders.indexOf(order);
   if(idx<0) return;
@@ -2495,7 +2641,7 @@ function showWin(reason){
     (ordersFulfilled>=15 ? "Záhrada roka!" :
     (ordersFulfilled>=10 ? "Rok v záhrade je za tebou!" : "Rok sa skončil"));
   if(mode === "mali"){
-    $("winText").textContent = "20 minút hry malých záhradkárov uplynulo. Bez limitu objednávok si "+
+    $("winText").textContent = "15 minút hry malých záhradkárov uplynulo. Bez limitu objednávok si "+
       "stihol splniť "+ordersFulfilled+" objednávok. Zapíš si skóre do tabuľky malých záhradkárov "+
       "a nabudúce to skús ešte lepšie!";
   } else {
@@ -2507,7 +2653,7 @@ function showWin(reason){
   $("winCoins").textContent = coins;
   $("winMerges").textContent = merges;
   /* Hra bez konca je len pre veľkých záhradkárov — malí majú
-     najviac 20 minút, takže po konci začína nová hra. */
+     najviac 15 minút, takže po konci začína nová hra. */
   $("continueBtn").hidden = mode === "mali";
   $("winRestartBtn").textContent = "Začať novú záhradu – " + MODES[mode].name;
   updateLeaderboardTexts();
@@ -2965,7 +3111,7 @@ setInterval(function(){
   if(started && inGameView && !overlayOpen && !document.hidden && orders && orders.length){
     if(mode === "mali"){
       /* Malí záhradkári: zákazky ani objednávky nemajú limit,
-         odpočítava sa len celá hra — najviac 20 minút. */
+         odpočítava sa len celá hra — najviac 15 minút. */
       if(!gameEnded){
         gameTimeLeft--;
         if(gameTimeLeft === 300) toast("Malý záhradkár, zostáva ti ešte 5 minút hry.");
@@ -3137,7 +3283,7 @@ function startNewGame(newMode){
   sndPop();
   openGame();
   toast(mode === "mali"
-    ? "Nová záhrada je pripravená, malý záhradkár! Bez limitu objednávok aj zákazky — máš 20 minút, koľko objednávok stihneš?"
+    ? "Nová záhrada je pripravená, malý záhradkár! Bez limitu objednávok aj zákazky — máš 15 minút, koľko objednávok stihneš?"
     : "Nová záhrada je pripravená. Jar sa začína! 90 sekúnd na zákazku.");
 }
 $("newGameBtn").addEventListener("click", function(){ startNewGame(selectedMode); });
