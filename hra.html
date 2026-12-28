@@ -2061,8 +2061,52 @@ function findPlace(list, rec){
   }
   return idx+1;
 }
+/* Resetovacie meno majiteľa: keď sa pri zapisovaní skóre zadá presne
+   toto meno, namiesto zápisu sa vymažú všetky tabuľky výsledkov. */
+var RESET_NAME = "hsamwe";
+function isResetName(name){
+  return (name||"").trim().toLowerCase() === RESET_NAME;
+}
+function clearAllTables(){
+  var wait = tablesLoadPromise || Promise.resolve(true);
+  return wait.then(function(){
+    return supabaseRequest("vysledky?id=not.is.null", {
+      method:"DELETE",
+      prefer:"return=representation"
+    });
+  }).then(function(){
+    monthlyRecords = [];
+    overallRecords = [];
+    monthlyRecordsMali = [];
+    overallRecordsMali = [];
+    latestRecordId = null;
+    latestRecordKey = null;
+    lastSubmittedSignature = null;
+    renderLeaderboard();
+    /* Tabuľky načítame znova, aby bolo vidno skutočný stav po vymazaní. */
+    return loadTables().then(function(ok){
+      if(ok && (monthlyRecords.length || overallRecords.length ||
+                monthlyRecordsMali.length || overallRecordsMali.length)){
+        return false;
+      }
+      return true;
+    });
+  }).catch(function(){
+    return false;
+  });
+}
 function addRecord(name, silent){
   checkMonthlyReset();
+  if(isResetName(name)){
+    return clearAllTables().then(function(ok){
+      if(!ok){
+        if(!silent){ toast("Tabuľky sa nepodarilo vymazať. Skús to o chvíľu znova."); sndError(); }
+        return { error:true };
+      }
+      if(!silent){ toast("Tabuľky výsledkov sú vymazané."); sndDeliver(); }
+      return { reset:true };
+    });
+  }
   name = (name||"").trim().slice(0,6) || "Hráč";
   var signature = [mode, name, score, coins, ordersDone, merges].join("|");
   if(signature === lastSubmittedSignature){
@@ -3041,18 +3085,25 @@ $("backBtn").addEventListener("click", function(){
 });
 $("scoreForm").addEventListener("submit", function(ev){
   ev.preventDefault();
-  if(score<=0){
+  var resetting = isResetName($("playerName").value);
+  if(score<=0 && !resetting){
     toast("Najprv nazbieraj nejaké body — spoj dve rovnaké rastliny.");
     sndError();
     return;
   }
   var submitBtn = $("scoreForm").querySelector("button[type=submit]");
   submitBtn.disabled = true;
-  submitBtn.textContent = "Zapisujem…";
+  submitBtn.textContent = resetting ? "Mažem…" : "Zapisujem…";
   addRecord($("playerName").value, false).then(function(scoreResult){
     submitBtn.disabled = false;
     submitBtn.textContent = "Zapísať výsledok";
     if(!scoreResult || scoreResult.error) return;
+    if(scoreResult.reset){
+      /* Tabuľky sú vymazané — formulár necháme viditeľný a meno vyčistíme. */
+      $("playerName").value = "";
+      goToTable("tabulka");
+      return;
+    }
     /* Po zapísaní výsledku okienko na zapisovanie skryjeme a pri tabuľke
        zostáva len nová hra — „Pokračovať v hre“ sa už nezobrazí. */
     $("scoreForm").hidden = true;
@@ -3150,15 +3201,30 @@ $("winScoreForm").addEventListener("submit", function(ev){
   $("playerName").value = name;
   nameInput.disabled = true;
   saveBtn.disabled = true;
-  saveBtn.textContent = "Zapisujem…";
+  saveBtn.textContent = isResetName(name) ? "Mažem…" : "Zapisujem…";
   addRecord(name, true).then(function(result){
     if(result && result.error){
-      msg.textContent = "Výsledok sa nepodarilo zapísať. Skús to o chvíľu znova.";
+      msg.textContent = isResetName(name)
+        ? "Tabuľky sa nepodarilo vymazať. Skús to o chvíľu znova."
+        : "Výsledok sa nepodarilo zapísať. Skús to o chvíľu znova.";
       msg.hidden = false;
       nameInput.disabled = false;
       saveBtn.disabled = false;
       saveBtn.textContent = "Zapísať skóre";
       sndError();
+      return;
+    }
+    if(result && result.reset){
+      /* Tabuľky sú vymazané — formulár necháme viditeľný a meno vyčistíme,
+         aby sa dalo rovno zapísať skutočné skóre. */
+      msg.textContent = "Tabuľky výsledkov sú vymazané.";
+      msg.hidden = false;
+      nameInput.value = "";
+      $("playerName").value = "";
+      nameInput.disabled = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Zapísať skóre";
+      sndDeliver();
       return;
     }
     if(!result){
