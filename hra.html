@@ -784,7 +784,7 @@
 
     <section class="card orders-card" aria-label="Objednávky zákazníkov">
       <h2>Objednávky zákazníkov</h2>
-      <p class="hint">Celkovo <b>20 objednávok — 5 v každom ročnom období</b>. Na bežnú objednávku máš <b>60 sekúnd</b>; objednávka s <b>dvomi potrebnými vecami</b> alebo s <b>čemericou, kráľovskou čemericou či skalkou s fontánou</b> má <b>90 sekúnd</b>. Ak ju nestihneš odoslať, zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí (len po 0, do mínusu nie). Čas beží len počas hry, nie v menu ani v návode. Zelené políčka svietia aj na záhone.</p>
+      <p class="hint">Celkovo <b>20 objednávok — 5 v každom ročnom období</b>. Na každú objednávku máš <b>90 sekúnd</b>. Ak ju nestihneš odoslať, zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí (len po 0, do mínusu nie). Čas beží len počas hry, nie v menu ani v návode. Zelené políčka svietia aj na záhone.</p>
       <div class="orders" id="orders"></div>
     </section>
 
@@ -809,7 +809,7 @@
     <div class="steps">
       <div class="step"><div class="s-ico" data-art="flower1"></div><div><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu. Energia sa sama dopĺňa.</span></div></div>
       <div class="step"><div class="s-ico" data-art="flower4"></div><div><b>2. Spájaj</b><span>Dve rovnaké rastliny spojíš ťuknutím na obe. Vznikne väčšia a krajšia.</span></div></div>
-      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli včas</b><span>Na bežnú objednávku máš 60 sekúnd. Objednávka s dvomi vecami alebo s čemericou, kráľovskou čemericou či skalkou s fontánou má 90 sekúnd. Nestihneš? Zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí, len po 0.</span></div></div>
+      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b>3. Odošli včas</b><span>Na každú objednávku máš 90 sekúnd. Nestihneš? Zákazník odíde, objednávka sa započíta a odmena sa ti odpočíta z mincí, len po 0.</span></div></div>
     </div>
     <button class="start-btn" id="startBtn">Začať hrať</button>
     <button class="ghost-btn" id="startCloseBtn" hidden>Zavrieť a pokračovať v hre</button>
@@ -985,10 +985,8 @@ var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArme
 var ordersFulfilled, ordersMissed, ordersIssued, endless;
 var MAX_ENERGY = 40;
 /* Celkovo 20 objednávok, 5 na každé ročné obdobie.
-   Bežná objednávka má limit 60 sekúnd. Objednávka s dvomi
-   potrebnými vecami alebo s čemericou, kráľovskou čemericou
-   či skalkou s fontánou má limit 90 sekúnd. */
-var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 60, ORDER_TIME_LONG = 90;
+   Každá objednávka má limit 90 sekúnd. */
+var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 90;
 var soundOn = true, audioCtx = null;
 var orderSeq = 0;
 var monthlyRecords = [], overallRecords = [], latestRecordId = null, latestRecordKey = null;
@@ -1068,17 +1066,6 @@ function sndSlug(){ tone(900,0.09,"sine",0.09); tone(650,0.12,"sine",0.09,0.07);
 
 /* ================= Objednávky ================= */
 function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
-/* Dlhší 90-sekundový limit majú objednávky s dvomi potrebnými
-   vecami a objednávky obsahujúce čemericu (rastlina úroveň 6),
-   kráľovskú čemericu (rastlina úroveň 7) alebo skalku
-   s fontánou (kameň úroveň 5). Ostatné majú 60 sekúnd. */
-function orderTimeLimit(items){
-  var needsLongerTime = items.length >= 2 || items.some(function(it){
-    return (it.type === "flower" && (it.level === 6 || it.level === 7)) ||
-           (it.type === "stone" && it.level === 5);
-  });
-  return needsLongerTime ? ORDER_TIME_LONG : ORDER_TIME;
-}
 function makeOrder(){
   var c = CUSTOMERS[randInt(0,CUSTOMERS.length-1)];
   var items = [];
@@ -1105,7 +1092,7 @@ function makeOrder(){
   items.forEach(function(it){ reward += REWARD[it.type][it.level]; });
   reward = Math.round(reward*1.25);
   var energyReward = 3 + items.reduce(function(sum,it){ return sum+it.level; },0);
-  var timeLimit = orderTimeLimit(items);
+  var timeLimit = ORDER_TIME;
   ordersIssued++;
   return { id:++orderSeq, who:c[0], from:c[1], color:c[2], items:items, reward:reward,
            energyReward:energyReward, timeLimit:timeLimit, timeLeft:timeLimit };
@@ -1784,7 +1771,7 @@ function expireOrders(expired){
 }
 /* Sekundový odpočet všetkých čakajúcich objednávok. */
 function tickOrders(){
-  var expired = [], soonest = ORDER_TIME_LONG;
+  var expired = [], soonest = ORDER_TIME;
   orders.forEach(function(order){
     order.timeLeft--;
     if(order.timeLeft<=0) expired.push(order);
@@ -2166,7 +2153,7 @@ $("continueBtn").addEventListener("click", function(){
   $("tablesNewGame").hidden = true;
   renderAll();
   if(!inGameView) openGame();
-  toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú — bežná objednávka má 60 sekúnd, náročnejšia 90 sekúnd!");
+  toast("Hráš ďalej bez konca. Zákazníci z celého Spiša sa len hrnú — každá objednávka má 90 sekúnd!");
 });
 $("winRestartBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
