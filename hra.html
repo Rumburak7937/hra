@@ -72,7 +72,7 @@
   }
   @media (prefers-color-scheme: dark){ .scene h1{color:#eaf7df; text-shadow:0 2px 10px rgba(0,0,0,.5)} }
   .scene h1 .accent{color:var(--orange)}
-  .scene .subtitle{margin:8px 0 0; font-weight:800; color:#2c5236; font-size:clamp(13px,2.4vw,16px); max-width:520px}
+  .scene .subtitle{margin:9px 0 0; font-weight:800; color:#2c5236; font-size:clamp(13.5px,2.4vw,16.5px); line-height:1.5; max-width:540px; text-shadow:0 1px 0 rgba(255,255,255,.45)}
   @media (prefers-color-scheme: dark){ .scene .subtitle{color:#cfe6c4} }
   .season-badge{
     display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:6px 13px;
@@ -89,15 +89,22 @@
     display:grid; place-items:center; box-shadow:0 4px 12px rgba(18,61,34,.2); padding:0;
   }
   .icon-btn:active{transform:scale(.94)}
-  .bee{position:absolute; z-index:3; width:38px; height:38px; pointer-events:none; opacity:0}
-  .bee.fly{animation:beeFly 3.4s ease-in-out forwards}
-  @keyframes beeFly{
-    0%{opacity:0; transform:translate(-40px,26px) rotate(-8deg)}
-    15%{opacity:1}
-    45%{transform:translate(38vw,-14px) rotate(7deg)}
-    75%{transform:translate(68vw,30px) rotate(-6deg)}
-    100%{opacity:0; transform:translate(92vw,-6px) rotate(4deg)}
-  }
+  /* Malé včielky a motýle občas preletia len horným obrázkom úvodu. */
+  .scene-flyers{position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none}
+  .scene-flyer{position:absolute; left:0; top:0; will-change:transform,opacity;
+    filter:drop-shadow(0 3px 4px rgba(18,61,34,.28))}
+  .scene-flyer.is-bee{width:30px; height:26px}
+  .scene-flyer.is-butterfly{width:28px; height:24px}
+  .scene-flyer-bob{width:100%; height:100%; animation:sceneBob .9s ease-in-out infinite}
+  .scene-flyer.is-bee .scene-flyer-bob{animation-duration:.5s}
+  @keyframes sceneBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+  .scene-flyer svg{width:100%; height:100%; display:block; overflow:visible}
+  .scene-flyer .bee-wing{transform-box:fill-box; transform-origin:50% 100%;
+    animation:beeWing .09s ease-in-out infinite alternate}
+  .scene-flyer .bf-wing{transform-box:fill-box; animation:bfFlap .26s ease-in-out infinite alternate}
+  .scene-flyer .bf-wing-l{transform-origin:100% 50%}
+  .scene-flyer .bf-wing-r{transform-origin:0% 50%}
+  @keyframes bfFlap{from{transform:scaleX(1)}to{transform:scaleX(.45)}}
 
   /* ---------- Štatistiky ---------- */
   .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0}
@@ -508,8 +515,42 @@
   td.player-name{word-break:break-word}
 
   /* ---------- Menu a samostatné okná hry a tabuľky rastlín ---------- */
-  #menuView[hidden],#gameView[hidden],#referenceView[hidden]{display:none}
-  #gameView,#referenceView{animation:gameIn .35s cubic-bezier(.2,1.2,.4,1)}
+  #menuView[hidden],#tablesView[hidden],#gameView[hidden],#referenceView[hidden]{display:none}
+  #menuView,#tablesView,#gameView,#referenceView{animation:gameIn .35s cubic-bezier(.2,1.2,.4,1)}
+  /* Úvodná obrazovka: len obrázok, výber obtiažnosti a tlačidlá —
+     žiadne tabuľky, tie majú vlastné okno s návratom na úvod. */
+  #menuView{max-width:920px; margin:0 auto}
+  #menuView .menu-play{padding:20px}
+  #menuView .menu-play h2{text-align:center; font-size:24px; margin-bottom:2px}
+  #menuView .mode-card .mode-art{width:64px; height:64px}
+  .menu-note{
+    margin:12px auto 2px; max-width:560px; text-align:center;
+    font-size:14.5px; font-weight:800; line-height:1.5; color:var(--ink-soft);
+    background:rgba(46,139,79,.09); border:1.5px solid var(--line);
+    border-radius:999px; padding:9px 18px;
+  }
+  #menuView .menu-play-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  #menuView .menu-play-btn{grid-column:1 / -1; width:100%}
+  #menuView .menu-table-btn{width:100%}
+  .tables-back-bottom{
+    display:block; width:100%; margin-top:14px; border:none; border-radius:16px;
+    padding:16px 20px; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:18px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.38); transition:transform .13s ease;
+  }
+  .tables-back-bottom:active{transform:scale(.97)}
+  @media (max-width:560px){
+    #menuView .menu-play{padding:15px 13px}
+    #menuView .menu-play h2{font-size:21px}
+    #menuView .mode-select{grid-template-columns:1fr 1fr; gap:9px}
+    #menuView .mode-card{flex-direction:column; align-items:center; text-align:center; gap:7px; padding:12px 8px}
+    #menuView .mode-card .mode-art{width:54px; height:54px}
+    #menuView .mode-card>span>b{font-size:16px}
+    #menuView .mode-card .mode-desc{font-size:12px}
+    .menu-note{font-size:13.5px; border-radius:18px; padding:9px 14px}
+    #menuView .menu-table-btn{font-size:14.5px; padding:13px 8px}
+  }
   /* Tabuľky malých a veľkých záhradkárov vedľa seba,
      zapisovanie skóre nad nimi cez celú šírku. */
   .tables .score-card{grid-column:1 / -1}
@@ -721,11 +762,12 @@
         <circle cx="760" cy="110" r="4" fill="#f7a8c4"/><circle cx="766" cy="110" r="2" fill="#fff"/>
         <circle cx="980" cy="107" r="4" fill="#fff"/><circle cx="986" cy="107" r="2" fill="#f4b41a"/>
         <circle cx="330" cy="111" r="4" fill="#c9a7eb"/><circle cx="336" cy="111" r="2" fill="#fff"/>
+        <circle cx="470" cy="108" r="3.4" fill="#fff"/><circle cx="475" cy="108" r="1.7" fill="#f59b23"/>
+        <circle cx="640" cy="111" r="3.4" fill="#f7a8c4"/><circle cx="645" cy="111" r="1.7" fill="#fff"/>
+        <circle cx="1120" cy="109" r="3.4" fill="#fff"/><circle cx="1125" cy="109" r="1.7" fill="#f4b41a"/>
       </g>
     </svg>
-    <div class="bee" id="bee" aria-hidden="true">
-      <svg viewBox="0 0 60 60"><ellipse cx="24" cy="18" rx="13" ry="8" fill="#dff2ff" opacity=".9" transform="rotate(-24 24 18)"/><ellipse cx="40" cy="16" rx="12" ry="7" fill="#dff2ff" opacity=".75" transform="rotate(20 40 16)"/><ellipse cx="30" cy="36" rx="17" ry="14" fill="#f4b41a"/><path d="M22 24 q-3 12 0 24 M33 22 q-3 14 0 28" stroke="#3a2c14" stroke-width="6" fill="none"/><circle cx="44" cy="33" r="2.6" fill="#3a2c14"/><path d="M42 40 q4 3 8 0" stroke="#3a2c14" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-    </div>
+    <div class="scene-flyers" id="sceneFlyers" aria-hidden="true"></div>
     <div class="scene-inner">
       <div>
         <h1>Záhrada <span class="accent">roka</span></h1>
@@ -753,12 +795,21 @@
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
     </div>
+    <p class="menu-note" id="menuModeNote">Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.</p>
     <div class="menu-play-actions">
       <button type="button" class="menu-play-btn" id="menuPlayBtn">▶ Začať hrať – Veľkí záhradkári</button>
       <button type="button" class="menu-table-btn" id="menuTableBtn">Ukázať tabuľky</button>
       <button type="button" class="menu-table-btn" id="menuReferenceBtn">Tabuľka rastlín a kameňov</button>
     </div>
   </section>
+
+  </div><!-- /menuView -->
+
+  <div id="tablesView" hidden>
+    <div class="game-bar">
+      <button type="button" class="back-btn" id="tablesBackBtn">← Späť na úvod</button>
+      <div class="game-bar-title"><span>Tabuľky výsledkov</span><small>Malí a veľkí záhradkári vedľa seba</small></div>
+    </div>
 
   <div class="tables" id="tabulka">
     <div class="tables-new-game" id="tablesNewGame" hidden>
@@ -866,7 +917,8 @@
       </div>
     </section>
   </div>
-  </div><!-- /menuView -->
+    <button type="button" class="tables-back-bottom" id="tablesBackBtn2">← Späť na úvodnú obrazovku</button>
+  </div><!-- /tablesView -->
 
   <div id="referenceView" hidden>
     <div class="game-bar">
@@ -978,7 +1030,7 @@
     <div class="steps">
       <div class="step"><div class="s-ico" data-art="flower1"></div><div><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu. Energia sa sama dopĺňa.</span></div></div>
       <div class="step"><div class="s-ico" data-art="flower4"></div><div><b>2. Spájaj</b><span>Dve rovnaké rastliny spojíš ťuknutím na obe. Vznikne väčšia a krajšia.</span></div></div>
-      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b id="step3Title">3. Odošli včas</b><span id="step3Text">Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde, objednávka sa započíta ako nesplnená a odmena sa ti odpočíta z mincí.</span></div></div>
+      <div class="step"><div class="s-ico" data-art="stone4"></div><div><b id="step3Title">3. Odošli včas</b><span id="step3Text">Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.</span></div></div>
     </div>
     <div class="mode-select" id="startModeSelect" role="group" aria-label="Obtiažnosť">
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
@@ -1272,16 +1324,34 @@ var MONTH_NAMES = ["január","február","marec","apríl","máj","jún","júl","a
 var $ = function(id){ return document.getElementById(id); };
 
 /* Rolovanie hore-dole funguje všade ako predtým — v hre,
-   v menu aj v tabuľkách. Hra aj tabuľka rastlín a kameňov
-   bežia v samostatných oknách: menu (úvod + tabuľky malých
-   a veľkých záhradkárov vedľa seba), herné okno a okno
-   rastlín a kameňov sa striedajú, nikdy nie naraz. */
+   na úvode aj v tabuľkách. Úvodná obrazovka, tabuľky
+   výsledkov, herné okno a okno rastlín a kameňov bežia
+   v samostatných oknách a striedajú sa, nikdy nie naraz.
+   Na úvode tabuľky nie sú — otvorí ich tlačidlo a z tabuliek
+   sa dá vrátiť späť na úvodnú obrazovku. */
 function goToTable(targetId){
   $(targetId || "tabulka").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+function openTables(targetId){
+  loadTables();
+  inGameView = false;
+  $("menuView").hidden = true;
+  $("gameView").hidden = true;
+  $("referenceView").hidden = true;
+  $("tablesView").hidden = false;
+  document.body.classList.remove("game-open");
+  updateMenuPlayBtn();
+  if(targetId && targetId !== "tabulka"){
+    goToTable(targetId);
+  } else {
+    window.scrollTo(0, 0);
+    $("tablesBackBtn").focus({ preventScroll:true });
+  }
 }
 function openGame(){
   inGameView = true;
   $("menuView").hidden = true;
+  $("tablesView").hidden = true;
   $("referenceView").hidden = true;
   $("gameView").hidden = false;
   document.body.classList.add("game-open");
@@ -1313,6 +1383,10 @@ function updateModeTexts(){
   }
   var intro = $("startIntro");
   if(intro) intro.textContent = "Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.";
+  var menuNote = $("menuModeNote");
+  if(menuNote) menuNote.textContent = selectedMode === "mali"
+    ? "Bez náhlenia a bez limitu objednávok — celá hra trvá najviac 20 minút."
+    : "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.";
   var stepTitle = $("step3Title"), stepText = $("step3Text");
   if(stepTitle && stepText){
     if(selectedMode === "mali"){
@@ -1320,7 +1394,7 @@ function updateModeTexts(){
       stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 20 minút a zostávajúci čas vidíš hore v hre.";
     } else {
       stepTitle.textContent = "3. Odošli včas";
-      stepText.textContent = "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde, objednávka sa započíta ako nesplnená a odmena sa ti odpočíta z mincí.";
+      stepText.textContent = "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.";
     }
   }
   if(overlayContext === "welcome"){
@@ -1342,6 +1416,7 @@ function openReference(from){
   referenceReturnTo = from === "game" ? "game" : "menu";
   inGameView = false;
   $("menuView").hidden = true;
+  $("tablesView").hidden = true;
   $("gameView").hidden = true;
   $("referenceView").hidden = false;
   document.body.classList.remove("game-open");
@@ -1360,19 +1435,21 @@ function closeReference(){
   }
 }
 function returnToMenu(targetId){
-  loadTables();
+  if(targetId === "tabulka"){ openTables(); return; }
   inGameView = false;
   $("gameView").hidden = true;
+  $("tablesView").hidden = true;
   $("referenceView").hidden = true;
   $("menuView").hidden = false;
   document.body.classList.remove("game-open");
   updateMenuPlayBtn();
-  if(targetId){
-    goToTable(targetId);
-  } else {
-    window.scrollTo(0, 0);
-    $("menuPlayBtn").focus({ preventScroll:true });
+  /* Po návrate na úvod nech malá včielka či motýľ preletí
+     horným obrázkom o chvíľu — ak už dlhšie neleteli. */
+  if(Date.now() - lastSceneFlyerAt > 20000){
+    nextSceneFlyerAt = Math.min(nextSceneFlyerAt, Date.now() + 2500);
   }
+  window.scrollTo(0, 0);
+  $("menuPlayBtn").focus({ preventScroll:true });
 }
 var boardEl=$("board"), ordersEl=$("orders"), toolsEl=$("tools"), toastEl=$("toast");
 var toastTimer=null;
@@ -2270,7 +2347,7 @@ function showWin(reason){
   } else {
     $("winText").textContent = "Prešiel si jarou, letom, jeseňou aj zimou a všetkých 20 objednávok "+
       "(5 v každom období) je za tebou. Splnených: "+ordersFulfilled+" / 20 · nesplnených po časovom limite: "+
-      ordersMissed+(ordersMissed ? " — za tie sa ti odmeny odpočítali z mincí, najviac po 0." : ". Ani jeden zákazník neodišiel naprázdno!");
+      ordersMissed+(ordersMissed ? " — za tie sa ti odmeny odpočítali z mincí." : ". Ani jeden zákazník neodišiel naprázdno!");
   }
   $("winScore").textContent = score.toLocaleString("sk-SK");
   $("winCoins").textContent = coins;
@@ -2406,6 +2483,89 @@ function spawnFlyer(){
   return true;
 }
 
+/* ---------- Včielky a motýle v hornom obrázku úvodu ----------
+   Len malé a len občas, striedajú sa — a len kým je vidieť
+   úvodnú obrazovku. V samotnej hre zostáva ako doteraz len
+   včielka občas pri malých záhradkároch (spawnFlyer vyššie). */
+function butterflyArt(){
+  return '<svg viewBox="0 0 64 52">'+
+    '<g class="bf-wing bf-wing-l">'+
+      '<ellipse cx="17" cy="16" rx="15" ry="11" fill="#b388eb" transform="rotate(-28 17 16)"/>'+
+      '<ellipse cx="19" cy="36" rx="12" ry="9" fill="#f2a7c3" transform="rotate(24 19 36)"/>'+
+      '<circle cx="14" cy="14" r="3.4" fill="#fff" opacity=".85"/>'+
+    '</g>'+
+    '<g class="bf-wing bf-wing-r">'+
+      '<ellipse cx="47" cy="16" rx="15" ry="11" fill="#b388eb" transform="rotate(28 47 16)"/>'+
+      '<ellipse cx="45" cy="36" rx="12" ry="9" fill="#f2a7c3" transform="rotate(-24 45 36)"/>'+
+      '<circle cx="50" cy="14" r="3.4" fill="#fff" opacity=".85"/>'+
+    '</g>'+
+    '<ellipse cx="32" cy="27" rx="3.6" ry="13" fill="#4a3566"/>'+
+    '<circle cx="32" cy="12" r="4" fill="#4a3566"/>'+
+    '<path d="M30 9 Q24 2 19 3 M34 9 Q40 2 45 3" stroke="#4a3566" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+  '</svg>';
+}
+var nextSceneFlyerAt = Date.now() + 4000;
+var lastSceneFlyerAt = 0;
+var sceneFlyerIsBee = Math.random() < 0.5;
+function sceneFlyerEligible(){
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  return !document.hidden && !$("menuView").hidden &&
+    $("startOverlay").hidden && $("winOverlay").hidden;
+}
+function spawnSceneFlyer(){
+  var scene = $("scene"), layer = $("sceneFlyers");
+  if(!scene || !layer || layer.querySelector(".scene-flyer")) return false;
+  var isBee = sceneFlyerIsBee;
+  sceneFlyerIsBee = !sceneFlyerIsBee;
+  lastSceneFlyerAt = Date.now();
+  var el = document.createElement("div");
+  el.className = "scene-flyer " + (isBee ? "is-bee" : "is-butterfly");
+  var bob = document.createElement("div");
+  bob.className = "scene-flyer-bob";
+  bob.innerHTML = isBee ? beeArt() : butterflyArt();
+  el.appendChild(bob);
+  layer.appendChild(el);
+
+  var w = scene.clientWidth, h = scene.clientHeight;
+  var fromLeft = Math.random() < 0.5;
+  var startX = fromLeft ? -42 : w + 12;
+  var endX = fromLeft ? w + 12 : -42;
+  var baseY = h * (0.14 + Math.random()*0.36);
+  var amp = 9 + Math.random()*13;
+  var frames = [], steps = 24;
+  for(var i=0;i<=steps;i++){
+    var t = i/steps;
+    var x = startX + (endX-startX)*t;
+    var y = baseY + Math.sin(t*Math.PI*3.2) * amp * Math.sin(t*Math.PI);
+    var tilt = Math.cos(t*Math.PI*3.2) * 7;
+    frames.push({
+      transform:"translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+tilt.toFixed(1)+"deg)",
+      opacity: t<0.06 ? t/0.06 : (t>0.94 ? (1-t)/0.06 : 1),
+      offset:t
+    });
+  }
+  if(isBee && !fromLeft){
+    var svg = bob.querySelector("svg");
+    if(svg) svg.style.transform = "scaleX(-1)";
+  }
+  var duration = randInt(7500, 10500);
+  var anim = el.animate(frames, { duration:duration, easing:"ease-in-out", fill:"forwards" });
+  function cleanup(){ el.remove(); }
+  anim.onfinish = cleanup;
+  setTimeout(cleanup, duration + 600);
+  return true;
+}
+setInterval(function(){
+  var now = Date.now();
+  if(now < nextSceneFlyerAt) return;
+  if(sceneFlyerEligible() && spawnSceneFlyer()){
+    /* Ďalší prelet až o chvíľu — len občas. */
+    nextSceneFlyerAt = now + randInt(16000, 30000);
+  } else {
+    nextSceneFlyerAt = now + 3000;
+  }
+}, 1000);
+
 /* ---------- Udalosti: počasie a slimák ---------- */
 var nextEventAt = Date.now() + 42000;
 var nextSlugAt = Date.now() + 60000;
@@ -2537,7 +2697,7 @@ setInterval(function(){
 document.addEventListener("dblclick", function(ev){ ev.preventDefault(); });
 $("tableBtn").addEventListener("click", function(){
   sndPop();
-  returnToMenu("tabulka");
+  openTables();
 });
 $("menuPlayBtn").addEventListener("click", function(){
   if(started && !gameEnded && selectedMode === mode){
@@ -2564,8 +2724,15 @@ document.querySelectorAll("[data-mode-card]").forEach(function(card){
 });
 $("menuTableBtn").addEventListener("click", function(){
   sndPop();
-  loadTables();
-  goToTable("tabulka");
+  openTables();
+});
+$("tablesBackBtn").addEventListener("click", function(){
+  sndPop();
+  returnToMenu();
+});
+$("tablesBackBtn2").addEventListener("click", function(){
+  sndPop();
+  returnToMenu();
 });
 $("menuReferenceBtn").addEventListener("click", function(){
   sndPop();
@@ -2742,7 +2909,7 @@ $("winShowTableBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
   overlayOpen = false;
   sndPop();
-  returnToMenu("tabulka");
+  openTables();
 });
 $("winBackBtn").addEventListener("click", function(){
   $("winOverlay").hidden = true;
