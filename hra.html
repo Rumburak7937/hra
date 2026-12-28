@@ -93,11 +93,11 @@
   .scene-flyers{position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none}
   .scene-flyer{position:absolute; left:0; top:0; will-change:transform,opacity;
     filter:drop-shadow(0 3px 4px rgba(18,61,34,.28))}
-  .scene-flyer.is-bee{width:30px; height:26px}
-  .scene-flyer.is-butterfly{width:28px; height:24px}
-  .scene-flyer-bob{width:100%; height:100%; animation:sceneBob .9s ease-in-out infinite}
+  .scene-flyer.is-bee{width:32px; height:27px}
+  .scene-flyer.is-butterfly{width:40px; height:32px}
+  .scene-flyer-bob{width:100%; height:100%; animation:sceneBob .8s ease-in-out infinite}
   .scene-flyer.is-bee .scene-flyer-bob{animation-duration:.5s}
-  @keyframes sceneBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+  @keyframes sceneBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
   .scene-flyer svg{width:100%; height:100%; display:block; overflow:visible}
   .scene-flyer .bee-wing{transform-box:fill-box; transform-origin:50% 100%;
     animation:beeWing .09s ease-in-out infinite alternate}
@@ -1462,11 +1462,24 @@ function toast(msg, duration){
 }
 
 /* ================= Zvuk ================= */
+function ensureAudio(){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended"){
+      var p = audioCtx.resume();
+      if(p && p.catch) p.catch(function(){});
+    }
+    return audioCtx;
+  }catch(e){ return null; }
+}
+/* Prehliadač pustí zvuk až po prvom ťuknutí — vtedy zvuk
+   potichu odomkneme, aby včielka mohla bzučať aj na úvode. */
+document.addEventListener("pointerdown", function(){ if(soundOn) ensureAudio(); }, { passive:true });
+document.addEventListener("keydown", function(){ if(soundOn) ensureAudio(); });
 function tone(freq,dur,type,vol,delay){
   if(!soundOn) return;
   try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended") audioCtx.resume();
+    if(!ensureAudio()) return;
     var t = audioCtx.currentTime + (delay||0);
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type||"sine"; o.frequency.setValueAtTime(freq,t);
@@ -1481,6 +1494,103 @@ function sndMerge(level){ var base=440+level*70; tone(base,0.16,"triangle",0.14)
 function sndDeliver(){ [523,659,784,1047].forEach(function(f,i){ tone(f,0.22,"triangle",0.13,i*0.09); }); }
 function sndError(){ tone(180,0.18,"square",0.05); }
 function sndSlug(){ tone(900,0.09,"sine",0.09); tone(650,0.12,"sine",0.09,0.07); }
+
+/* Tichý, jemný bzukot včielky počas preletu — v hre aj na
+   úvodnej obrazovke. Hlasitosť je zámerne nízka, bzukot
+   silnie a slabne podľa toho, kde včielka práve letí,
+   a presúva sa zľava doprava spolu s ňou. Rešpektuje
+   vypnutý zvuk a po prelete sa sám vypne. */
+function startBeeBuzz(maxGain){
+  if(!soundOn) return null;
+  var ctx = ensureAudio();
+  if(!ctx) return null;
+  try{
+    var baseFreq = 172 + Math.random()*22;
+    var osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.value = baseFreq;
+    var harmonic = ctx.createOscillator();
+    harmonic.type = "sine";
+    harmonic.frequency.value = baseFreq * 2.02;
+    var harmonicGain = ctx.createGain();
+    harmonicGain.gain.value = 0.16;
+    /* Chvenie krídel: rýchle jemné pulzovanie hlasitosti. */
+    var wingGain = ctx.createGain();
+    wingGain.gain.value = 0.62;
+    var wingLfo = ctx.createOscillator();
+    wingLfo.type = "sine";
+    wingLfo.frequency.value = 23 + Math.random()*5;
+    var wingLfoGain = ctx.createGain();
+    wingLfoGain.gain.value = 0.34;
+    wingLfo.connect(wingLfoGain);
+    wingLfoGain.connect(wingGain.gain);
+    /* Pomalé kolísanie výšky tónu, nech neznie ako siréna. */
+    var pitchLfo = ctx.createOscillator();
+    pitchLfo.type = "sine";
+    pitchLfo.frequency.value = 4.5 + Math.random()*3;
+    var pitchLfoGain = ctx.createGain();
+    pitchLfoGain.gain.value = 5;
+    pitchLfo.connect(pitchLfoGain);
+    pitchLfoGain.connect(osc.frequency);
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 720;
+    filter.Q.value = 0.6;
+    var gain = ctx.createGain();
+    gain.gain.value = 0;
+    var panner = null;
+    if(ctx.createStereoPanner){
+      panner = ctx.createStereoPanner();
+      panner.pan.value = 0;
+    }
+    osc.connect(wingGain);
+    harmonic.connect(harmonicGain);
+    harmonicGain.connect(wingGain);
+    wingGain.connect(filter);
+    filter.connect(gain);
+    if(panner){ gain.connect(panner); panner.connect(ctx.destination); }
+    else gain.connect(ctx.destination);
+    osc.start(); harmonic.start(); wingLfo.start(); pitchLfo.start();
+    var stopped = false;
+    function onVisibility(){
+      if(document.hidden && !stopped){
+        try{
+          gain.gain.cancelScheduledValues(ctx.currentTime);
+          gain.gain.setValueAtTime(0, ctx.currentTime);
+        }catch(e){}
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    return {
+      update: function(xNorm, speedNorm, audibility){
+        if(stopped) return;
+        try{
+          var target = (soundOn && !document.hidden)
+            ? maxGain * Math.max(0, Math.min(1, audibility)) * (0.72 + 0.4*speedNorm)
+            : 0;
+          gain.gain.setTargetAtTime(target, ctx.currentTime, 0.14);
+          if(panner) panner.pan.setTargetAtTime(Math.max(-0.75, Math.min(0.75, xNorm*1.5)), ctx.currentTime, 0.12);
+          var freq = baseFreq + speedNorm*38;
+          osc.frequency.setTargetAtTime(freq, ctx.currentTime, 0.18);
+          harmonic.frequency.setTargetAtTime(freq*2.02, ctx.currentTime, 0.18);
+        }catch(e){}
+      },
+      stop: function(){
+        if(stopped) return;
+        stopped = true;
+        document.removeEventListener("visibilitychange", onVisibility);
+        try{
+          gain.gain.cancelScheduledValues(ctx.currentTime);
+          gain.gain.setTargetAtTime(0, ctx.currentTime, 0.09);
+        }catch(e){}
+        setTimeout(function(){
+          try{ osc.stop(); harmonic.stop(); wingLfo.stop(); pitchLfo.stop(); }catch(e){}
+          try{ gain.disconnect(); }catch(e){}
+        }, 420);
+      }
+    };
+  }catch(e){ return null; }
+}
 
 /* ================= Objednávky ================= */
 function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
@@ -2379,14 +2489,178 @@ function showWin(reason){
   setTimeout(sndDeliver, 350);
 }
 
+/* ---------- Voľný, reálny let včiel a motýľov ----------
+   Nepoletia rovno ani stále z tej istej strany a v tej
+   istej výške: priletia náhodne zľava, sprava, zhora
+   alebo zdola, blúdia medzi náhodnými bodmi v rôznej
+   výške, zatáčajú, zrýchľujú aj spomaľujú, občas sa
+   na chvíľu zastavia pri kvetoch a odletia zase inou
+   stranou. Motýľ navyše trepoce hore-dole a strieda
+   rýchle mávanie s kĺzaním, včielka poletuje svižnejšie
+   a pri zastávke visí vo vzduchu. */
+function clampNum(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function pickFlyerEdge(exclude){
+  var edges = [["left",34],["right",34],["top",20],["bottom",12]];
+  var total = 0, i;
+  for(i=0;i<edges.length;i++) if(edges[i][0] !== exclude) total += edges[i][1];
+  var roll = Math.random()*total;
+  for(i=0;i<edges.length;i++){
+    if(edges[i][0] === exclude) continue;
+    roll -= edges[i][1];
+    if(roll <= 0) return edges[i][0];
+  }
+  return "left";
+}
+function flyerEdgePoint(w, h, margin, edge){
+  if(edge === "left")  return { x:-margin,    y:h*(0.10 + Math.random()*0.68) };
+  if(edge === "right") return { x:w + margin, y:h*(0.10 + Math.random()*0.68) };
+  if(edge === "top")   return { x:w*(0.06 + Math.random()*0.88), y:-margin };
+  return { x:w*(0.06 + Math.random()*0.88), y:h + margin };
+}
+function animateFlyer(el, opts){
+  var bounds = opts.getBounds(), w = bounds.w, h = bounds.h;
+  var isBee = opts.kind === "bee";
+  var margin = opts.margin;
+  var entryEdge = pickFlyerEdge(null);
+  var exitEdge = pickFlyerEdge(entryEdge);
+  var pos = flyerEdgePoint(w, h, margin, entryEdge);
+  var exit = flyerEdgePoint(w, h, margin, exitEdge);
+  /* Náhodné body na ceste: výška sa mení od bodu k bodu,
+     občas sa zaletí aj späť alebo nízko ku kvetom. */
+  var count = randInt(opts.waypoints[0], opts.waypoints[1]);
+  var hoverAt = {}, hoverCount = Math.random() < 0.78 ? (Math.random() < 0.35 ? 2 : 1) : 0;
+  while(Object.keys(hoverAt).length < hoverCount) hoverAt[randInt(0, count-1)] = true;
+  var points = [], i;
+  for(i=0;i<count;i++){
+    var t = (i+1)/(count+1);
+    var isHover = !!hoverAt[i];
+    points.push({
+      x: clampNum(pos.x + (exit.x - pos.x)*t + (Math.random()*2 - 1)*w*0.30, w*0.05, w*0.95),
+      y: isHover ? h*(0.55 + Math.random()*0.27) : h*(0.10 + Math.random()*0.70),
+      hover: isHover ? (isBee ? randInt(750, 1600) : randInt(450, 1000)) : 0,
+      speed: 0.62 + Math.random()*0.68,
+      exit: false
+    });
+  }
+  points.push({ x:exit.x, y:exit.y, hover:0, speed:1.08, exit:true });
+  var widthScale = clampNum(w/680, 0.72, 1.4);
+  var maxSpeed = (opts.speed[0] + Math.random()*(opts.speed[1] - opts.speed[0])) * widthScale;
+  var accel = (isBee ? 310 : 220) * widthScale;
+  var idx = 0;
+  var dx0 = points[0].x - pos.x, dy0 = points[0].y - pos.y;
+  var dist0 = Math.sqrt(dx0*dx0 + dy0*dy0) || 1;
+  var vel = { x:dx0/dist0*maxSpeed*0.65, y:dy0/dist0*maxSpeed*0.65 };
+  var start = performance.now(), last = start, raf = 0, done = false;
+  var hoverUntil = 0, hoverPoint = null;
+  var phase = Math.random()*Math.PI*2, phase2 = Math.random()*Math.PI*2;
+  var facing = vel.x < 0 ? -1 : 1;
+  var heading = isBee ? 0 : Math.atan2(vel.y, vel.x)*180/Math.PI + 90;
+  var svg = el.querySelector("svg");
+  var elW = el.offsetWidth || 40, elH = el.offsetHeight || 32;
+  el.style.opacity = "0";
+  function finish(){
+    if(done) return;
+    done = true;
+    cancelAnimationFrame(raf);
+    el.remove();
+    if(opts.onDone) opts.onDone();
+  }
+  function frame(now){
+    if(done) return;
+    if(opts.isActive && !opts.isActive()){ finish(); return; }
+    var dt = Math.min(0.05, (now - last)/1000);
+    last = now;
+    if(dt <= 0) dt = 0.016;
+    bounds = opts.getBounds(); w = bounds.w; h = bounds.h;
+    var elapsed = now - start;
+    if(elapsed > opts.maxDuration + 3000){ finish(); return; }
+    /* Po čase už žiadne blúdenie — rovno von z obrazovky. */
+    if(elapsed > opts.maxDuration*0.74 && idx < points.length - 1){
+      idx = points.length - 1;
+      hoverUntil = 0;
+    }
+    var target = points[idx];
+    var hovering = hoverUntil > now;
+    var tx = target.x, ty = target.y;
+    if(hovering && hoverPoint){
+      tx = hoverPoint.x + Math.cos(now*0.004 + phase) * (isBee ? 7 : 11);
+      ty = hoverPoint.y + Math.sin(now*0.0053 + phase2) * (isBee ? 5 : 8);
+    }
+    var dx = tx - pos.x, dy = ty - pos.y;
+    var dist = Math.sqrt(dx*dx + dy*dy) || 1;
+    var speedFactor = target.speed;
+    if(isBee) speedFactor *= 0.90 + 0.18*Math.sin(now*0.0016 + phase2);
+    else speedFactor *= 0.84 + 0.36*Math.sin(now*0.0021 + phase);
+    var desiredSpeed = hovering ? maxSpeed*0.22 : maxSpeed*speedFactor;
+    if(!target.exit && !hovering) desiredSpeed *= clampNum(dist/90, 0.55, 1);
+    var steerX = dx/dist*desiredSpeed - vel.x;
+    var steerY = dy/dist*desiredSpeed - vel.y;
+    var steerMag = Math.sqrt(steerX*steerX + steerY*steerY);
+    var maxSteer = accel*dt;
+    if(steerMag > maxSteer){ steerX *= maxSteer/steerMag; steerY *= maxSteer/steerMag; }
+    vel.x += steerX;
+    vel.y += steerY;
+    /* Jemné blúdenie do strán a trepotanie hore-dole. */
+    var speed = Math.sqrt(vel.x*vel.x + vel.y*vel.y) || 1;
+    var wander = (Math.sin(now*0.0017 + phase) + 0.6*Math.sin(now*0.0043 + phase2)) *
+                 (isBee ? 36 : 60) * widthScale;
+    vel.x += (-vel.y/speed) * wander * dt;
+    vel.y += ( vel.x/speed) * wander * dt;
+    if(isBee) vel.y += Math.sin(now*0.013 + phase) * 60 * dt;
+    else vel.y += Math.sin(now*0.010 + phase) * 340 * widthScale * dt;
+    pos.x += vel.x*dt;
+    pos.y += vel.y*dt;
+    speed = Math.sqrt(vel.x*vel.x + vel.y*vel.y) || 1;
+    if(!hovering && dist < (target.exit ? margin*0.45 : 36)){
+      if(target.exit){ finish(); return; }
+      if(target.hover){
+        hoverPoint = { x:target.x, y:target.y };
+        hoverUntil = now + target.hover;
+        target.hover = 0;
+      } else {
+        idx++;
+      }
+    }
+    if(idx === points.length - 1 &&
+       (pos.x < -margin - 30 || pos.x > w + margin + 30 ||
+        pos.y < -margin - 30 || pos.y > h + margin + 30)){
+      finish(); return;
+    }
+    if(isBee){
+      if(vel.x > 10) facing = 1;
+      else if(vel.x < -10) facing = -1;
+      if(svg) svg.style.transform = "scaleX(" + facing + ")";
+      var tilt = clampNum(Math.atan2(vel.y, Math.max(45, Math.abs(vel.x)))*180/Math.PI, -24, 24) * facing;
+      heading += (tilt - heading) * Math.min(1, dt*5);
+    } else if(speed > 24){
+      var targetHeading = Math.atan2(vel.y, vel.x)*180/Math.PI + 90;
+      var diff = ((targetHeading - heading + 540) % 360) - 180;
+      heading += diff * Math.min(1, dt*3.4);
+    }
+    var depth = 0.90 + 0.18*clampNum(pos.y/Math.max(1, h), 0, 1) + 0.04*Math.sin(now*0.0011 + phase);
+    var edgeFade = clampNum(
+      Math.min(pos.x + margin, w + margin - pos.x, pos.y + margin, h + margin - pos.y)/margin, 0, 1);
+    var opacity = edgeFade * clampNum(elapsed/650, 0, 1);
+    el.style.opacity = opacity.toFixed(3);
+    el.style.transform =
+      "translate(" + (pos.x - elW/2).toFixed(1) + "px," + (pos.y - elH/2).toFixed(1) + "px)" +
+      " rotate(" + heading.toFixed(1) + "deg) scale(" + depth.toFixed(3) + ")";
+    if(opts.onFrame) opts.onFrame(pos.x, pos.y, clampNum(speed/maxSpeed, 0, 1.25), opacity, w, h);
+    raf = requestAnimationFrame(frame);
+  }
+  raf = requestAnimationFrame(frame);
+  return finish;
+}
+
 /* ---------- Včielka (len Malí záhradkári) ----------
    Preletí len občas — len u malých záhradkárov.
    Prvýkrát po 40–70 sekundách, potom najviac raz
    za dve minúty (aj po splnenej objednávke či pri
    počasí sa ďalší let posunie). U veľkých
-   záhradkárov nepriletí. Letí v oblúku cez celú
-   obrazovku, máva krídlami a necháva za sebou
-   jemné zlaté trblietky. Klikaniu neprekáža. */
+   záhradkárov nepriletí. Lietá voľne a reálne cez
+   celú obrazovku, tichučko bzučí, máva krídlami a
+   necháva za sebou jemné zlaté trblietky.
+   Klikaniu neprekáža. */
 var nextFlyerAt = Date.now() + 60000;
 var lastFlyerAt = 0;
 function beeArt(){
@@ -2422,52 +2696,27 @@ function spawnFlyer(){
   scheduleFlyer(false);
   var el = document.createElement("div");
   el.className = "flyer flyer-bee";
+  var size = randInt(54, 68);
+  el.style.width = size + "px";
+  el.style.height = Math.round(size*0.84) + "px";
   var bob = document.createElement("div");
   bob.className = "flyer-bob";
   bob.innerHTML = beeArt();
   el.appendChild(bob);
   layer.appendChild(el);
 
-  var w = window.innerWidth, h = window.innerHeight;
-  var fromLeft = Math.random() < 0.5;
-  var startX = fromLeft ? -90 : w + 30;
-  var endX = fromLeft ? w + 30 : -90;
-  var baseY = h * (0.14 + Math.random()*0.42);
-  var amp = 26 + Math.random()*34;
-  var loops = 3.6;
-  var frames = [];
-  var steps = 24;
-  for(var i=0;i<=steps;i++){
-    var t = i/steps;
-    var x = startX + (endX-startX)*t;
-    var y = baseY + Math.sin(t*Math.PI*loops) * amp * Math.sin(t*Math.PI)
-                  - Math.sin(t*Math.PI) * h * 0.05;
-    var tilt = Math.cos(t*Math.PI*loops) * 8;
-    frames.push({
-      transform:"translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+tilt.toFixed(1)+"deg)",
-      opacity: t<0.04 ? t/0.04 : (t>0.96 ? (1-t)/0.04 : 1),
-      offset:t
-    });
-  }
-  /* Včielka pozerá doprava — pri lete doľava ju otočíme. */
-  if(!fromLeft){
-    var svg = bob.querySelector("svg");
-    if(svg) svg.style.transform = "scaleX(-1)";
-  }
-  var duration = randInt(6500,9000);
-  var anim = el.animate(frames, { duration:duration, easing:"ease-in-out", fill:"forwards" });
-
+  /* Tichý bzukot počas celého preletu v hre. */
+  var buzz = startBeeBuzz(0.034);
   /* Jemná trblietavá stopa za letom. */
   var sparkleColors = ["#ffd93b","#fff3b0","#ffffff"];
-  var trail = setInterval(function(){
-    if(!el.isConnected){ clearInterval(trail); return; }
-    var r = el.getBoundingClientRect();
+  var lastSparkleX = null, lastSparkleY = null;
+  function sparkle(x, y){
     var dot = document.createElement("span");
     dot.className = "flyer-sparkle";
-    var size = 4 + Math.random()*6;
-    dot.style.width = size+"px"; dot.style.height = size+"px";
-    dot.style.left = (r.left + r.width/2 + (Math.random()*26-13))+"px";
-    dot.style.top = (r.top + r.height/2 + (Math.random()*20-10))+"px";
+    var dotSize = 4 + Math.random()*6;
+    dot.style.width = dotSize+"px"; dot.style.height = dotSize+"px";
+    dot.style.left = (x + (Math.random()*26-13))+"px";
+    dot.style.top = (y + (Math.random()*20-10))+"px";
     dot.style.background = sparkleColors[randInt(0,sparkleColors.length-1)];
     dot.style.boxShadow = "0 0 8px rgba(244,180,26,.85)";
     layer.appendChild(dot);
@@ -2475,38 +2724,79 @@ function spawnFlyer(){
       { transform:"translate(-50%,-50%) scale(1)", opacity:.95 },
       { transform:"translate(-50%,-190%) scale(.25)", opacity:0 }
     ], { duration:900+Math.random()*500, easing:"ease-out" }).onfinish = function(){ dot.remove(); };
-  }, 190);
-
-  function cleanup(){ clearInterval(trail); el.remove(); }
-  anim.onfinish = cleanup;
-  setTimeout(cleanup, duration + 600);
+  }
+  var finish = animateFlyer(el, {
+    kind: "bee",
+    margin: 76,
+    speed: [175, 235],
+    waypoints: [3, 5],
+    maxDuration: 11000,
+    getBounds: function(){ return { w:window.innerWidth, h:window.innerHeight }; },
+    isActive: function(){ return inGameView && !overlayOpen && !gameEnded; },
+    onFrame: function(x, y, speedNorm, opacity, w){
+      if(buzz) buzz.update((x/w)*2 - 1, speedNorm, opacity);
+      if(opacity > 0.25 &&
+         (lastSparkleX === null ||
+          Math.sqrt((x-lastSparkleX)*(x-lastSparkleX) + (y-lastSparkleY)*(y-lastSparkleY)) > 52)){
+        lastSparkleX = x; lastSparkleY = y;
+        sparkle(x, y);
+      }
+    },
+    onDone: function(){ if(buzz) buzz.stop(); }
+  });
+  setTimeout(finish, 19000);
   return true;
 }
 
 /* ---------- Včielky a motýle v hornom obrázku úvodu ----------
-   Len malé a len občas, striedajú sa — a len kým je vidieť
-   úvodnú obrazovku. V samotnej hre zostáva ako doteraz len
-   včielka občas pri malých záhradkároch (spawnFlyer vyššie). */
+   Len malé a len občas — a len kým je vidieť úvodnú
+   obrazovku. Lietajú náhodne z rôznych strán, v rôznej
+   výške a reálne, nie rovno; včielka pri tom tichučko
+   bzučí. V samotnej hre zostáva ako doteraz len včielka
+   občas pri malých záhradkároch (spawnFlyer vyššie). */
 function butterflyArt(){
-  return '<svg viewBox="0 0 64 52">'+
-    '<g class="bf-wing bf-wing-l">'+
-      '<ellipse cx="17" cy="16" rx="15" ry="11" fill="#b388eb" transform="rotate(-28 17 16)"/>'+
-      '<ellipse cx="19" cy="36" rx="12" ry="9" fill="#f2a7c3" transform="rotate(24 19 36)"/>'+
-      '<circle cx="14" cy="14" r="3.4" fill="#fff" opacity=".85"/>'+
+  /* Krajší motýľ: veľké oranžové krídla s tmavým lemom,
+     bielymi bodkami, žilkami a zlatými očkami, telíčko
+     s bodkami a tykadlá s guľôčkami na konci. */
+  var uid = "bf" + Math.floor(Math.random()*1000000);
+  var wing =
+    '<path d="M39 27 C28 8 12 2 6 9 C0 16 5 28 16 32 C25 35 34 34 39 32 Z"'+
+      ' fill="url(#'+uid+')" stroke="#33241a" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M39 34 C27 33 13 38 12 47 C11 57 22 62 30 56 C36 51 39 43 39 34 Z"'+
+      ' fill="url(#'+uid+')" stroke="#33241a" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="M36 27 C28 15 18 9 12 12 C7 15 10 24 17 27 C24 30 32 30 36 29 Z" fill="#ffd166" opacity=".55"/>'+
+    '<path d="M38 29 C28 20 18 13 9 10 M38 31 C27 27 17 26 8 24'+
+             ' M38 38 C29 42 21 47 15 53 M38 40 C31 46 27 51 24 57"'+
+      ' stroke="#4a2c17" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/>'+
+    '<circle cx="24" cy="48" r="3.2" fill="#7c2d12" opacity=".8"/>'+
+    '<circle cx="24" cy="48" r="1.4" fill="#ffd166"/>'+
+    '<g fill="#fff8ec">'+
+      '<circle cx="7" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.7"/>'+
+      '<circle cx="8" cy="26" r="1.6"/><circle cx="14" cy="31" r="1.5"/>'+
+      '<circle cx="13" cy="44" r="1.6"/><circle cx="15" cy="52" r="1.6"/>'+
+      '<circle cx="22" cy="58" r="1.5"/><circle cx="29" cy="55" r="1.4"/>'+
+    '</g>';
+  return '<svg viewBox="0 0 80 64">'+
+    '<defs><linearGradient id="'+uid+'" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0" stop-color="#ea580c"/>'+
+      '<stop offset=".55" stop-color="#f97316"/>'+
+      '<stop offset="1" stop-color="#fbbf24"/>'+
+    '</linearGradient></defs>'+
+    '<g class="bf-wing bf-wing-l">'+wing+'</g>'+
+    '<g class="bf-wing bf-wing-r"><g transform="translate(80 0) scale(-1 1)">'+wing+'</g></g>'+
+    '<ellipse cx="40" cy="36" rx="4.2" ry="15" fill="#33241a"/>'+
+    '<ellipse cx="40" cy="24" rx="5" ry="7" fill="#4a2f1d"/>'+
+    '<g fill="#fff8ec" opacity=".85">'+
+      '<circle cx="40" cy="30" r="1"/><circle cx="40" cy="37" r="1"/><circle cx="40" cy="44" r="1"/>'+
     '</g>'+
-    '<g class="bf-wing bf-wing-r">'+
-      '<ellipse cx="47" cy="16" rx="15" ry="11" fill="#b388eb" transform="rotate(28 47 16)"/>'+
-      '<ellipse cx="45" cy="36" rx="12" ry="9" fill="#f2a7c3" transform="rotate(-24 45 36)"/>'+
-      '<circle cx="50" cy="14" r="3.4" fill="#fff" opacity=".85"/>'+
-    '</g>'+
-    '<ellipse cx="32" cy="27" rx="3.6" ry="13" fill="#4a3566"/>'+
-    '<circle cx="32" cy="12" r="4" fill="#4a3566"/>'+
-    '<path d="M30 9 Q24 2 19 3 M34 9 Q40 2 45 3" stroke="#4a3566" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+    '<circle cx="40" cy="14" r="4.6" fill="#33241a"/>'+
+    '<path d="M38 11 Q30 2 24 3 M42 11 Q50 2 56 3" stroke="#33241a" stroke-width="2.2" fill="none" stroke-linecap="round"/>'+
+    '<circle cx="23" cy="3" r="2.6" fill="#33241a"/><circle cx="57" cy="3" r="2.6" fill="#33241a"/>'+
+    '<circle cx="22.2" cy="2.2" r=".9" fill="#fff8ec"/><circle cx="56.2" cy="2.2" r=".9" fill="#fff8ec"/>'+
   '</svg>';
 }
 var nextSceneFlyerAt = Date.now() + 4000;
 var lastSceneFlyerAt = 0;
-var sceneFlyerIsBee = Math.random() < 0.5;
 function sceneFlyerEligible(){
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   return !document.hidden && !$("menuView").hidden &&
@@ -2515,44 +2805,36 @@ function sceneFlyerEligible(){
 function spawnSceneFlyer(){
   var scene = $("scene"), layer = $("sceneFlyers");
   if(!scene || !layer || layer.querySelector(".scene-flyer")) return false;
-  var isBee = sceneFlyerIsBee;
-  sceneFlyerIsBee = !sceneFlyerIsBee;
+  /* Náhodne včielka alebo motýľ — a každý let iný. */
+  var isBee = Math.random() < 0.5;
   lastSceneFlyerAt = Date.now();
   var el = document.createElement("div");
   el.className = "scene-flyer " + (isBee ? "is-bee" : "is-butterfly");
+  var size = isBee ? randInt(28, 38) : randInt(36, 48);
+  el.style.width = size + "px";
+  el.style.height = Math.round(size * (isBee ? 0.84 : 0.80)) + "px";
   var bob = document.createElement("div");
   bob.className = "scene-flyer-bob";
   bob.innerHTML = isBee ? beeArt() : butterflyArt();
   el.appendChild(bob);
   layer.appendChild(el);
 
-  var w = scene.clientWidth, h = scene.clientHeight;
-  var fromLeft = Math.random() < 0.5;
-  var startX = fromLeft ? -42 : w + 12;
-  var endX = fromLeft ? w + 12 : -42;
-  var baseY = h * (0.14 + Math.random()*0.36);
-  var amp = 9 + Math.random()*13;
-  var frames = [], steps = 24;
-  for(var i=0;i<=steps;i++){
-    var t = i/steps;
-    var x = startX + (endX-startX)*t;
-    var y = baseY + Math.sin(t*Math.PI*3.2) * amp * Math.sin(t*Math.PI);
-    var tilt = Math.cos(t*Math.PI*3.2) * 7;
-    frames.push({
-      transform:"translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) rotate("+tilt.toFixed(1)+"deg)",
-      opacity: t<0.06 ? t/0.06 : (t>0.94 ? (1-t)/0.06 : 1),
-      offset:t
-    });
-  }
-  if(isBee && !fromLeft){
-    var svg = bob.querySelector("svg");
-    if(svg) svg.style.transform = "scaleX(-1)";
-  }
-  var duration = randInt(7500, 10500);
-  var anim = el.animate(frames, { duration:duration, easing:"ease-in-out", fill:"forwards" });
-  function cleanup(){ el.remove(); }
-  anim.onfinish = cleanup;
-  setTimeout(cleanup, duration + 600);
+  /* Tichý bzukot len pri včielke, aj na úvodnej obrazovke. */
+  var buzz = isBee ? startBeeBuzz(0.026) : null;
+  var finish = animateFlyer(el, {
+    kind: isBee ? "bee" : "butterfly",
+    margin: 54,
+    speed: isBee ? [125, 165] : [95, 130],
+    waypoints: isBee ? [3, 5] : [4, 6],
+    maxDuration: isBee ? 11000 : 13000,
+    getBounds: function(){ return { w:scene.clientWidth, h:scene.clientHeight }; },
+    isActive: sceneFlyerEligible,
+    onFrame: function(x, y, speedNorm, opacity, w){
+      if(buzz) buzz.update((x/w)*2 - 1, speedNorm, opacity);
+    },
+    onDone: function(){ if(buzz) buzz.stop(); }
+  });
+  setTimeout(finish, 21000);
   return true;
 }
 setInterval(function(){
@@ -2560,7 +2842,7 @@ setInterval(function(){
   if(now < nextSceneFlyerAt) return;
   if(sceneFlyerEligible() && spawnSceneFlyer()){
     /* Ďalší prelet až o chvíľu — len občas. */
-    nextSceneFlyerAt = now + randInt(16000, 30000);
+    nextSceneFlyerAt = now + randInt(20000, 36000);
   } else {
     nextSceneFlyerAt = now + 3000;
   }
