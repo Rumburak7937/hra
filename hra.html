@@ -743,7 +743,7 @@
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
         <span class="mode-art" id="menuArtMali" aria-hidden="true"></span>
         <span><b>Malí záhradkári</b>
-        <span class="mode-desc">Bez náhlenia · 25 minút</span>
+        <span class="mode-desc">Bez náhlenia · 20 minút</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
       <button type="button" class="mode-card" data-mode-card="velki" aria-pressed="true">
@@ -779,7 +779,7 @@
       <button type="button" class="show-table-btn" id="showTableBtn" hidden>Ukázať tabuľky</button>
       <button type="button" class="show-table-btn new-game-btn" id="newGameBtn" hidden>Začať novú hru</button>
       <p class="table-status" id="tableStatus" role="status" aria-live="polite" hidden></p>
-      <p class="table-note" id="tableNote">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Malí záhradkári hrajú bez limitu objednávok, len 25 minút; veľkí majú 20 objednávok a 90 sekúnd na zákazku. Skóre si zapíšeš v okne na konci hry — alebo kedykoľvek tu.</p>
+      <p class="table-note" id="tableNote">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Malí záhradkári hrajú bez limitu objednávok, len 20 minút; veľkí majú 20 objednávok a 90 sekúnd na zákazku. Skóre si zapíšeš v okne na konci hry — alebo kedykoľvek tu.</p>
     </section>
 
     <section class="card" aria-label="Tabuľka malých záhradkárov">
@@ -787,7 +787,7 @@
         <span class="lb-art" id="lbArtMali" aria-hidden="true"></span>
         <h2>Malí záhradkári</h2>
       </div>
-      <p class="hint">Bez limitu objednávok a bez limitu na zákazku — celá hra najviac 25 minút.</p>
+      <p class="hint">Bez limitu objednávok a bez limitu na zákazku — celá hra najviac 20 minút.</p>
       <div class="table-block" id="mesacnaTabulkaMali">
         <h3>Mesačná tabuľka — prvých 6 miest <span class="period monthly-period"></span></h3>
         <p class="hint monthly-reset-note">Sama sa vynuluje prvý deň nového mesiaca.</p>
@@ -984,7 +984,7 @@
       <button type="button" class="mode-card" data-mode-card="mali" aria-pressed="false">
         <span class="mode-art" id="startArtMali" aria-hidden="true"></span>
         <span><b>Malí záhradkári</b>
-        <span class="mode-desc">Bez náhlenia · 25 minút</span>
+        <span class="mode-desc">Bez náhlenia · 20 minút</span>
         <span class="mode-check">Vybrané ✓</span></span>
       </button>
       <button type="button" class="mode-card" data-mode-card="velki" aria-pressed="true">
@@ -1234,7 +1234,7 @@ var ordersFulfilled, ordersMissed, ordersIssued, endless;
 /* Dve obtiažnosti:
    - Malí záhradkári: bez časového limitu na zákazku a bez
      limitu objednávok — jediný limit je čas, celá hra trvá
-     najviac 25 minút, vlastná (samostatná) tabuľka.
+     najviac 20 minút, vlastná (samostatná) tabuľka.
    - Veľkí záhradkári: 20 objednávok a 90 sekúnd na zákazku
      ako doteraz, vlastná tabuľka.
    Tabuľky sa v databáze odlišujú príponou mesiaca: veľkí majú
@@ -1244,7 +1244,7 @@ var MODES = {
   mali:  { name:"Malí záhradkári",  genitive:"malých záhradkárov",  suffix:"-mali" },
   velki: { name:"Veľkí záhradkári", genitive:"veľkých záhradkárov", suffix:"" }
 };
-var MALI_GAME_TIME = 25*60;
+var MALI_GAME_TIME = 20*60;
 var mode = "velki";          /* režim práve hranej hry */
 var selectedMode = "velki";  /* režim vybraný v menu / úvode */
 var referenceReturnTo = "menu"; /* kam sa vrátiť zo samostatného okna rastlín a kameňov */
@@ -1257,7 +1257,7 @@ var MAX_ENERGY = 40;
    nezačína a jar sa v tej istej hre nevracia.
    Veľkí záhradkári: celkovo 20 objednávok, každá má limit
    90 sekúnd. Malí záhradkári nemajú limit objednávok —
-   hrajú, kým neuplynie 25 minút, a po zime zostávajú
+   hrajú, kým neuplynie 20 minút, a po zime zostávajú
    v zime až do konca hry. */
 var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 90;
 var soundOn = true, audioCtx = null;
@@ -1317,7 +1317,7 @@ function updateModeTexts(){
   if(stepTitle && stepText){
     if(selectedMode === "mali"){
       stepTitle.textContent = "3. Bez náhlenia";
-      stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 25 minút a zostávajúci čas vidíš hore v hre.";
+      stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 20 minút a zostávajúci čas vidíš hore v hre.";
     } else {
       stepTitle.textContent = "3. Odošli včas";
       stepText.textContent = "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde, objednávka sa započíta ako nesplnená a odmena sa ti odpočíta z mincí.";
@@ -1422,7 +1422,7 @@ function makeOrder(){
      počiatočnú a začne znova postupne rásť od ľahkých zákaziek.
      Malí záhradkári nemajú limit objednávok, takže sa im
      obtiažnosť po 20 zákazkách obnoví a rastie znova dokola,
-     kým neuplynie 25 minút. */
+     kým neuplynie 20 minút. */
   var step = ordersIssued % GOAL;          /* poradie v cykle: 0 až 19, potom znova 0 */
   var progress = step/(GOAL-1);            /* 0 až 1 počas cyklu 20 objednávok */
   var isMali = mode === "mali";
@@ -1856,7 +1856,7 @@ function renderLeaderboard(){
   var loading = tablesLoading && !tablesLoaded;
   renderRecordRows($("monthlyBodyMali"), monthlyRecordsMali,
     loading ? "Načítavam výsledky…" :
-    "Tento mesiac tu ešte nie je žiadny výsledok malých záhradkárov. Hraj 25 minút bez limitu objednávok, nazbieraj body a zapíš sa ako prvý!");
+    "Tento mesiac tu ešte nie je žiadny výsledok malých záhradkárov. Hraj 20 minút bez limitu objednávok, nazbieraj body a zapíš sa ako prvý!");
   renderRecordRows($("overallBodyMali"), overallRecordsMali,
     loading ? "Načítavam výsledky…" :
     "Zatiaľ tu nie je žiadny výsledok malých záhradkárov. Prví traja najlepší sa ukážu tu.");
@@ -2152,7 +2152,7 @@ function buyTool(def){
 /* Po vyriešení objednávky príde ďalší zákazník. U veľkých
    záhradkárov len kým sa nevydá všetkých 20 objednávok (v hre
    bez konca chodia ďalej); malí záhradkári nemajú limit
-   objednávok, zákazníci chodia, kým neuplynie 25 minút. */
+   objednávok, zákazníci chodia, kým neuplynie 20 minút. */
 function replaceOrder(order){
   var idx = orders.indexOf(order);
   if(idx<0) return;
@@ -2252,8 +2252,9 @@ function deliver(order){
   } else {
     toast(order.who+" ďakuje! Objednávka je na ceste — štandardne do 24 hodín.");
   }
-  /* Oslava splnenej objednávky — včielka len u malých záhradkárov. */
-  if(mode === "mali" && Math.random() < 0.38){
+  /* Oslava splnenej objednávky — včielka len u malých
+     záhradkárov a len občas (spawnFlyer drží odstup). */
+  if(mode === "mali" && Math.random() < 0.2){
     setTimeout(function(){ spawnFlyer(); }, 450);
   }
 }
@@ -2263,7 +2264,7 @@ function showWin(reason){
     (ordersFulfilled>=15 ? "Záhrada roka!" :
     (ordersFulfilled>=10 ? "Rok v záhrade je za tebou!" : "Rok sa skončil"));
   if(mode === "mali"){
-    $("winText").textContent = "25 minút hry malých záhradkárov uplynulo. Bez limitu objednávok si "+
+    $("winText").textContent = "20 minút hry malých záhradkárov uplynulo. Bez limitu objednávok si "+
       "stihol splniť "+ordersFulfilled+" objednávok. Zapíš si skóre do tabuľky malých záhradkárov "+
       "a nabudúce to skús ešte lepšie!";
   } else {
@@ -2275,7 +2276,7 @@ function showWin(reason){
   $("winCoins").textContent = coins;
   $("winMerges").textContent = merges;
   /* Hra bez konca je len pre veľkých záhradkárov — malí majú
-     najviac 25 minút, takže po konci začína nová hra. */
+     najviac 20 minút, takže po konci začína nová hra. */
   $("continueBtn").hidden = mode === "mali";
   $("winRestartBtn").textContent = "Začať novú záhradu – " + MODES[mode].name;
   updateLeaderboardTexts();
@@ -2302,12 +2303,15 @@ function showWin(reason){
 }
 
 /* ---------- Včielka (len Malí záhradkári) ----------
-   Občas preletí cez záhon — len u malých záhradkárov,
-   aj po splnenej objednávke. U veľkých záhradkárov
-   nepriletí. Letí v oblúku cez celú obrazovku, máva
-   krídlami a necháva za sebou jemné zlaté trblietky.
-   Klikaniu neprekáža. */
-var nextFlyerAt = Date.now() + 9000;
+   Preletí len občas — len u malých záhradkárov.
+   Prvýkrát po 40–70 sekundách, potom najviac raz
+   za dve minúty (aj po splnenej objednávke či pri
+   počasí sa ďalší let posunie). U veľkých
+   záhradkárov nepriletí. Letí v oblúku cez celú
+   obrazovku, máva krídlami a necháva za sebou
+   jemné zlaté trblietky. Klikaniu neprekáža. */
+var nextFlyerAt = Date.now() + 60000;
+var lastFlyerAt = 0;
 function beeArt(){
   return '<svg viewBox="0 0 100 84">'+
     '<ellipse class="bee-wing" cx="40" cy="22" rx="21" ry="11" fill="#dff2ff" opacity=".9" transform="rotate(-26 40 22)"/>'+
@@ -2326,13 +2330,19 @@ function flyerAllowed(){
   return started && inGameView && !overlayOpen && !document.hidden && !gameEnded;
 }
 function scheduleFlyer(first){
-  /* Včielka lieta len u malých záhradkárov. */
-  nextFlyerAt = Date.now() + (first ? randInt(5000,9000) : randInt(17000,32000));
+  /* Včielka lieta len u malých záhradkárov a len občas. */
+  if(first) lastFlyerAt = 0;
+  nextFlyerAt = Date.now() + (first ? randInt(40000,70000) : randInt(130000,190000));
 }
 function spawnFlyer(){
   if(!flyerAllowed()) return false;
+  /* Najviac jeden prelet za dve minúty, nech priletí
+     z ktoréhokoľvek dôvodu. */
+  if(Date.now() - lastFlyerAt < 120000) return false;
   var layer = $("flyLayer");
   if(!layer || layer.querySelectorAll(".flyer").length >= 2) return false;
+  lastFlyerAt = Date.now();
+  scheduleFlyer(false);
   var el = document.createElement("div");
   el.className = "flyer flyer-bee";
   var bob = document.createElement("div");
@@ -2443,16 +2453,12 @@ function weatherEvent(){
     }
     tone(660,0.3,"sine",0.07); tone(550,0.35,"sine",0.07,0.18);
   } else if(roll < 0.75){
-    /* Včielka priletí len u malých záhradkárov; u veľkých
-       zostáva len bonus energie bez animácie. */
-    if(mode === "mali" && !spawnFlyer()){
-      var bee = $("bee");
-      bee.classList.remove("fly"); void bee.offsetWidth;
-      bee.classList.add("fly");
-    }
+    /* Včielka priletí len u malých záhradkárov a len
+       občas; inak zostáva bonus energie bez animácie. */
+    var beeFlew = mode === "mali" && spawnFlyer();
     energy = Math.min(MAX_ENERGY, energy+6);
     renderStats();
-    toast(mode === "mali" ? "Včela opeľuje tvoje kvety. +6 energie." : "Záhrada ožila. +6 energie.");
+    toast(beeFlew ? "Včela opeľuje tvoje kvety. +6 energie." : "Záhrada ožila. +6 energie.");
     tone(880,0.14,"sine",0.06); tone(990,0.14,"sine",0.06,0.12); tone(880,0.18,"sine",0.06,0.24);
   } else {
     coins += 18;
@@ -2473,7 +2479,7 @@ setInterval(function(){
   if(started && inGameView && !overlayOpen && !document.hidden && orders && orders.length){
     if(mode === "mali"){
       /* Malí záhradkári: zákazky ani objednávky nemajú limit,
-         odpočítava sa len celá hra — najviac 25 minút. */
+         odpočítava sa len celá hra — najviac 20 minút. */
       if(!gameEnded){
         gameTimeLeft--;
         if(gameTimeLeft === 300) toast("Malý záhradkár, zostáva ti ešte 5 minút hry.");
@@ -2503,8 +2509,8 @@ setInterval(function(){
   }
   if(!slug && now >= nextSlugAt) spawnSlug();
   if(mode === "mali" && now >= nextFlyerAt){
-    if(spawnFlyer()) scheduleFlyer(false);
-    else nextFlyerAt = now + 6000;
+    /* Úspešný let si ďalší termín nastaví sám v spawnFlyer. */
+    if(!spawnFlyer()) nextFlyerAt = now + 15000;
   }
   if(slug && now >= slug.expiresAt){
     var idx = slug.index, cell = board[idx];
@@ -2631,7 +2637,7 @@ function startNewGame(newMode){
   sndPop();
   openGame();
   toast(mode === "mali"
-    ? "Nová záhrada je pripravená, malý záhradkár! Bez limitu objednávok aj zákazky — máš 25 minút, koľko objednávok stihneš?"
+    ? "Nová záhrada je pripravená, malý záhradkár! Bez limitu objednávok aj zákazky — máš 20 minút, koľko objednávok stihneš?"
     : "Nová záhrada je pripravená. Jar sa začína! 90 sekúnd na zákazku.");
 }
 $("newGameBtn").addEventListener("click", function(){ startNewGame(selectedMode); });
