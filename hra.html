@@ -632,13 +632,93 @@
     .menu-note{font-size:13.5px; border-radius:18px; padding:9px 14px}
     #menuView .menu-table-btn{font-size:14.5px; padding:13px 8px}
   }
-  /* Tabuľky malých a veľkých záhradkárov vedľa seba,
-     zapisovanie skóre nad nimi cez celú šírku. */
-  .tables .score-card{grid-column:1 / -1}
-  .leaderboard-head{display:flex; align-items:center; gap:11px; margin-bottom:2px}
-  .leaderboard-head .lb-art{width:46px; height:46px; flex:none}
+  /* Strana s tabuľkami: len ikonky hore (späť na úvod, hudba,
+     zvuk včielky), zapisovanie skóre a dve karty — Malí a Veľkí
+     záhradkári, v každej Mesačná a Celková tabuľka. Žiadne
+     vysvetľujúce vety ani popisky navyše. */
+  #tablesView{max-width:1040px; margin:0 auto}
+  .tables-bar{justify-content:space-between}
+  .tables-home-btn{
+    width:52px; height:52px; border:none; border-radius:17px; flex:none;
+    display:grid; place-items:center; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 8px 18px rgba(224,123,22,.45); transition:transform .13s ease;
+  }
+  .tables-home-btn:active{transform:scale(.94)}
+  .tables-bar .icon-btn{width:52px; height:52px; border-radius:17px; font-size:24px}
+  .tables-bar .icon-btn .bee-btn-ico{width:38px}
+  .tables-bar .icon-btn .bee-btn-ico svg{width:38px}
+  .tables-trophy{flex:none; display:grid; place-items:center; width:52px; height:52px}
+  .tables-trophy svg{width:44px; height:44px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+  @media (max-width:560px){
+    .tables-home-btn,.tables-bar .icon-btn{width:48px; height:48px; border-radius:15px}
+    .tables-trophy{display:none}
+  }
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  .tables .score-card{
+    grid-column:1 / -1; text-align:center; padding:20px 18px 18px;
+    background:linear-gradient(150deg,rgba(244,180,26,.20),rgba(87,194,86,.14) 55%,rgba(46,139,79,.10)),var(--card);
+    border:2px solid rgba(244,180,26,.55);
+  }
+  .tables .current-result{
+    justify-content:center; margin:0 auto 14px; width:fit-content; max-width:100%;
+    background:rgba(255,255,255,.75); border:2px solid rgba(244,180,26,.7);
+    border-radius:999px; padding:8px 26px 8px 18px; gap:10px;
+    box-shadow:0 6px 16px rgba(180,120,10,.18);
+  }
+  @media (prefers-color-scheme: dark){ .tables .current-result{background:rgba(18,61,34,.65)} }
+  .tables .current-result .score-star{display:grid; place-items:center; width:34px; height:34px}
+  .tables .current-result .score-star svg{width:34px; height:34px}
+  .tables .current-result b{font-size:32px; line-height:1; color:var(--green-deep)}
+  @media (prefers-color-scheme: dark){ .tables .current-result b{color:#ffe9a8} }
+  .tables .score-form{max-width:560px; margin:0 auto}
+  .tables .score-form input{font-size:17px; padding:14px 16px; border-radius:16px; text-align:center}
+  .tables .score-form button{font-size:17px; padding:14px 24px; border-radius:16px}
+  .after-submit{display:flex; gap:10px; max-width:560px; margin:0 auto}
+  .after-submit[hidden]{display:none}
+  .after-submit .show-table-btn{margin-top:0}
+  .after-home-btn{
+    width:58px; flex:none; border:none; border-radius:16px; display:grid; place-items:center; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.42); transition:transform .13s ease;
+  }
+  .after-home-btn:active{transform:scale(.94)}
+  .tables .table-status{text-align:center}
+  .lb-card{padding:0; overflow:hidden}
+  .leaderboard-head{display:flex; align-items:center; gap:13px; padding:15px 18px; color:#fff}
+  .lb-mali .leaderboard-head{background:linear-gradient(135deg,#57c256,#2e8b4f 60%,#1d7a43)}
+  .lb-velki .leaderboard-head{background:linear-gradient(135deg,#2e8b4f,#1d5c33 60%,#123d22)}
+  .leaderboard-head .lb-art{
+    width:56px; height:56px; flex:none; display:grid; place-items:center;
+    background:rgba(255,255,255,.92); border-radius:50%; padding:5px;
+    box-shadow:0 5px 14px rgba(0,0,0,.25);
+  }
   .leaderboard-head .lb-art svg{width:100%; height:100%; display:block}
-  .leaderboard-head h2{margin:0}
+  .leaderboard-head h2{margin:0; font-size:25px; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.25)}
+  .lb-card .table-block{margin:0; padding:16px 18px 18px}
+  .lb-card .table-block + .table-block{border-top:2px dashed var(--line); padding-top:16px}
+  .lb-card h3{display:flex; align-items:center; gap:9px; font-size:18px; margin:0 0 11px}
+  .lb-card h3 .h3-ico{
+    width:32px; height:32px; flex:none; display:grid; place-items:center; border-radius:10px;
+    background:rgba(245,155,35,.18); color:var(--orange);
+  }
+  .lb-card h3 .h3-ico.trophy{background:rgba(244,180,26,.22); color:#b97a06}
+  .lb-card .table-scroll{border-radius:15px}
+  .lb-card tbody td{padding:11px 13px; font-size:15.5px}
+  .lb-card td.player-name{font-weight:900}
+  .lb-card td.num{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif; font-size:18px; color:var(--green)}
+  @media (prefers-color-scheme: dark){ .lb-card td.num{color:#8fe388} }
+  .lb-card .rank{width:31px; height:31px; font-size:14px}
+  .lb-card .empty-row td{padding:18px 14px; font-size:14px}
+  .tables-new-game{justify-content:center}
+  @media (max-width:560px){
+    .leaderboard-head{padding:13px 14px}
+    .leaderboard-head .lb-art{width:50px; height:50px}
+    .leaderboard-head h2{font-size:22px}
+    .lb-card .table-block{padding:14px 13px 15px}
+    .lb-card tbody td{padding:10px 10px; font-size:15px}
+    .tables .current-result b{font-size:28px}
+  }
   .reference-card{margin-top:14px}
   @keyframes gameIn{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
   .menu-play{
@@ -905,118 +985,85 @@
   </div><!-- /menuView -->
 
   <div id="tablesView" hidden>
-    <div class="game-bar">
-      <button type="button" class="back-btn" id="tablesBackBtn">← Späť na úvod</button>
-      <div class="game-bar-title"><span>Tabuľky výsledkov</span><small>Malí a veľkí záhradkári vedľa seba</small></div>
+    <div class="game-bar tables-bar">
+      <button type="button" class="tables-home-btn" id="tablesBackBtn" aria-label="Späť na úvod" title="Späť na úvod"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg></button>
+      <span class="tables-trophy" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20v6c0 7-4.5 11.5-10 11.5S14 19 14 12Z" fill="#f4b41a"/><path d="M14 9H8c0 6 3 9.5 8 10M34 9h6c0 6-3 9.5-8 10" fill="none" stroke="#f4b41a" stroke-width="3.4" stroke-linecap="round"/><path d="M24 23.5V31" stroke="#d9960d" stroke-width="4"/><path d="M16 38h16l-1.6-7h-12.8Z" fill="#d9960d"/><path d="M24 10l1.7 3.6 4 .5-2.9 2.7.8 3.9-3.6-2-3.6 2 .8-3.9-2.9-2.7 4-.5Z" fill="#fff3b0"/></svg></span>
+      <div class="scene-tools">
+        <button class="icon-btn music-icon-btn is-off" id="tablesMusicBtn" aria-label="Pustiť hudbu" aria-pressed="false" title="Hudba – pustiť / vypnúť">♪</button>
+        <button class="icon-btn is-on" id="tablesBeeBtn" aria-label="Vypnúť zvuk včielky" aria-pressed="true" title="Zvuk včielky – zapnúť / vypnúť"><span class="bee-btn-ico" id="tablesBeeIco" aria-hidden="true"></span></button>
+      </div>
     </div>
 
   <div class="tables" id="tabulka">
     <div class="tables-new-game" id="tablesNewGame" hidden>
-      <p>Hra skončila — tu sú tabuľky výsledkov.<span>Keď si ich pozrieš, môžeš rovno začať novú záhradu.</span></p>
       <button type="button" class="tables-new-game-btn" id="tablesNewGameBtn">▶ Začať novú hru</button>
     </div>
 
     <section class="card score-card" aria-label="Zapísanie výsledku">
-      <h2>Tabuľky výsledkov</h2>
-      <p class="hint" id="tablesHint">Malí a veľkí záhradkári majú tabuľky vedľa seba — výsledky sa nemiešajú. Kto nazbiera najviac bodov?</p>
-      <p class="current-result"><span>Tvoje aktuálne skóre:</span> <b id="tableCurrentScore">0</b> <span id="tableCurrentDetail"></span></p>
-      <p class="table-note" id="scoreModeNote"></p>
+      <p class="current-result"><span class="score-star" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4l5.5 12.5L43 18l-10 9.5 2.6 13.5L24 34.5 12.4 41 15 27.5 5 18l13.5-1.5Z" fill="#f59b23"/><path d="M24 10l3.4 7.8 8.4 1-6.2 5.9 1.6 8.4L24 28.8l-7.2 4.3 1.6-8.4-6.2-5.9 8.4-1Z" fill="#ffd93b"/></svg></span><b id="tableCurrentScore">0</b></p>
       <form class="score-form" id="scoreForm">
-        <label class="sr-only" for="playerName" style="position:absolute;left:-9999px">Tvoje meno do tabuľky</label>
+        <label class="sr-only" for="playerName">Tvoje meno do tabuľky</label>
         <input id="playerName" type="text" maxlength="6" placeholder="Meno (max 6 znakov)" autocomplete="name">
         <button type="submit">Zapísať výsledok</button>
       </form>
-      <button type="button" class="show-table-btn" id="showTableBtn" hidden>Ukázať tabuľky</button>
-      <button type="button" class="show-table-btn new-game-btn" id="newGameBtn" hidden>Začať novú hru</button>
+      <div class="after-submit" id="afterSubmit" hidden>
+        <button type="button" class="after-home-btn" id="tablesHomeBtn" aria-label="Späť na úvod" title="Späť na úvod"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg></button>
+        <button type="button" class="show-table-btn new-game-btn" id="newGameBtn">Začať novú hru</button>
+      </div>
       <p class="table-status" id="tableStatus" role="status" aria-live="polite" hidden></p>
-      <p class="table-note" id="tableNote">Tabuľky sú spoločné pre všetkých návštevníkov — výsledky sa ukladajú online, takže ich vidí každý. Malí záhradkári hrajú bez limitu objednávok, len 15 minút; veľkí majú 20 objednávok a 90 sekúnd na zákazku. Skóre si zapíšeš v okne na konci hry — alebo kedykoľvek tu.</p>
     </section>
 
-    <section class="card" aria-label="Tabuľka malých záhradkárov">
+    <section class="card lb-card lb-mali" aria-label="Tabuľka malých záhradkárov">
       <div class="leaderboard-head">
         <span class="lb-art" id="lbArtMali" aria-hidden="true"></span>
         <h2>Malí záhradkári</h2>
       </div>
-      <p class="hint">Bez limitu objednávok a bez limitu na zákazku — celá hra najviac 15 minút.</p>
       <div class="table-block" id="mesacnaTabulkaMali">
-        <h3>Mesačná tabuľka — prvých 6 miest <span class="period monthly-period"></span></h3>
-        <p class="hint monthly-reset-note">Sama sa vynuluje prvý deň nového mesiaca.</p>
+        <h3><span class="h3-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Mesačná tabuľka</h3>
         <div class="table-scroll">
           <table>
-            <caption>Prvých šesť výsledkov malých záhradkárov tohto mesiaca</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="center">Poradie</th>
-                <th scope="col">Hráč</th>
-                <th scope="col" class="num">Skóre</th>
-              </tr>
-            </thead>
+            <caption class="sr-only">Prvých šesť výsledkov malých záhradkárov tohto mesiaca</caption>
             <tbody id="monthlyBodyMali"></tbody>
           </table>
         </div>
       </div>
       <div class="table-block">
-        <h3>Celková tabuľka — prví traja</h3>
-        <p class="hint">Najlepšie výsledky malých záhradkárov celkovo. Sama sa nevynuluje.</p>
+        <h3><span class="h3-ico trophy" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5c0 3.5-2.2 5.7-5 5.7S7 12.5 7 9Z"/><path d="M7 6H4.5c0 3 1.6 4.8 4 5M17 6h2.5c0 3-1.6 4.8-4 5M12 14.7V18M8.5 20.5h7l-.8-2.5H9.3Z"/></svg></span>Celková tabuľka</h3>
         <div class="table-scroll">
           <table>
-            <caption>Prví traja malí záhradkári celkovo</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="center">Poradie</th>
-                <th scope="col">Hráč</th>
-                <th scope="col" class="num">Skóre</th>
-              </tr>
-            </thead>
+            <caption class="sr-only">Prví traja malí záhradkári celkovo</caption>
             <tbody id="overallBodyMali"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section class="card" aria-label="Tabuľka veľkých záhradkárov">
+    <section class="card lb-card lb-velki" aria-label="Tabuľka veľkých záhradkárov">
       <div class="leaderboard-head">
         <span class="lb-art" id="lbArtVelki" aria-hidden="true"></span>
         <h2>Veľkí záhradkári</h2>
       </div>
-      <p class="hint">20 objednávok a 90 sekúnd na každú zákazku, zákazky sa postupne sťažujú.</p>
       <div class="table-block" id="mesacnaTabulka">
-        <h3>Mesačná tabuľka — prvých 6 miest <span class="period monthly-period"></span></h3>
-        <p class="hint monthly-reset-note">Sama sa vynuluje prvý deň nového mesiaca.</p>
+        <h3><span class="h3-ico" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Mesačná tabuľka</h3>
         <div class="table-scroll">
           <table>
-            <caption>Prvých šesť výsledkov veľkých záhradkárov tohto mesiaca</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="center">Poradie</th>
-                <th scope="col">Hráč</th>
-                <th scope="col" class="num">Skóre</th>
-              </tr>
-            </thead>
+            <caption class="sr-only">Prvých šesť výsledkov veľkých záhradkárov tohto mesiaca</caption>
             <tbody id="monthlyBody"></tbody>
           </table>
         </div>
       </div>
       <div class="table-block">
-        <h3>Celková tabuľka — prví traja</h3>
-        <p class="hint">Najlepšie výsledky veľkých záhradkárov celkovo. Sama sa nevynuluje.</p>
+        <h3><span class="h3-ico trophy" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5c0 3.5-2.2 5.7-5 5.7S7 12.5 7 9Z"/><path d="M7 6H4.5c0 3 1.6 4.8 4 5M17 6h2.5c0 3-1.6 4.8-4 5M12 14.7V18M8.5 20.5h7l-.8-2.5H9.3Z"/></svg></span>Celková tabuľka</h3>
         <div class="table-scroll">
           <table>
-            <caption>Prví traja veľkí záhradkári celkovo</caption>
-            <thead>
-              <tr>
-                <th scope="col" class="center">Poradie</th>
-                <th scope="col">Hráč</th>
-                <th scope="col" class="num">Skóre</th>
-              </tr>
-            </thead>
+            <caption class="sr-only">Prví traja veľkí záhradkári celkovo</caption>
             <tbody id="overallBody"></tbody>
           </table>
         </div>
       </div>
     </section>
   </div>
-    <button type="button" class="tables-back-bottom" id="tablesBackBtn2">← Späť na úvodnú obrazovku</button>
+    <button type="button" class="tables-back-bottom" id="tablesBackBtn2">← Späť na úvod</button>
   </div><!-- /tablesView -->
 
   <div id="referenceView" hidden>
@@ -1419,7 +1466,6 @@ var storedMonthKey = null, lastSubmittedSignature = null;
 var SUPABASE_URL = "https://ixpdwabindvbhccifglz.supabase.co";
 var SUPABASE_KEY = "sb_publishable_sEPHAtkRVBzBMIv7XnshOg_eISaNVKu";
 var tablesLoading = false, tablesLoaded = false, tablesLoadPromise = null;
-var MONTH_NAMES = ["január","február","marec","apríl","máj","jún","júl","august","september","október","november","december"];
 
 var $ = function(id){ return document.getElementById(id); };
 
@@ -1475,12 +1521,6 @@ function updateMenuPlayBtn(){
   $("newGameBtn").textContent = "Začať novú hru – " + MODES[selectedMode].name;
 }
 function updateModeTexts(){
-  var note = $("scoreModeNote");
-  if(note){
-    var scoreMode = started ? mode : selectedMode;
-    note.textContent = "Skóre sa zapíše do tabuľky " + MODES[scoreMode].genitive +
-      (started ? " — režimu, ktorý práve hráš." : " — režimu, ktorý máš vybraný.");
-  }
   var intro = $("startIntro");
   if(intro) intro.textContent = "Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.";
   var menuNote = $("menuModeNote");
@@ -1601,16 +1641,42 @@ function sndSlug(){ tone(900,0.09,"sine",0.09); tone(650,0.12,"sine",0.09,0.07);
    hneď vypne. */
 var musicTimer = null, musicMaster = null, musicStep = 0, musicNextTime = 0, noteTimer = null;
 var MUSIC_STEP_DUR = 0.34;
+/* Dlhšia skladba: 16 taktov (128 krokov, vyše 40 sekúnd),
+   kým sa melódia zopakuje — štyri rôzne časti za sebou. */
 var MUSIC_MELODY = [
   659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 659.25, 0,
   659.25, 587.33, 523.25, 587.33, 440.00, 523.25, 587.33, 0,
   698.46, 659.25, 587.33, 523.25, 587.33, 698.46, 659.25, 0,
-  587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 0
+  587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 0,
+  783.99, 659.25, 523.25, 659.25, 783.99, 880.00, 783.99, 0,
+  659.25, 587.33, 493.88, 587.33, 659.25, 783.99, 659.25, 0,
+  880.00, 783.99, 698.46, 659.25, 698.46, 880.00, 783.99, 0,
+  698.46, 659.25, 587.33, 493.88, 587.33, 783.99, 0, 0,
+  440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 0,
+  698.46, 880.00, 783.99, 698.46, 659.25, 587.33, 523.25, 0,
+  659.25, 783.99, 1046.50, 987.77, 880.00, 783.99, 659.25, 0,
+  587.33, 783.99, 987.77, 880.00, 783.99, 698.46, 587.33, 0,
+  880.00, 698.46, 659.25, 698.46, 880.00, 783.99, 698.46, 0,
+  659.25, 523.25, 440.00, 523.25, 659.25, 587.33, 523.25, 0,
+  587.33, 698.46, 880.00, 783.99, 698.46, 659.25, 587.33, 0,
+  493.88, 587.33, 783.99, 698.46, 659.25, 587.33, 493.88, 0
 ];
 var MUSIC_CHORDS = [
   [130.81, 261.63, 329.63, 392.00],
   [110.00, 220.00, 261.63, 329.63],
   [87.31, 174.61, 220.00, 261.63],
+  [98.00, 196.00, 246.94, 293.66],
+  [130.81, 261.63, 329.63, 392.00],
+  [82.41, 164.81, 196.00, 246.94],
+  [87.31, 174.61, 220.00, 261.63],
+  [98.00, 196.00, 246.94, 293.66],
+  [110.00, 220.00, 261.63, 329.63],
+  [87.31, 174.61, 220.00, 261.63],
+  [130.81, 261.63, 329.63, 392.00],
+  [98.00, 196.00, 246.94, 293.66],
+  [87.31, 174.61, 220.00, 261.63],
+  [110.00, 220.00, 261.63, 329.63],
+  [73.42, 146.83, 174.61, 220.00],
   [98.00, 196.00, 246.94, 293.66]
 ];
 function musicNote(freq, time, dur, type, vol){
@@ -1626,7 +1692,7 @@ function musicNote(freq, time, dur, type, vol){
   }catch(e){}
 }
 function scheduleMusicStep(step, time){
-  var chord = MUSIC_CHORDS[Math.floor(step/8) % 4];
+  var chord = MUSIC_CHORDS[Math.floor(step/8) % MUSIC_CHORDS.length];
   var pos = step % 8;
   var melody = MUSIC_MELODY[step];
   if(melody){
@@ -1684,14 +1750,14 @@ function startMusicEngine(){
 function updateSoundControls(){
   var menuMusic = $("menuMusicBtn"), gameMusic = $("musicBtn");
   var menuBee = $("menuBeeBtn"), gameBee = $("beeBtn");
-  [menuMusic, gameMusic].forEach(function(btn){
+  [menuMusic, gameMusic, $("tablesMusicBtn")].forEach(function(btn){
     if(!btn) return;
     btn.classList.toggle("is-on", musicOn);
     btn.classList.toggle("is-off", !musicOn);
     btn.setAttribute("aria-pressed", musicOn ? "true" : "false");
     btn.setAttribute("aria-label", musicOn ? "Vypnúť hudbu" : "Pustiť hudbu");
   });
-  [menuBee, gameBee].forEach(function(btn){
+  [menuBee, gameBee, $("tablesBeeBtn")].forEach(function(btn){
     if(!btn) return;
     btn.classList.toggle("is-on", beeSoundOn);
     btn.classList.toggle("is-off", !beeSoundOn);
@@ -2017,8 +2083,7 @@ function resetGame(){
   /* Nová hra: okienko na zapísanie skóre sa znova ukáže a odkaz
      na novú hru pri tabuľkách sa skryje, kým hra znova neskončí. */
   $("scoreForm").hidden = false;
-  $("showTableBtn").hidden = true;
-  $("newGameBtn").hidden = true;
+  $("afterSubmit").hidden = true;
   $("tablesNewGame").hidden = true;
   updateMenuPlayBtn();
   updateLeaderboardTexts();
@@ -2073,8 +2138,6 @@ function renderStats(){
   var cur = $("tableCurrentScore");
   if(cur){
     cur.textContent = score.toLocaleString("sk-SK");
-    $("tableCurrentDetail").textContent = "· " + MODES[mode].name + " · " + coins + " mincí · " + ordersFulfilled + " splnených · " +
-      ordersMissed + " nesplnených objednávok · " + merges + " spojení";
   }
 }
 function neededKeys(){
@@ -2259,16 +2322,6 @@ function checkMonthlyReset(){
   loadTables();
   return true;
 }
-function updateMonthlyLabels(){
-  var now = new Date();
-  document.querySelectorAll(".monthly-period").forEach(function(period){
-    period.textContent = "· " + MONTH_NAMES[now.getMonth()] + " " + now.getFullYear();
-  });
-  var next = new Date(now.getFullYear(), now.getMonth()+1, 1);
-  document.querySelectorAll(".monthly-reset-note").forEach(function(note){
-    note.textContent = "Sama sa vynuluje 1. " + MONTH_NAMES[next.getMonth()] + " " + next.getFullYear() + ".";
-  });
-}
 function renderRecordRows(body, list, emptyText){
   if(!body) return;
   body.innerHTML = "";
@@ -2307,20 +2360,12 @@ function renderRecordRows(body, list, emptyText){
   });
 }
 function renderLeaderboard(){
-  updateMonthlyLabels();
   var loading = tablesLoading && !tablesLoaded;
-  renderRecordRows($("monthlyBodyMali"), monthlyRecordsMali,
-    loading ? "Načítavam výsledky…" :
-    "Tento mesiac tu ešte nie je žiadny výsledok malých záhradkárov. Hraj 15 minút bez limitu objednávok, nazbieraj body a zapíš sa ako prvý!");
-  renderRecordRows($("overallBodyMali"), overallRecordsMali,
-    loading ? "Načítavam výsledky…" :
-    "Zatiaľ tu nie je žiadny výsledok malých záhradkárov. Prví traja najlepší sa ukážu tu.");
-  renderRecordRows($("monthlyBody"), monthlyRecords,
-    loading ? "Načítavam výsledky…" :
-    "Tento mesiac tu ešte nie je žiadny výsledok veľkých záhradkárov. Hraj, nazbieraj body a zapíš sa ako prvý!");
-  renderRecordRows($("overallBody"), overallRecords,
-    loading ? "Načítavam výsledky…" :
-    "Zatiaľ tu nie je žiadny výsledok veľkých záhradkárov. Prví traja najlepší sa ukážu tu.");
+  var empty = loading ? "Načítavam…" : "Zatiaľ žiadny výsledok.";
+  renderRecordRows($("monthlyBodyMali"), monthlyRecordsMali, empty);
+  renderRecordRows($("overallBodyMali"), overallRecordsMali, empty);
+  renderRecordRows($("monthlyBody"), monthlyRecords, empty);
+  renderRecordRows($("overallBody"), overallRecords, empty);
 }
 function findPlace(list, rec){
   var idx = -1;
@@ -2411,7 +2456,7 @@ function addRecord(name, silent){
         } else if(overallPlace>0){
           msg = "Zapísané — celkovo si na "+overallPlace+". mieste!";
         } else {
-          msg = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky "+MODES[mode].genitive+" to tentoraz nestačilo. Skús nazbierať viac bodov!";
+          msg = "Výsledok je zapísaný. Skús nazbierať viac bodov!";
         }
         toast(msg);
         sndDeliver();
@@ -3220,7 +3265,7 @@ function weatherEvent(){
 var regenCounter = 0;
 setInterval(function(){
   if(checkMonthlyReset() && started){
-    toast("Začal sa nový mesiac — mesačná tabuľka je vynulovaná. Celková TOP 3 zostáva.");
+    toast("Začal sa nový mesiac.");
   }
   /* Odpočet objednávok beží len počas hry — nie v menu, nie pri
      otvorenom návode/záverečnom okne a nie na pozadí. */
@@ -3369,15 +3414,14 @@ $("scoreForm").addEventListener("submit", function(ev){
     $("scoreForm").hidden = true;
     gameEnded = true;
     updateMenuPlayBtn();
-    $("showTableBtn").hidden = false;
-    $("newGameBtn").hidden = false;
+    /* Po zapísaní: ikonka späť na úvod a nová hra. */
+    $("afterSubmit").hidden = false;
     goToTable("tabulka");
   });
 });
-$("showTableBtn").addEventListener("click", function(){
+$("tablesHomeBtn").addEventListener("click", function(){
   sndPop();
-  loadTables();
-  goToTable(mode === "mali" ? "mesacnaTabulkaMali" : "mesacnaTabulka");
+  returnToMenu();
 });
 function startNewGame(newMode){
   mode = newMode || selectedMode;
@@ -3386,8 +3430,7 @@ function startNewGame(newMode){
   overlayContext = "welcome";
   $("winOverlay").hidden = true;
   $("startOverlay").hidden = true;
-  $("showTableBtn").hidden = true;
-  $("newGameBtn").hidden = true;
+  $("afterSubmit").hidden = true;
   resetGame();
   nextEventAt = Date.now()+42000;
   nextSlugAt = Date.now()+60000;
@@ -3414,8 +3457,10 @@ function toggleBeeSound(){
 }
 $("menuMusicBtn").addEventListener("click", toggleMusic);
 $("musicBtn").addEventListener("click", toggleMusic);
+$("tablesMusicBtn").addEventListener("click", toggleMusic);
 $("menuBeeBtn").addEventListener("click", toggleBeeSound);
 $("beeBtn").addEventListener("click", toggleBeeSound);
+$("tablesBeeBtn").addEventListener("click", toggleBeeSound);
 $("helpBtn").addEventListener("click", function(){
   overlayContext = "help";
   $("startModeSelect").hidden = true;
@@ -3502,7 +3547,7 @@ $("winScoreForm").addEventListener("submit", function(ev){
       msg.textContent = "Zapísané! Celkovo si na "+result.overallPlace+". mieste.";
       msg.hidden = false;
     } else {
-      msg.textContent = "Výsledok je zapísaný, ale na prvých 6 miest mesačnej tabuľky "+MODES[mode].genitive+" to tentoraz nestačilo.";
+      msg.textContent = "Výsledok je zapísaný. Skús nazbierať viac bodov!";
       msg.hidden = false;
     }
     nameInput.disabled = true;
@@ -3561,6 +3606,7 @@ $("stoneIco").innerHTML = stoneArt(1);
 $("startArt").innerHTML = flowerArt(6);
 $("menuBeeIco").innerHTML = beeArt();
 $("beeBtnIco").innerHTML = beeArt();
+$("tablesBeeIco").innerHTML = beeArt();
 updateSoundControls();
 $("winArt").innerHTML = flowerArt(7);
 document.querySelectorAll("[data-art]").forEach(function(el){
