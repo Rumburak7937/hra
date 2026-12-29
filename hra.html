@@ -1170,7 +1170,8 @@
 <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<div class="overlay" id="startOverlay">
+<!-- Pri prvom spustení žiadne vyskakovacie okienko — rovno úvodná obrazovka v pozadí. Okienko sa ukáže len cez tlačidlo pomoci (?) v hre. -->
+<div class="overlay" id="startOverlay" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div class="m-art" id="startArt"></div>
     <h2 id="startTitle">Záhrada <span class="accent">roka</span></h2>
@@ -3599,7 +3600,8 @@ document.querySelectorAll("[data-art]").forEach(function(el){
   el.innerHTML = itemArt(key.replace(/[0-9]/g,""), parseInt(key.replace(/\D/g,""),10));
 });
 started = false;
-overlayOpen = true;
+/* Pri prvom spustení rovno úvodná obrazovka, bez vyskakovacieho okienka. */
+overlayOpen = false;
 inGameView = false;
 loadTables();
 renderLeaderboard();
