@@ -1605,14 +1605,14 @@
     .big-btn .b-title{font-size:13px}
   }
   /* Telefón na výšku: výzva otočiť ho na šírku. Kto chce,
-     môže hrať aj na výšku — záhon sa vtedy otočí na
-     4 stĺpce a 6 riadkov, políčka zostanú veľké. */
+     môže hrať aj na výšku — mobilný záhon má 4×4 políčka,
+     takže sú veľké na ťukanie. */
   @media (orientation:portrait) and (max-width:600px){
     .board{
       grid-template-columns:repeat(4,minmax(0,1fr));
-      grid-template-rows:repeat(6,minmax(0,1fr));
-      aspect-ratio:2/3;
-      width:min(100cqw,66.667cqh); height:min(150cqw,100cqh);
+      grid-template-rows:repeat(4,minmax(0,1fr));
+      aspect-ratio:1/1;
+      width:min(100cqw,100cqh); height:min(100cqw,100cqh);
       gap:7px;
     }
     .tile .name{font-size:7.5px; padding:1px 3px}
@@ -1846,9 +1846,16 @@
      do 1000 px): náradie sa vôbec nezobrazuje, zákazky sú
      kompaktné bez tlačidla Odoslať — hotová zákazka sa sama
      odošle — a uvoľnené miesto dostane záhon, takže políčka
-     na pestovanie sú citeľne väčšie. Verzia pre počítače
-     (širšie a vyššie okno) sa nemení. */
+     na pestovanie sú citeľne väčšie. Mobilný záhon má len
+     4×4 = 16 políčok; verzia pre počítače (širšie a vyššie
+     okno) zostáva 4×6 = 24 políčok a nemení sa. */
   @media (max-width:600px), (orientation:landscape) and (max-height:600px) and (max-width:1000px){
+    .board{
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      grid-template-rows:repeat(4,minmax(0,1fr));
+      aspect-ratio:1/1;
+      width:min(100cqw,100cqh); height:min(100cqw,100cqh);
+    }
     .game .tools-card{display:none !important}
     .game .card h2{display:none}
     .board-card .hint,.board-tip{display:none}
@@ -1864,7 +1871,8 @@
   @media (prefers-color-scheme:dark){ .order-reward{color:var(--gold)} }
 
   /* Telefón na výšku: zákazky ako úzky pás hore, pod nimi
-     záhon cez celú šírku — políčka 4×6 sú veľké na ťukanie. */
+     štvorcový záhon 4×4 cez celú šírku — políčka sú veľké
+     na ťukanie. */
   @media (orientation:portrait) and (max-width:600px){
     .wrap{padding:6px 6px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #gameView{gap:6px}
@@ -1909,10 +1917,10 @@
     .board-wrap{padding:7px; border-radius:15px}
     .board{
       gap:7px;
-      width:min(100cqw,74.7cqh); height:min(177cqw,100cqh);
+      width:min(100cqw,100cqh); height:min(100cqw,100cqh);
     }
     .tile{border-radius:13px; padding:3px 2px 16px}
-    .tile .name{font-size:9.5px; padding:2px 6px; bottom:5px; letter-spacing:0}
+    .tile .name{font-size:10.5px; padding:2px 7px; bottom:5px; letter-spacing:0}
     .plant-actions{margin-top:7px; gap:7px}
     .big-btn{min-height:54px; padding:8px 10px; gap:8px; border-radius:14px}
     .big-btn .b-ico{width:36px; height:36px; border-radius:11px}
@@ -1938,9 +1946,10 @@
     #gameView .game-bar #beeBtn{display:none}
   }
 
-  /* Telefón na šírku (ležiaci mód): záhon cez celú výšku
-     vľavo, vpravo úzky stĺpec zákaziek a pod nimi tlačidlá
-     na sadenie — políčka 6×4 sú čo najväčšie. */
+  /* Telefón na šírku (ležiaci mód): štvorcový záhon 4×4
+     cez celú výšku vľavo, vpravo stĺpec zákaziek a pod
+     nimi tlačidlá na sadenie. Keďže je záhon užší než
+     predtým, zákazky dostali o čosi viac šírky. */
   @media (orientation:landscape) and (max-height:600px) and (max-width:1000px){
     .wrap{padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     #gameView{gap:6px}
@@ -1959,7 +1968,7 @@
     .energy-bar{height:5px}
     .game{
       display:grid; gap:7px; flex:1 1 auto; min-height:0;
-      grid-template-columns:minmax(0,1fr) 252px;
+      grid-template-columns:minmax(0,1fr) 292px;
       grid-template-rows:minmax(0,1fr) auto;
       grid-template-areas:"board orders" "board actions";
     }
@@ -1967,7 +1976,7 @@
     .board-wrap{grid-area:board; min-height:0; padding:7px; border-radius:15px}
     .board{
       gap:6px;
-      width:min(100cqw,150cqh); height:min(73cqw,100cqh);
+      width:min(100cqw,100cqh); height:min(100cqw,100cqh);
     }
     .tile{border-radius:12px; padding:3px 2px 15px}
     .tile .name{font-size:9px; padding:1.5px 5px; bottom:4px; letter-spacing:0}
@@ -2000,7 +2009,7 @@
   /* Nízky telefón na šírku: zákazky ešte útlejšie, nech sa
      nič neoreže a záhon zostane veľký. */
   @media (orientation:landscape) and (max-height:430px) and (max-width:1000px){
-    .game{grid-template-columns:minmax(0,1fr) 232px}
+    .game{grid-template-columns:minmax(0,1fr) 272px}
     .game-bar{padding:3px 7px}
     .back-btn{padding:5px 10px; font-size:13px}
     .game-timer{padding:4px 8px; font-size:11px}
@@ -2244,6 +2253,27 @@
     .guide-bar-book{width:36px; height:36px; border-radius:12px}
     .guide-bar-book svg{width:22px; height:22px}
   }
+  /* Telefón na šírku (ležiaci mód): miesto tlačidla hudby
+     je na úvode tlačidlo Štart, ktorým sa hra spustí —
+     tlačidlo Začať hrať vyššie sa pri nízkej obrazovke
+     nemusí zmestiť do okna. Hudba sa vtedy prepína
+     ikonkou ♪ hore v hre; na výšku a na počítači zostáva
+     tlačidlo hudby ako doteraz. */
+  .menu-start-btn{display:none}
+  @media (orientation:landscape) and (max-height:600px) and (max-width:1000px){
+    #menuMusicBtn{display:none}
+    .menu-music .music-title{display:none}
+    .menu-music .sound-controls{flex-wrap:nowrap; gap:9px}
+    .menu-music .sound-toggle{min-width:0; flex:1 1 0; padding:8px 10px 8px 8px; gap:9px}
+    .menu-music .sound-toggle .sound-state{font-size:11.5px; line-height:1.25}
+    .menu-start-btn{
+      display:flex; color:#fff; border-color:rgba(255,255,255,.95);
+      background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+      box-shadow:0 8px 20px rgba(224,123,22,.45);
+    }
+    .menu-start-btn .sound-ico{background:rgba(255,255,255,.28); color:#fff}
+    .menu-start-btn .sound-state{color:#fff3e0}
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
@@ -2332,6 +2362,10 @@
       <p class="music-title">Hudba do záhrady</p>
       <p class="music-sub">Pusti si jemnú hudbu — bude hrať aj pri hraní, noty lietajú len tu na úvode. Znova ťukni a vypne sa.</p>
       <div class="sound-controls">
+        <button type="button" class="sound-toggle menu-start-btn" id="menuStartBtn" aria-label="Štart – začať hrať, Veľkí záhradkári">
+          <span class="sound-ico" aria-hidden="true">▶</span>
+          <span><b>Štart</b><span class="sound-state" id="menuStartState">Veľkí záhradkári</span></span>
+        </button>
         <button type="button" class="sound-toggle is-off" id="menuMusicBtn" aria-pressed="false" aria-label="Pustiť hudbu">
           <span class="sound-ico" aria-hidden="true">♪</span>
           <span><b>Hudba</b><span class="sound-state" id="menuMusicState">Vypnutá — ťukni a hrá</span></span>
@@ -2501,7 +2535,7 @@
         <section class="guide-card">
           <h3><span class="guide-num">2</span>Záhon a sadenie</h3>
           <ul>
-            <li>Záhon má <b>24 políčok</b> (4 riadky × 6 stĺpcov; na telefóne na výšku 4 stĺpce × 6 riadkov).</li>
+            <li>Záhon má na <b>počítači 24 políčok</b> (4 riadky × 6 stĺpcov) a na <b>mobile 16 políčok</b> (4 × 4), takže sa na ne na telefóne lepšie ťuká.</li>
             <li>Tlačidlami pod záhonom <b>Zasadiť semienko</b> a <b>Položiť kameň</b> pridáš novú vec. Každá stojí <b>1 energiu</b> a objaví sa na náhodnom voľnom políčku.</li>
             <li>Do novej hry vstupuješ s niekoľkými rastlinami a kameňmi už na záhone, s <b>26 energie</b> a <b>40 mincami</b>.</li>
             <li>Vec presunieš tak, že na ňu ťukneš a potom ťukneš na <b>prázdne políčko</b>. Ťuknutím na inú vec si obe vymenia miesta a opätovné ťuknutie výber zruší.</li>
@@ -3088,9 +3122,23 @@ function openGame(){
 function updateMenuPlayBtn(){
   var btn = $("menuPlayBtn");
   btn.hidden = false;
-  if(!started || gameEnded) btn.textContent = "▶ Začať hrať – " + MODES[selectedMode].name;
-  else if(selectedMode === mode) btn.textContent = "▶ Pokračovať v hre – " + MODES[mode].name;
-  else btn.textContent = "▶ Začať novú hru – " + MODES[selectedMode].name;
+  /* Tlačidlo Štart (na mobile na šírku miesto hudby) ukazuje
+     to isté ako tlačidlo Začať hrať: vybranú obtiažnosť,
+     pokračovanie v rozbehnutej hre alebo novú hru. */
+  var startBtn = $("menuStartBtn"), startState = $("menuStartState");
+  if(!started || gameEnded){
+    btn.textContent = "▶ Začať hrať – " + MODES[selectedMode].name;
+    if(startState) startState.textContent = MODES[selectedMode].name;
+    if(startBtn) startBtn.setAttribute("aria-label", "Štart – začať hrať, " + MODES[selectedMode].name);
+  } else if(selectedMode === mode){
+    btn.textContent = "▶ Pokračovať v hre – " + MODES[mode].name;
+    if(startState) startState.textContent = "Pokračovať v hre";
+    if(startBtn) startBtn.setAttribute("aria-label", "Štart – pokračovať v hre, " + MODES[mode].name);
+  } else {
+    btn.textContent = "▶ Začať novú hru – " + MODES[selectedMode].name;
+    if(startState) startState.textContent = "Nová hra – " + MODES[selectedMode].name;
+    if(startBtn) startBtn.setAttribute("aria-label", "Štart – začať novú hru, " + MODES[selectedMode].name);
+  }
   document.querySelectorAll("[data-mode-card]").forEach(function(card){
     var sel = card.getAttribute("data-mode-card") === selectedMode;
     card.classList.toggle("selected", sel);
@@ -3667,10 +3715,44 @@ function orderReady(order){
 }
 
 /* ================= Hra ================= */
+/* Veľkosť záhona: na mobile len 4×4 = 16 políčok (väčšie
+   na ťukanie), na počítači zostáva 4×6 = 24 políčok. */
+function boardCellCount(){
+  return isMobileLayout() ? 16 : 24;
+}
+/* Prechod cez hranicu mobil/počítač počas hry (otočenie
+   telefónu, zmena veľkosti okna): záhon sa zväčší alebo
+   zmenší na správny počet políčok a veci na ňom zostanú.
+   Pri zmenšení sa veci z odrezaných políčok presunú na
+   voľné miesta; ak voľné miesto nie je, zostanú tie
+   s vyššou úrovňou. */
+function adaptBoardToLayout(){
+  if(!board) return;
+  var target = boardCellCount();
+  if(board.length === target) return;
+  var next = new Array(target).fill(null);
+  var map = {}, overflow = [];
+  board.forEach(function(cell,i){
+    if(!cell) return;
+    if(i < target){ next[i] = cell; map[i] = i; }
+    else overflow.push({ cell:cell, from:i });
+  });
+  overflow.sort(function(a,b){ return b.cell.level - a.cell.level; });
+  overflow.forEach(function(item){
+    var slot = next.indexOf(null);
+    if(slot >= 0){ next[slot] = item.cell; map[item.from] = slot; }
+  });
+  board = next;
+  selected = (selected !== null && map[selected] !== undefined) ? map[selected] : null;
+  justPlaced = (justPlaced >= 0 && map[justPlaced] !== undefined) ? map[justPlaced] : -1;
+  if(slug){
+    if(map[slug.index] !== undefined) slug.index = map[slug.index];
+    else slug = null;
+  }
+}
 function resetGame(){
-  /* Záhon 4×6: 4 riadky a 6 stĺpcov = 24 väčších políčok
-     (na telefóne na výšku sa otočí na 4 stĺpce a 6 riadkov). */
-  board = new Array(24).fill(null);
+  var mobile = isMobileLayout();
+  board = new Array(mobile ? 16 : 24).fill(null);
   selected = null; toolMode = null;
   coins = 40; energy = 26; score = 0; ordersDone = 0; merges = 0;
   coinsConverted = false; convertedCoins = 0; coinBonusPoints = 0;
@@ -3682,13 +3764,24 @@ function resetGame(){
   tools = { water:2, spade:1, sun:0 };
   slug = null; wonShown = false; gameEnded = false; justPlaced = -1; restartArmed = false;
   lastSubmittedSignature = null;
-  board[7]  = { type:"flower", level:1 };
-  board[8]  = { type:"flower", level:1 };
-  board[16] = { type:"flower", level:2 };
-  board[10] = { type:"flower", level:3 };
-  board[13] = { type:"stone",  level:1 };
-  board[14] = { type:"stone",  level:1 };
-  board[15] = { type:"flower", level:4 };
+  if(mobile){
+    /* Rovnaké veci na začiatok, rozložené na záhone 4×4. */
+    board[5]  = { type:"flower", level:1 };
+    board[6]  = { type:"flower", level:1 };
+    board[9]  = { type:"flower", level:2 };
+    board[10] = { type:"flower", level:3 };
+    board[13] = { type:"stone",  level:1 };
+    board[14] = { type:"stone",  level:1 };
+    board[15] = { type:"flower", level:4 };
+  } else {
+    board[7]  = { type:"flower", level:1 };
+    board[8]  = { type:"flower", level:1 };
+    board[16] = { type:"flower", level:2 };
+    board[10] = { type:"flower", level:3 };
+    board[13] = { type:"stone",  level:1 };
+    board[14] = { type:"stone",  level:1 };
+    board[15] = { type:"flower", level:4 };
+  }
   orders = [];
   for(var oi=0; oi<3; oi++) orders.push(makeOrder());
   /* Nová hra: okienko na zapísanie skóre sa znova ukáže a odkaz
@@ -5065,7 +5158,10 @@ $("tableBtn").addEventListener("click", function(){
   sndPop();
   openTables();
 });
-$("menuPlayBtn").addEventListener("click", function(){
+/* Ťuknutie na Začať hrať aj na Štart (mobil na šírku)
+   robí to isté: pokračuje v rozbehnutej hre, alebo začne
+   novú vo vybranej obtiažnosti. */
+function handleMenuPlayClick(){
   if(started && !gameEnded && selectedMode === mode){
     $("startOverlay").hidden = true;
     overlayOpen = false;
@@ -5075,13 +5171,17 @@ $("menuPlayBtn").addEventListener("click", function(){
   }
   if(started && !gameEnded && selectedMode !== mode && !discardArmed){
     discardArmed = true;
-    this.textContent = "Naozaj začať novú hru? Ťukni ešte raz";
+    $("menuPlayBtn").textContent = "Naozaj začať novú hru? Ťukni ešte raz";
+    var startState = $("menuStartState");
+    if(startState) startState.textContent = "Naozaj nová hra? Ťukni ešte raz";
     toast("Rozbehnutá hra ("+MODES[mode].name+") sa skončí a začne nová: "+MODES[selectedMode].name+".");
     setTimeout(function(){ discardArmed = false; updateMenuPlayBtn(); }, 4000);
     return;
   }
   startNewGame(selectedMode);
-});
+}
+$("menuPlayBtn").addEventListener("click", handleMenuPlayClick);
+$("menuStartBtn").addEventListener("click", handleMenuPlayClick);
 document.querySelectorAll("[data-mode-card]").forEach(function(card){
   card.addEventListener("click", function(){
     selectMode(card.getAttribute("data-mode-card"));
@@ -5341,15 +5441,17 @@ $("winRestartBtn").addEventListener("click", function(){
 });
 
 /* Otočenie telefónu alebo zmena veľkosti okna cez hranicu
-   mobil/počítač: zákazky sa prekreslia (na mobile bez
-   tlačidla, na počítači s ním), vybrané náradie sa na
-   mobile zruší a hotová zákazka sa sama odošle. */
+   mobil/počítač: záhon sa prispôsobí (mobil 4×4, počítač
+   4×6) a veci na ňom zostanú, zákazky sa prekreslia (na
+   mobile bez tlačidla, na počítači s ním), vybrané náradie
+   sa na mobile zruší a hotová zákazka sa sama odošle. */
 lastMobileLayout = isMobileLayout();
 window.addEventListener("resize", function(){
   var nowMobile = isMobileLayout();
   if(nowMobile === lastMobileLayout) return;
   lastMobileLayout = nowMobile;
   if(nowMobile) toolMode = null;
+  adaptBoardToLayout();
   renderAll();
 });
 
