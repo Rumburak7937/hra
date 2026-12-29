@@ -634,7 +634,7 @@
   }
   /* Strana s tabuľkami: len ikonky hore (späť na úvod, hudba,
      zvuk včielky), zapisovanie skóre a dve karty — Malí a Veľkí
-     záhradkári, v každej Mesačná a Celková tabuľka. Žiadne
+     záhradkári, v každej mesačná tabuľka a NAJ záhradkári. Žiadne
      vysvetľujúce vety ani popisky navyše. */
   #tablesView{max-width:1040px; margin:0 auto}
   .tables-bar{justify-content:space-between}
@@ -650,9 +650,28 @@
   .tables-bar .icon-btn .bee-btn-ico svg{width:38px}
   .tables-trophy{flex:none; display:grid; place-items:center; width:52px; height:52px}
   .tables-trophy svg{width:44px; height:44px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}
+  /* Posledný zapísaný výsledok hore vedľa pohára — zostáva
+     viditeľný, kým sa nezačne ďalšia hra. */
+  .tables-trophy-wrap{display:flex; align-items:center; gap:10px; min-width:0}
+  .last-result{
+    display:flex; align-items:baseline; gap:8px; margin:0; white-space:nowrap;
+    background:rgba(255,255,255,.16); border:1.5px solid rgba(255,255,255,.45);
+    border-radius:999px; padding:7px 16px; color:#fff;
+    font-size:13px; font-weight:800; line-height:1.2;
+  }
+  .last-result[hidden]{display:none}
+  .last-result span{opacity:.92}
+  .last-result b{font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:16px; font-weight:800; color:#ffe9a8}
+  /* NAJ záhradkári majú 5 riadkov, mesačná tabuľka 3 —
+     preto dostane viac výšky. */
+  .lb-card .table-block.naj-block{flex:1.55 1 auto}
   @media (max-width:560px){
     .tables-home-btn,.tables-bar .icon-btn{width:48px; height:48px; border-radius:15px}
     .tables-trophy{display:none}
+    .last-result{padding:6px 12px; font-size:12px}
+    .last-result span{display:none}
+    .last-result b{font-size:14.5px}
   }
   .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
   .tables .score-card{
@@ -1026,9 +1045,9 @@
   .lb-card .table-block + .table-block{padding-top:10px}
   .lb-card h3{font-size:16.5px; margin-bottom:8px}
   .lb-card h3 .h3-ico{width:29px; height:29px}
-  .lb-card tbody td{padding:clamp(6px,1.2dvh,11px) 12px; font-size:15px}
+  .lb-card tbody td{padding:clamp(4px,0.8dvh,8px) 12px; font-size:15px}
   .lb-card td.num{font-size:17px}
-  .lb-card .rank{width:29px; height:29px}
+  .lb-card .rank{width:26px; height:26px}
   .lb-card .empty-row td{padding:12px 10px}
   .tables-back-bottom{margin-top:0; padding:13px 20px; font-size:17px; flex:none}
 
@@ -1179,13 +1198,13 @@
     .leaderboard-head{padding:9px 10px; gap:8px}
     .leaderboard-head .lb-art{width:40px; height:40px}
     .leaderboard-head h2{font-size:16.5px; line-height:1.15}
-    .lb-card .table-block{padding:8px 9px 10px}
-    .lb-card .table-block + .table-block{padding-top:8px}
-    .lb-card h3{font-size:13.5px; gap:6px; margin-bottom:6px; flex-wrap:wrap}
+    .lb-card .table-block{padding:6px 9px 8px}
+    .lb-card .table-block + .table-block{padding-top:6px}
+    .lb-card h3{font-size:13.5px; gap:6px; margin-bottom:4px; flex-wrap:wrap}
     .lb-card h3 .h3-ico{width:25px; height:25px; border-radius:8px}
-    .lb-card tbody td{padding:7px 6px; font-size:13px}
+    .lb-card tbody td{padding:4px 6px; font-size:13px}
     .lb-card td.num{font-size:15px}
-    .lb-card .rank{width:25px; height:25px; font-size:12px}
+    .lb-card .rank{width:22px; height:22px; font-size:11.5px}
     .lb-card .empty-row td{padding:10px 6px; font-size:12px}
     .tables-back-bottom{padding:12px 16px; font-size:16px}
     .tables-new-game-btn{width:100%; padding:12px 14px; font-size:16.5px}
@@ -1386,7 +1405,7 @@
   /* Tabuľky: pevné riadky — zapisovanie skóre a pod ním dve
      karty, ktoré vyplnia zvyšok výšky okna. */
   .tables{
-    display:grid; gap:10px;
+    display:grid; gap:10px; align-items:stretch;
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-rows:auto auto minmax(0,1fr);
   }
@@ -2383,7 +2402,10 @@
   <div id="tablesView" hidden>
     <div class="game-bar tables-bar">
       <button type="button" class="tables-home-btn" id="tablesBackBtn" aria-label="Späť na úvod" title="Späť na úvod"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.5V20h11V9.5"/><path d="M10 20v-5h4v5"/></svg></button>
+      <div class="tables-trophy-wrap">
       <span class="tables-trophy" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20v6c0 7-4.5 11.5-10 11.5S14 19 14 12Z" fill="#f4b41a"/><path d="M14 9H8c0 6 3 9.5 8 10M34 9h6c0 6-3 9.5-8 10" fill="none" stroke="#f4b41a" stroke-width="3.4" stroke-linecap="round"/><path d="M24 23.5V31" stroke="#d9960d" stroke-width="4"/><path d="M16 38h16l-1.6-7h-12.8Z" fill="#d9960d"/><path d="M24 10l1.7 3.6 4 .5-2.9 2.7.8 3.9-3.6-2-3.6 2 .8-3.9-2.9-2.7 4-.5Z" fill="#fff3b0"/></svg></span>
+      <p class="last-result" id="lastResult" hidden><span>Posledný výsledok</span><b id="lastResultText"></b></p>
+      </div>
       <div class="scene-tools">
         <button class="icon-btn music-icon-btn is-off" id="tablesMusicBtn" aria-label="Pustiť hudbu" aria-pressed="false" title="Hudba – pustiť / vypnúť">♪</button>
         <button class="icon-btn is-on" id="tablesBeeBtn" aria-label="Vypnúť zvuk včielky" aria-pressed="true" title="Zvuk včielky – zapnúť / vypnúť"><span class="bee-btn-ico" id="tablesBeeIco" aria-hidden="true"></span></button>
@@ -2423,11 +2445,11 @@
           </table>
         </div>
       </div>
-      <div class="table-block">
-        <h3><span class="h3-ico trophy" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5c0 3.5-2.2 5.7-5 5.7S7 12.5 7 9Z"/><path d="M7 6H4.5c0 3 1.6 4.8 4 5M17 6h2.5c0 3-1.6 4.8-4 5M12 14.7V18M8.5 20.5h7l-.8-2.5H9.3Z"/></svg></span>Celková tabuľka</h3>
+      <div class="table-block naj-block">
+        <h3><span class="h3-ico trophy" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5c0 3.5-2.2 5.7-5 5.7S7 12.5 7 9Z"/><path d="M7 6H4.5c0 3 1.6 4.8 4 5M17 6h2.5c0 3-1.6 4.8-4 5M12 14.7V18M8.5 20.5h7l-.8-2.5H9.3Z"/></svg></span>NAJ záhradkári</h3>
         <div class="table-scroll">
           <table>
-            <caption class="sr-only">Prví traja malí záhradkári celkovo</caption>
+            <caption class="sr-only">Päť najlepších malých záhradkárov — NAJ záhradkári</caption>
             <tbody id="overallBodyMali"></tbody>
           </table>
         </div>
@@ -2448,11 +2470,11 @@
           </table>
         </div>
       </div>
-      <div class="table-block">
-        <h3><span class="h3-ico trophy" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5c0 3.5-2.2 5.7-5 5.7S7 12.5 7 9Z"/><path d="M7 6H4.5c0 3 1.6 4.8 4 5M17 6h2.5c0 3-1.6 4.8-4 5M12 14.7V18M8.5 20.5h7l-.8-2.5H9.3Z"/></svg></span>Celková tabuľka</h3>
+      <div class="table-block naj-block">
+        <h3><span class="h3-ico trophy" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5c0 3.5-2.2 5.7-5 5.7S7 12.5 7 9Z"/><path d="M7 6H4.5c0 3 1.6 4.8 4 5M17 6h2.5c0 3-1.6 4.8-4 5M12 14.7V18M8.5 20.5h7l-.8-2.5H9.3Z"/></svg></span>NAJ záhradkári</h3>
         <div class="table-scroll">
           <table>
-            <caption class="sr-only">Prví traja veľkí záhradkári celkovo</caption>
+            <caption class="sr-only">Päť najlepších veľkých záhradkárov — NAJ záhradkári</caption>
             <tbody id="overallBody"></tbody>
           </table>
         </div>
@@ -2639,7 +2661,7 @@
           <ul>
             <li>Hra veľkých záhradkárov sa skončí po <b>20 objednávkach</b>, hra malých po <b>10 minútach</b>. Mince sa premenia na body (+5 za mincu).</li>
             <li>Napíš svoje meno (najviac 6 znakov) a ťukni na <b>Zapísať skóre</b>.</li>
-            <li>V tabuľkách nájdeš pre každú obtiažnosť <b>Tabuľku</b> s aktuálnym mesiacom a <b>Celkovú tabuľku</b> — v každej prvé <b>3 miesta</b>.</li>
+            <li>V tabuľkách nájdeš pre každú obtiažnosť <b>Tabuľku</b> s aktuálnym mesiacom (prvé <b>3 miesta</b>) a <b>NAJ záhradkárov</b> s <b>5 najlepšími výsledkami</b>. Posledný zapísaný výsledok zostane hore vedľa pohára až do ďalšej hry.</li>
             <li>Veľkí záhradkári môžu po konci <b>hrať ďalej bez konca</b>: mince už majú premenené na body, zákazky chodia ďalej po 90 sekundách a obtiažnosť znova rastie od ľahkých zákaziek.</li>
           </ul>
         </section>
@@ -2647,7 +2669,7 @@
         <section class="guide-card">
           <h3><span class="guide-num">10</span>Ikonky hore v hre</h3>
           <div class="guide-icons">
-            <div class="guide-icon-row"><span class="guide-icon-box"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></span><p><b>Tabuľky výsledkov</b> — mesačná a celková tabuľka oboch obtiažností.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></span><p><b>Tabuľky výsledkov</b> — mesačná tabuľka a NAJ záhradkári oboch obtiažností.</p></div>
             <div class="guide-icon-row"><span class="guide-icon-box"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 4.5 6c0 4.5 3 7 7.5 7Z"/><path d="M12 11c0-4 3-7 7.5-7 0 4.5-3 7-7.5 7Z"/></svg></span><p><b>Tabuľka rastlín a kameňov</b> — čo z čoho vznikne a akú to má hodnotu.</p></div>
             <div class="guide-icon-row"><span class="guide-icon-box">♪</span><p><b>Hudba</b> — ťuknutím sa pustí, ďalším ťuknutím vypne. Hrá aj pri hraní.</p></div>
             <div class="guide-icon-row"><span class="guide-icon-box"><span class="bee-btn-ico" id="guideBeeIco" aria-hidden="true"></span></span><p><b>Zvuk včielky</b> — zapína a vypína bzučanie včielky a motýľov.</p></div>
@@ -3061,7 +3083,7 @@ var GOAL = 20, ORDERS_PER_SEASON = 5, ORDER_TIME = 90;
 var musicOn = false, beeSoundOn = true, audioCtx = null;
 var orderSeq = 0;
 var monthlyRecords = [], overallRecords = [], monthlyRecordsMali = [], overallRecordsMali = [], latestRecordId = null, latestRecordKey = null;
-var storedMonthKey = null, lastSubmittedSignature = null;
+var storedMonthKey = null, lastSubmittedSignature = null, lastSubmittedResult = null;
 var SUPABASE_URL = "https://ixpdwabindvbhccifglz.supabase.co";
 var SUPABASE_KEY = "sb_publishable_sEPHAtkRVBzBMIv7XnshOg_eISaNVKu";
 var tablesLoading = false, tablesLoaded = false, tablesLoadPromise = null;
@@ -3764,6 +3786,8 @@ function resetGame(){
   tools = { water:2, spade:1, sun:0 };
   slug = null; wonShown = false; gameEnded = false; justPlaced = -1; restartArmed = false;
   lastSubmittedSignature = null;
+  /* Ďalšia hra: posledný výsledok vedľa pohára zmizne. */
+  lastSubmittedResult = null;
   if(mobile){
     /* Rovnaké veci na začiatok, rozložené na záhone 4×4. */
     board[5]  = { type:"flower", level:1 };
@@ -4035,9 +4059,9 @@ function loadTables(){
   var month = encodeURIComponent(storedMonthKey);
   tablesLoadPromise = Promise.all([
     supabaseRequest("vysledky?select=*&mesiac=eq."+month+"&order=skore.desc&limit=3"),
-    supabaseRequest("vysledky?select=*&or=(mesiac.is.null,mesiac.not.like.*-mali)&order=skore.desc&limit=3"),
+    supabaseRequest("vysledky?select=*&or=(mesiac.is.null,mesiac.not.like.*-mali)&order=skore.desc&limit=5"),
     supabaseRequest("vysledky?select=*&mesiac=eq."+month+"-mali&order=skore.desc&limit=3"),
-    supabaseRequest("vysledky?select=*&mesiac=like.*-mali&order=skore.desc&limit=3")
+    supabaseRequest("vysledky?select=*&mesiac=like.*-mali&order=skore.desc&limit=5")
   ]).then(function(results){
     monthlyRecords = (results[0] || []).map(mapRecord);
     overallRecords = (results[1] || []).map(mapRecord);
@@ -4111,7 +4135,19 @@ function updateTableMonthLabels(){
   var label = "· " + MONTH_NAMES_SK[now.getMonth()] + " " + now.getFullYear();
   document.querySelectorAll(".table-month").forEach(function(el){ el.textContent = label; });
 }
+function renderLastResult(){
+  var el = $("lastResult"), text = $("lastResultText");
+  if(!el || !text) return;
+  if(lastSubmittedResult){
+    text.textContent = lastSubmittedResult.name + " · " + lastSubmittedResult.score.toLocaleString("sk-SK");
+    el.hidden = false;
+  } else {
+    text.textContent = "";
+    el.hidden = true;
+  }
+}
 function renderLeaderboard(){
+  renderLastResult();
   updateTableMonthLabels();
   var loading = tablesLoading && !tablesLoaded;
   var empty = loading ? "Načítavam…" : "Zatiaľ žiadny výsledok.";
@@ -4148,6 +4184,7 @@ function clearTables(silent){
     latestRecordId = null;
     latestRecordKey = "";
     lastSubmittedSignature = "";
+    lastSubmittedResult = null;
     renderLeaderboard();
     return loadTables();
   }).then(function(ok){
@@ -4186,14 +4223,17 @@ function addRecord(name, silent){
     var inserted = (rows && rows[0]) ? mapRecord(rows[0]) : { id:null, name:name, score:submittedScore };
     latestRecordId = (inserted.id!=null ? inserted.id : null);
     latestRecordKey = inserted.name+"|"+inserted.score;
+    /* Hore vedľa pohára zostane až do ďalšej hry. */
+    lastSubmittedResult = { name:inserted.name, score:inserted.score };
+    renderLastResult();
     return loadTables().then(function(ok){
       if(!ok){
         if(mode === "mali"){
           monthlyRecordsMali = sortRecords(monthlyRecordsMali.concat([inserted])).slice(0,3);
-          overallRecordsMali = sortRecords(overallRecordsMali.concat([inserted])).slice(0,3);
+          overallRecordsMali = sortRecords(overallRecordsMali.concat([inserted])).slice(0,5);
         } else {
           monthlyRecords = sortRecords(monthlyRecords.concat([inserted])).slice(0,3);
-          overallRecords = sortRecords(overallRecords.concat([inserted])).slice(0,3);
+          overallRecords = sortRecords(overallRecords.concat([inserted])).slice(0,5);
         }
       }
       updateLeaderboardTexts();
@@ -4205,9 +4245,9 @@ function addRecord(name, silent){
         var msg;
         if(monthlyPlace>0){
           msg = "Zapísané — v tabuľke "+MODES[mode].genitive+" si na "+monthlyPlace+". mieste";
-          msg += overallPlace>0 ? " a celkovo na "+overallPlace+". mieste!" : ".";
+          msg += overallPlace>0 ? " a medzi NAJ záhradkármi na "+overallPlace+". mieste!" : ".";
         } else if(overallPlace>0){
-          msg = "Zapísané — celkovo si na "+overallPlace+". mieste!";
+          msg = "Zapísané — medzi NAJ záhradkármi si na "+overallPlace+". mieste!";
         } else {
           msg = "Výsledok je zapísaný. Skús nazbierať viac bodov!";
         }
@@ -5384,10 +5424,10 @@ $("winScoreForm").addEventListener("submit", function(ev){
       msg.hidden = false;
     } else if(result.monthlyPlace>0){
       msg.textContent = "Zapísané! V tabuľke "+MODES[mode].genitive+" si na "+result.monthlyPlace+". mieste"+
-        (result.overallPlace>0 ? " a celkovo na "+result.overallPlace+". mieste." : ".");
+        (result.overallPlace>0 ? " a medzi NAJ záhradkármi na "+result.overallPlace+". mieste." : ".");
       msg.hidden = false;
     } else if(result.overallPlace>0){
-      msg.textContent = "Zapísané! Celkovo si na "+result.overallPlace+". mieste.";
+      msg.textContent = "Zapísané! Medzi NAJ záhradkármi si na "+result.overallPlace+". mieste.";
       msg.hidden = false;
     } else {
       msg.textContent = "Výsledok je zapísaný. Skús nazbierať viac bodov!";
