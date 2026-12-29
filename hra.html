@@ -137,7 +137,7 @@
       linear-gradient(160deg,#3f9e57,#256b3a 55%,#1a5229);
     box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -14px 28px rgba(0,0,0,.22);
   }
-  .board{display:grid; grid-template-columns:repeat(5,1fr); gap:9px; position:relative; z-index:1}
+  .board{display:grid; grid-template-columns:repeat(6,1fr); gap:9px; position:relative; z-index:1}
   .tile{
     position:relative; aspect-ratio:1/1; border:none; border-radius:16px; padding:4px 2px 16px;
     background:
@@ -889,6 +889,938 @@
     .modal .mode-card .mode-check{margin-top:6px}
     .start-btn{padding:13px 22px; font-size:18px}
   }
+  /* ---------- Všetko v jednom okne bez rolovania ----------
+     Úvod, hra, tabuľky aj okno rastlín sa vždy zmestia do
+     výšky okna: stránka sa neposúva hore-dole, veci sa podľa
+     výšky obrazovky trochu zmenšia a záhon sa prispôsobí
+     voľnému miestu. */
+  html,body{height:100%; overflow:hidden; overscroll-behavior:none}
+  body{min-height:0; padding:0}
+  .wrap{
+    height:100vh; height:100dvh; display:flex; flex-direction:column;
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  #menuView,#tablesView,#gameView,#referenceView{
+    flex:1 1 auto; min-height:0; width:100%;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  #menuView[hidden],#tablesView[hidden],#gameView[hidden],#referenceView[hidden]{display:none}
+  #menuView{justify-content:center}
+  #referenceView{max-width:920px; margin:0 auto}
+
+  /* Úvod */
+  .scene{flex:1 1 auto; min-height:0; max-height:330px; padding:16px 22px 52px; display:flex}
+  .scene-inner{width:100%}
+  .scene .mountains{height:clamp(52px,12dvh,96px)}
+  .scene .sun{width:clamp(38px,7dvh,52px); height:clamp(38px,7dvh,52px)}
+  .scene h1{font-size:clamp(30px,min(6vw,7.5dvh),54px)}
+  .scene .subtitle{margin-top:6px; font-size:clamp(12.5px,min(2.4vw,2.3dvh),16px); line-height:1.42}
+  .season-badge{margin-top:9px; padding:5px 12px; font-size:12.5px}
+  #menuView .menu-play{margin-top:0; padding:12px 18px 14px; flex:none}
+  #menuView .menu-play h2{font-size:clamp(19px,3dvh,24px)}
+  .mode-select{margin:8px 0 2px}
+  #menuView .mode-card{padding:10px 14px}
+  #menuView .mode-card .mode-art{width:clamp(44px,7dvh,60px); height:clamp(44px,7dvh,60px)}
+  .mode-card>span>b{font-size:17px}
+  .mode-card .mode-desc{font-size:12.5px; margin-top:3px}
+  .mode-card .mode-check{margin-top:5px}
+  .menu-note{margin:8px auto 0; padding:6px 16px; font-size:13.5px}
+  .menu-play-actions{margin-top:9px; gap:9px}
+  .menu-play-btn{padding:13px 24px; font-size:20px}
+  .menu-table-btn{padding:11px 16px; font-size:16px}
+  .menu-music{margin-top:0; min-height:0; padding:14px 18px; flex:none}
+  .music-title{font-size:21px}
+  .music-sub{margin-bottom:10px; font-size:13.5px}
+  .sound-toggle{padding:9px 16px 9px 10px}
+  .sound-toggle .sound-ico{width:48px; height:48px; font-size:28px}
+  .sound-toggle .bee-ico svg{width:43px}
+  .sound-toggle b{font-size:18px}
+
+  /* Hra */
+  #gameView{gap:8px}
+  .game-bar{position:static; flex:none; flex-wrap:nowrap; padding:8px 12px; gap:8px 12px}
+  .back-btn{padding:10px 16px; font-size:16px}
+  .game-bar-title span{font-size:20px}
+  .game-bar-title small{font-size:12px}
+  .game-timer{padding:7px 12px; font-size:13.5px}
+  .scene-tools{gap:7px}
+  .icon-btn{width:40px; height:40px; border-radius:13px}
+  .stats{margin:0; gap:8px; flex:none}
+  .stat{padding:6px 12px; gap:9px}
+  .stat .ico{width:30px; height:30px}
+  .stat .ico svg{width:28px; height:28px}
+  .stat .lab{font-size:10.5px}
+  .stat .val{font-size:19px}
+  .energy-bar{height:6px}
+  .game{
+    flex:1 1 auto; min-height:0; gap:10px; align-items:stretch;
+    grid-template-columns:minmax(0,1fr) 340px;
+    grid-template-rows:minmax(0,1fr) auto;
+  }
+  .game .card{padding:12px 14px; display:flex; flex-direction:column; min-height:0; overflow:hidden}
+  .game .card h2{font-size:19px; margin-bottom:2px; flex:none}
+  .board-card .hint{font-size:12.5px; line-height:1.35; margin-bottom:8px; flex:none}
+  .board-wrap{flex:1 1 auto; min-height:0; padding:10px; display:grid; place-items:center}
+  .board{
+    height:100%; max-width:100%; aspect-ratio:3/2; gap:8px;
+    grid-template-rows:repeat(4,minmax(0,1fr));
+  }
+  .tile{aspect-ratio:auto; min-height:0; min-width:0; padding:3px 2px 15px}
+  .plant-actions{margin-top:10px; gap:9px; flex:none}
+  .big-btn{padding:9px 12px}
+  .big-btn .b-ico{width:40px; height:40px}
+  .big-btn .b-title{font-size:17px}
+  .big-btn .b-sub{font-size:11.5px}
+  .board-tip{margin-top:8px; font-size:12px; line-height:1.35; flex:none}
+  .orders{flex:1 1 auto; min-height:0; gap:8px}
+  .order{
+    flex:1 1 0; min-height:0; padding:9px 11px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .avatar{width:36px; height:36px; font-size:15px}
+  .order-who{font-size:14px}
+  .order-from{font-size:11.5px}
+  .order-items{margin:7px 0; gap:7px; flex-wrap:wrap}
+  .order-item{padding:4px 9px 4px 4px; font-size:12.5px}
+  .order-item .oi-art{width:32px; height:32px}
+  .order-timer{margin:0 0 7px}
+  .timer-clock{font-size:13.5px}
+  .reward{font-size:12.5px}
+  .reward b{font-size:14px}
+  .deliver-btn{padding:7px 15px; font-size:14px}
+  .tools-card h2{margin-bottom:8px}
+  .tools{gap:8px}
+  .tool{padding:9px 7px 8px}
+  .tool .t-ico{width:44px; height:44px; border-radius:13px; padding:4px}
+  .tool .t-name{font-size:13.5px; margin:6px 0 2px}
+  .tool .t-desc{font-size:11px; margin-bottom:7px; min-height:0}
+  .tool .count{top:5px; right:5px; min-width:21px; height:21px; font-size:11.5px}
+  .tool-use,.tool-buy{padding:6px 4px; font-size:12px; min-height:32px}
+  .tool-use{margin-bottom:4px}
+
+  /* Tabuľky výsledkov */
+  #tablesView{gap:9px}
+  .tables-bar{padding:8px 12px}
+  .tables-home-btn,.tables-bar .icon-btn{width:48px; height:48px}
+  .tables{
+    flex:1 1 auto; min-height:0; margin-top:0; gap:10px;
+    display:flex; flex-wrap:wrap; align-content:stretch;
+  }
+  .tables-new-game{flex:1 1 100%; padding:10px 14px}
+  .tables-new-game-btn{padding:12px 22px; font-size:18px}
+  .tables .score-card{flex:1 1 100%; padding:12px 16px}
+  .tables .current-result{margin-bottom:9px; padding:6px 22px 6px 14px}
+  .tables .current-result .score-star,.tables .current-result .score-star svg{width:30px; height:30px}
+  .tables .current-result b{font-size:28px}
+  .tables .score-form input{font-size:16px; padding:11px 14px}
+  .tables .score-form button{font-size:16px; padding:11px 20px}
+  .tables .table-status{margin-top:8px}
+  .lb-card{flex:1 1 0; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden}
+  .leaderboard-head{padding:11px 16px; gap:11px; flex:none}
+  .leaderboard-head .lb-art{width:48px; height:48px}
+  .leaderboard-head h2{font-size:23px}
+  .lb-card .table-block{
+    flex:1 1 0; min-height:0; display:flex; flex-direction:column;
+    justify-content:center; padding:10px 16px 12px;
+  }
+  .lb-card .table-block + .table-block{padding-top:10px}
+  .lb-card h3{font-size:16.5px; margin-bottom:8px}
+  .lb-card h3 .h3-ico{width:29px; height:29px}
+  .lb-card tbody td{padding:clamp(6px,1.2dvh,11px) 12px; font-size:15px}
+  .lb-card td.num{font-size:17px}
+  .lb-card .rank{width:29px; height:29px}
+  .lb-card .empty-row td{padding:12px 10px}
+  .tables-back-bottom{margin-top:0; padding:13px 20px; font-size:17px; flex:none}
+
+  /* Tabuľka rastlín a kameňov */
+  .reference-card{
+    margin-top:0; flex:1 1 auto; min-height:0; overflow:hidden;
+    display:flex; flex-direction:column; padding:14px 18px;
+  }
+  .reference-card h2{font-size:20px}
+  .reference-card .hint{font-size:13px; margin-bottom:8px}
+  .reference-card .table-scroll{flex:1 1 auto; min-height:0}
+  .reference-card table{height:100%}
+  .reference-card caption{padding:8px 12px 2px}
+  .reference-card tbody td{padding:clamp(4px,1dvh,9px) 11px}
+  .ref-item .ref-art{width:36px; height:36px}
+  .reference-card .table-note{margin-top:8px}
+  .reference-card .show-table-btn{margin-top:10px; padding:12px 18px; font-size:16px}
+
+  /* Okienka */
+  .overlay{padding:12px}
+  .modal{
+    max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px);
+    overflow:hidden; padding:18px 22px 16px;
+    display:flex; flex-direction:column; justify-content:center;
+  }
+  .modal .m-art{width:clamp(62px,14dvh,120px)}
+  .modal h2{font-size:clamp(24px,4dvh,30px)}
+  .modal p{font-size:14px; line-height:1.45; margin-bottom:10px}
+  .steps{margin:10px 0 12px; gap:8px}
+  .step{padding:9px 8px}
+  .step .s-ico{width:42px; height:42px}
+  .start-btn{padding:13px 30px; font-size:19px}
+  .win-stats{margin:10px 0 12px}
+  .win-stat{padding:9px 6px}
+  .win-stat .w-val{font-size:22px}
+  .win-score-box{padding:12px; margin-bottom:12px}
+  .win-back-btn{padding:12px 20px; margin-bottom:10px; font-size:17px}
+  .modal .ghost-btn{padding:6px 14px; margin-top:8px}
+
+  /* Užšie okno: objednávky a náradie ako pásy nad a pod záhonom */
+  @media (max-width:900px){
+    .game{display:flex; flex-direction:column; gap:8px}
+    .orders-card{order:1; flex:none}
+    .board-card{order:2; flex:1 1 auto; min-height:0}
+    .tools-card{order:3; flex:none}
+    .orders{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px}
+    .order{padding:8px}
+    .order-items{flex-direction:row; align-items:stretch}
+    .order-item{flex:1 1 44%}
+    .tables{flex-wrap:wrap}
+    .lb-card{flex:1 1 0}
+  }
+
+  /* Telefón na výšku */
+  @media (max-width:560px){
+    .wrap{padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #menuView,#tablesView,#gameView,#referenceView{gap:8px}
+    .scene{padding:14px 16px 46px; border-radius:22px}
+    .scene h1{font-size:clamp(29px,9vw,38px)}
+    .scene .subtitle{font-size:13px; line-height:1.42}
+    .season-badge{font-size:11.5px; padding:5px 10px}
+    .scene .sun{right:14px; top:12px}
+    .scene .mountains{height:64px}
+    #menuView .menu-play{padding:11px 12px 12px}
+    #menuView .menu-play h2{font-size:20px}
+    #menuView .mode-select{grid-template-columns:1fr 1fr; gap:8px; margin-top:7px}
+    #menuView .mode-card{flex-direction:column; align-items:center; text-align:center; gap:5px; padding:9px 6px}
+    #menuView .mode-card .mode-art{width:48px; height:48px}
+    #menuView .mode-card>span>b{font-size:15.5px}
+    #menuView .mode-card .mode-desc{font-size:11.5px}
+    .mode-card .mode-check{font-size:11px; margin-top:4px; padding:2px 8px}
+    .menu-note{font-size:12.5px; padding:6px 12px; margin-top:7px; border-radius:16px}
+    .menu-play-actions{margin-top:8px; gap:8px}
+    #menuView .menu-play-btn{padding:12px 10px; font-size:17.5px}
+    #menuView .menu-table-btn{padding:10px 6px; font-size:14px}
+    .menu-music{padding:12px 10px; border-radius:22px}
+    .music-title{font-size:19px}
+    .music-sub{font-size:12.5px; margin-bottom:9px}
+    .sound-controls{gap:8px; flex-wrap:nowrap}
+    .sound-toggle{min-width:0; flex:1 1 0; padding:8px; gap:8px; border-radius:16px}
+    .sound-toggle .sound-ico{width:42px; height:42px; font-size:25px; border-radius:13px}
+    .sound-toggle .bee-ico svg{width:38px}
+    .sound-toggle b{font-size:15.5px}
+    .sound-toggle .sound-state{font-size:11.5px}
+
+    .game-bar{flex-wrap:wrap; padding:8px; gap:7px; border-radius:17px}
+    .back-btn{padding:9px 12px; font-size:14.5px; border-radius:12px}
+    .game-bar-title{flex:1 1 auto}
+    .game-bar-title span{font-size:16px}
+    .game-bar-title small{display:none}
+    .game-timer{padding:6px 9px; font-size:12px}
+    #gameView .game-bar .scene-tools{flex:1 1 100%; justify-content:space-between; margin-left:0}
+    .game-bar .icon-btn{width:38px; height:38px}
+    .stats{grid-template-columns:repeat(4,1fr); gap:6px}
+    .stat{padding:5px 7px; gap:6px; border-radius:13px}
+    .stat .ico{width:24px; height:24px}
+    .stat .ico svg{width:22px; height:22px}
+    .stat .lab{font-size:9px; letter-spacing:.3px}
+    .stat .val{font-size:16px}
+    .energy-bar{height:5px}
+    .game .card{padding:9px 10px; border-radius:17px}
+    .game .card h2{display:none}
+    .board-card .hint{display:none}
+    .order{padding:7px 6px; border-radius:13px}
+    .avatar{display:none}
+    .order-who{font-size:11.5px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .order-from{display:none}
+    .order-items{margin:5px 0; gap:4px}
+    .order-item{font-size:10px; padding:3px 5px 3px 3px; gap:4px; border-radius:10px; line-height:1.2}
+    .order-item .oi-art{width:24px; height:24px; flex:none}
+    .order-timer{flex-direction:row; align-items:center; gap:6px; margin:0 0 5px}
+    .timer-clock{font-size:12.5px}
+    .timer-bar{flex:1; width:auto}
+    .order-no-timer{font-size:10.5px; padding:3px 7px}
+    .order-foot{flex-direction:column; align-items:stretch; gap:5px}
+    .reward{font-size:10.5px; text-align:center; line-height:1.3}
+    .reward b{font-size:11.5px}
+    .deliver-btn{padding:6px 4px; font-size:12px; width:100%; min-height:32px}
+    .board-wrap{padding:8px; border-radius:15px}
+    .board{gap:6px}
+    .tile{border-radius:11px; padding-bottom:13px}
+    .tile .name{font-size:8px; padding:1px 4px}
+    .plant-actions{margin-top:8px; gap:8px}
+    .big-btn{padding:8px 9px; gap:8px; border-radius:14px}
+    .big-btn .b-ico{width:34px; height:34px; border-radius:11px}
+    .big-btn .b-title{font-size:14.5px}
+    .big-btn .b-sub{font-size:10.5px}
+    .board-tip{margin-top:7px; font-size:10.5px; line-height:1.35}
+    .tools{gap:7px}
+    .tool{padding:8px 5px 7px; border-radius:13px}
+    .tool .t-ico{width:36px; height:36px}
+    .tool .t-name{font-size:12.5px; margin:5px 0 1px}
+    .tool .t-desc{font-size:10px; line-height:1.28; margin-bottom:6px}
+    .tool-use,.tool-buy{font-size:11.5px; padding:5px 3px; min-height:30px}
+
+    .tables-bar{flex-wrap:nowrap}
+    .tables-home-btn,.tables-bar .icon-btn{width:44px; height:44px; border-radius:14px}
+    .tables-trophy{display:none}
+    .tables{gap:8px}
+    .tables .score-card{padding:10px 12px}
+    .tables .current-result{padding:5px 18px 5px 12px; margin-bottom:8px}
+    .tables .current-result b{font-size:24px}
+    .tables .score-form{flex-direction:row; gap:8px}
+    .tables .score-form input{font-size:15px; padding:10px 12px; min-width:0}
+    .tables .score-form button{width:auto; font-size:15px; padding:10px 16px}
+    .after-submit{gap:8px}
+    .after-home-btn{width:50px}
+    .leaderboard-head{padding:9px 10px; gap:8px}
+    .leaderboard-head .lb-art{width:40px; height:40px}
+    .leaderboard-head h2{font-size:16.5px; line-height:1.15}
+    .lb-card .table-block{padding:8px 9px 10px}
+    .lb-card .table-block + .table-block{padding-top:8px}
+    .lb-card h3{font-size:13.5px; gap:6px; margin-bottom:6px; flex-wrap:wrap}
+    .lb-card h3 .h3-ico{width:25px; height:25px; border-radius:8px}
+    .lb-card tbody td{padding:7px 6px; font-size:13px}
+    .lb-card td.num{font-size:15px}
+    .lb-card .rank{width:25px; height:25px; font-size:12px}
+    .lb-card .empty-row td{padding:10px 6px; font-size:12px}
+    .tables-back-bottom{padding:12px 16px; font-size:16px}
+    .tables-new-game-btn{width:100%; padding:12px 14px; font-size:16.5px}
+
+    .reference-card{padding:11px 12px}
+    .reference-card h2{font-size:18px}
+    .reference-card .hint{font-size:12px}
+    .reference-card table{font-size:12.5px}
+    .ref-item{gap:6px}
+    .ref-item .ref-art{width:30px; height:30px}
+    .ref-item .ref-val{font-size:10.5px}
+    .reference-card .show-table-btn{padding:11px 14px; font-size:15px}
+
+    .modal{padding:14px 16px 13px; border-radius:22px}
+    .modal .m-art{width:58px}
+    .modal h2{font-size:24px}
+    .modal p{font-size:13px; margin-bottom:8px}
+    .steps{grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0 10px; text-align:center}
+    .step{display:block; padding:7px 5px}
+    .step .s-ico{width:32px; height:32px; margin:0 auto 4px}
+    .step b{font-size:12px}
+    .step span{font-size:10.5px; line-height:1.3}
+    .modal .mode-select{grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px}
+    .modal .mode-card{flex-direction:column; align-items:center; text-align:center; gap:5px; padding:9px 6px}
+    .modal .mode-card .mode-art{width:44px; height:44px}
+    .modal .mode-card>span>b{font-size:15px}
+    .modal .mode-card .mode-desc{font-size:11px}
+    .start-btn{padding:12px 20px; font-size:17.5px}
+    .win-score-form{flex-direction:row; gap:8px}
+    .win-score-form button{width:auto; padding:11px 14px; font-size:14px}
+    .win-score-box label{font-size:15px; margin-bottom:7px}
+    .win-show-table-btn{padding:11px 14px; font-size:16px}
+  }
+
+  /* Nízke okno (telefón na šírku, malé okno v e-shope) */
+  @media (max-height:600px){
+    .wrap{padding-top:7px; padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #menuView,#tablesView,#gameView,#referenceView{gap:7px}
+    .scene{padding:11px 18px 38px}
+    .scene .subtitle{font-size:12.5px}
+    #menuView .menu-play{padding:9px 14px 10px}
+    #menuView .mode-card .mode-art{width:40px; height:40px}
+    .menu-note{display:none}
+    .menu-play-btn{padding:10px 18px; font-size:17px}
+    .menu-table-btn{padding:9px 12px; font-size:14.5px}
+    .menu-music{padding:10px 14px}
+    .music-sub{display:none}
+    .music-title{font-size:18px; margin-bottom:8px}
+    .sound-toggle{padding:7px 12px 7px 8px}
+    .sound-toggle .sound-ico{width:40px; height:40px; font-size:24px}
+    .sound-toggle b{font-size:16px}
+    .game-bar{padding:6px 10px}
+    .back-btn{padding:8px 13px; font-size:14.5px}
+    .game-bar-title span{font-size:17px}
+    .game-bar-title small{display:none}
+    .icon-btn{width:36px; height:36px}
+    .stat{padding:4px 10px}
+    .stat .ico{width:24px; height:24px}
+    .stat .ico svg{width:22px; height:22px}
+    .stat .val{font-size:16px}
+    .game .card{padding:9px 11px}
+    .game .card h2{font-size:16px}
+    .board-card .hint{display:none}
+    .board-tip{display:none}
+    .plant-actions{margin-top:8px}
+    .big-btn{padding:7px 10px}
+    .big-btn .b-ico{width:32px; height:32px}
+    .big-btn .b-title{font-size:15px}
+    .order{padding:7px 9px}
+    .avatar{width:30px; height:30px}
+    .order-items{margin:5px 0}
+    .order-item .oi-art{width:26px; height:26px}
+    .tool .t-ico{width:34px; height:34px}
+    .tool .t-desc{display:none}
+    .tool .t-name{margin:4px 0 6px}
+    .tables-home-btn,.tables-bar .icon-btn{width:42px; height:42px}
+    .tables .score-card{padding:9px 14px}
+    .tables .current-result{margin-bottom:7px}
+    .tables .current-result b{font-size:23px}
+    .leaderboard-head{padding:8px 14px}
+    .leaderboard-head .lb-art{width:40px; height:40px}
+    .leaderboard-head h2{font-size:19px}
+    .lb-card .table-block{padding:7px 14px 9px}
+    .lb-card h3{font-size:15px; margin-bottom:5px}
+    .lb-card tbody td{padding:5px 10px; font-size:14px}
+    .tables-back-bottom{display:none}
+    .reference-card .show-table-btn{display:none}
+    .ref-item .ref-art{width:28px; height:28px}
+    .modal .m-art{width:52px}
+    .modal p{font-size:13px}
+    .step .s-ico{width:34px; height:34px}
+  }
+  @media (max-height:600px) and (min-width:561px){
+    #menuView{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+      grid-template-rows:minmax(0,1fr) auto; align-content:stretch}
+    #menuView[hidden]{display:none}
+    .scene{grid-row:1 / -1; max-height:none}
+    .menu-music{align-self:end}
+    .game{display:grid; grid-template-columns:minmax(0,1fr) 46%;
+      grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);
+      grid-template-areas:"board orders" "board tools"}
+    .orders{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+    .order{padding:6px}
+    .avatar{display:none}
+    .order-who{font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .order-from{display:none}
+    .order-item{font-size:10px; padding:3px 5px 3px 3px}
+    .order-item .oi-art{width:22px; height:22px}
+    .order-timer{margin-bottom:4px}
+    .timer-clock{font-size:12px}
+    .order-foot{flex-direction:column; align-items:stretch; gap:4px}
+    .reward{font-size:10.5px; text-align:center}
+    .deliver-btn{padding:5px 4px; font-size:12px; width:100%}
+    .game .card h2{display:none}
+  }
+
+  /* Záhon sa vždy zmestí do voľného miesta — obdĺžnik 6×4
+     (6 stĺpcov, 4 riadky) podľa voľnej plochy, nikdy
+     nepretečie cez tlačidlá. Políčka sú tak väčšie než
+     pri starom štvorci 5×5, najmä na mobile na šírku. */
+  .board-wrap{container-type:size}
+  .board{width:min(100cqw,150cqh); height:min(66.667cqw,100cqh)}
+  .stat{min-width:0; overflow:hidden}
+
+  @media (max-width:560px){
+    /* Úvod na telefóne: scéna nesmie orezať vetu ani štítok
+       sezóny, preto sú ostatné časti útlejšie. */
+    .scene{min-height:158px; padding:11px 14px 36px}
+    .scene h1{font-size:30px}
+    .scene .subtitle{font-size:12.5px; line-height:1.38; max-width:none}
+    .season-badge{margin-top:7px; font-size:11px; padding:4px 9px}
+    .scene .mountains{height:50px}
+    #menuView .menu-play{padding:9px 11px 10px}
+    #menuView .menu-play h2{font-size:18px}
+    #menuView .mode-select{margin-top:6px; gap:7px}
+    #menuView .mode-card{padding:7px 5px; gap:3px}
+    #menuView .mode-card .mode-art{width:39px; height:39px}
+    #menuView .mode-card>span>b{font-size:14.5px}
+    #menuView .mode-card .mode-desc{font-size:11px; margin-top:2px}
+    .mode-card .mode-check{font-size:10.5px; margin-top:3px; padding:1px 7px}
+    .menu-note{font-size:11.5px; padding:5px 11px; margin-top:6px}
+    .menu-play-actions{margin-top:7px; gap:7px}
+    #menuView .menu-play-btn{padding:10px 8px; font-size:16px}
+    #menuView .menu-table-btn{padding:8px 5px; font-size:13px}
+    .menu-music{padding:10px 9px}
+    .music-title{font-size:17px; margin-bottom:2px}
+    .music-sub{font-size:11.5px; line-height:1.35; margin-bottom:7px}
+    .sound-toggle{padding:7px; gap:7px}
+    .sound-toggle .sound-ico{width:37px; height:37px; font-size:22px}
+    .sound-toggle .bee-ico svg{width:34px}
+    .sound-toggle b{font-size:14px}
+    .sound-toggle .sound-state{font-size:10.5px; margin-top:2px}
+
+    /* Hra na telefóne: objednávky ako pás hore, pod nimi
+       záhon a vedľa neho úzky stĺpec náradia — všetko naraz
+       viditeľné aj s dolnou lištou telefónu. */
+    .game-bar{padding:7px 8px; gap:6px}
+    .game-bar-title{display:none}
+    .back-btn{padding:8px 11px; font-size:14px}
+    .game-timer{margin-left:auto; padding:5px 9px; font-size:11.5px}
+    .game-bar .icon-btn{width:36px; height:36px}
+    .stat{padding:5px 6px; gap:5px}
+    .stat .ico{width:22px; height:22px}
+    .stat .ico svg{width:20px; height:20px}
+    .stat .lab{font-size:8.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .stat .val{font-size:15px}
+    .game{
+      display:grid; gap:8px;
+      grid-template-columns:minmax(0,1fr) 98px;
+      grid-template-rows:auto minmax(0,1fr);
+      grid-template-areas:"orders orders" "board tools";
+    }
+    .orders-card{grid-area:orders}
+    .board-card{grid-area:board}
+    .tools-card{grid-area:tools}
+    .order{padding:6px}
+    .order-who{font-size:11px}
+    .order-item .oi-art{width:22px; height:22px}
+    .reward{font-size:10px}
+    .reward b{font-size:11px}
+    .deliver-btn{min-height:30px; font-size:11.5px}
+    .big-btn{padding:7px 8px; gap:6px}
+    .big-btn .b-ico{width:30px; height:30px; border-radius:9px}
+    .big-btn .b-title{font-size:13px; line-height:1.12}
+    .big-btn .b-sub{font-size:9.5px}
+    .board-tip{font-size:10px; margin-top:6px}
+    .tools{
+      flex:1 1 auto; min-height:0; gap:7px;
+      grid-template-columns:1fr; grid-template-rows:repeat(3,minmax(0,1fr));
+    }
+    .tool{padding:7px 5px; justify-content:center}
+    .tool .t-ico{width:32px; height:32px; border-radius:10px}
+    .tool .t-name{font-size:12px; margin:4px 0 6px}
+    .tool .t-desc{display:none}
+    .tool-use,.tool-buy{font-size:11px; padding:4px 2px; min-height:29px}
+    .tool-use{margin-top:0}
+  }
+  /* Tabuľky: pevné riadky — zapisovanie skóre a pod ním dve
+     karty, ktoré vyplnia zvyšok výšky okna. */
+  .tables{
+    display:grid; gap:10px;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+  }
+  .tables > *{min-width:0}
+  .tables-new-game{grid-column:1 / -1; grid-row:1}
+  .tables .score-card{grid-column:1 / -1; grid-row:2}
+  .lb-mali,.lb-velki{grid-row:3}
+  .lb-card .table-block{flex:1 1 auto}
+  .tables .score-form{width:100%}
+  .tables .score-form input{flex:1 1 0; min-width:0}
+  .deliver-btn{white-space:nowrap; padding:7px 13px}
+
+  @media (max-height:600px){
+    .tool .t-desc{display:block; font-size:10px; line-height:1.3; margin-bottom:5px}
+    .tool .t-ico{width:28px; height:28px}
+    .tool-use,.tool-buy{min-height:28px; padding:4px}
+  }
+
+  @media (max-width:560px){
+    .tables{gap:8px}
+    .tables-bar .scene-tools{flex:none; margin-left:auto}
+    .tables-bar .icon-btn{width:44px; height:44px}
+    .tables .score-form button{font-size:13.5px; padding:10px 12px; white-space:nowrap}
+    .tile .name{font-size:7.5px; padding:1px 3px; letter-spacing:-.2px}
+    .big-btn{padding:7px 7px; gap:5px}
+    .big-btn .b-ico{width:25px; height:25px}
+    .big-btn .b-title{font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .big-btn .b-sub{font-size:9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .big-btn > span:last-child{min-width:0}
+    /* Náradie aj s popisom: ikonka a názov v riadku, popis
+       pod nimi a tlačidlá vedľa seba. */
+    .tool{
+      display:grid; text-align:left; align-content:center;
+      grid-template-columns:auto minmax(0,1fr);
+      grid-template-areas:"ico name" "desc desc" "use buy";
+      column-gap:6px; row-gap:4px; padding:7px 6px;
+    }
+    .tool .t-ico{grid-area:ico; width:27px; height:27px; margin:0}
+    .tool .t-name{grid-area:name; align-self:center; font-size:12px; margin:0; padding-right:18px}
+    .tool .t-desc{
+      grid-area:desc; display:block; font-size:9.5px; line-height:1.25;
+      margin:0; text-align:center;
+    }
+    .tool-use{grid-area:use; margin:0; font-size:10.5px; min-height:34px; padding:3px 2px}
+    .tool-buy{grid-area:buy; font-size:10.5px; min-height:34px; padding:3px 2px; line-height:1.2}
+  }
+  @media (max-width:560px){
+    .game{grid-template-columns:minmax(0,1fr) 112px}
+    .plant-actions > *{min-width:0}
+    .big-btn{min-width:0; overflow:hidden}
+    .tile .name{font-size:7px}
+    /* Náradie v úzkom stĺpci: ikonka a názov v riadku,
+       pod nimi popis a obe tlačidlá. */
+    .tool{
+      display:flex; flex-direction:row; flex-wrap:wrap;
+      align-items:center; justify-content:flex-start;
+      column-gap:5px; row-gap:4px; padding:7px 6px; text-align:center;
+    }
+    .tool .t-ico{width:26px; height:26px; margin:0; border-radius:9px}
+    .tool .t-name{font-size:12px; margin:0}
+    .tool .t-desc{flex:1 1 100%; font-size:9.5px; line-height:1.25; margin:0}
+    .tool-use,.tool-buy{flex:1 1 100%; min-height:27px; font-size:11px; padding:4px 2px; white-space:nowrap}
+    .tool-use{margin:0}
+  }
+  /* Vyšší telefón: trochu voľnejšie, nech záhon nie je
+     v priveľkej zelenej ploche. */
+  @media (max-width:560px) and (min-height:800px){
+    .game-bar .icon-btn{width:40px; height:40px}
+    .stat{padding:7px 6px}
+    .order{padding:9px 7px}
+    .order-item .oi-art{width:26px; height:26px}
+    .deliver-btn{min-height:34px}
+  }
+  @media (max-width:560px){
+    .tile .name{font-size:6.5px; padding:1px 2px; max-width:100%}
+    .big-btn .b-ico{width:19px; height:19px}
+    .big-btn .b-title{font-size:10px; letter-spacing:-.2px}
+    .big-btn .b-sub{font-size:8px}
+  }
+  /* ---------- Mobil: ležiaci režim (na šírku) ----------
+     Záhon má 4 riadky a 6 stĺpcov, takže na telefóne na
+     šírku vyplní plochu a políčka sú citeľne väčšie.
+     Všetko zostáva v jednom okne bez rolovania. */
+  .rotate-prompt{display:none}
+  /* Záhon sa vždy prispôsobí voľnej výške karty — tlačidlá
+     pod ním nikdy nevypadnú z okna, ani na šírku. */
+  .game .board-card{
+    display:grid;
+    grid-template-areas:"btitle" "bhint" "bwrap" "bactions" "btip";
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  }
+  .board-card>h2{grid-area:btitle}
+  .board-card>.hint{grid-area:bhint}
+  .board-wrap{grid-area:bwrap; min-height:0}
+  .plant-actions{grid-area:bactions}
+  .board-tip{grid-area:btip}
+  @media (orientation:landscape) and (max-height:600px){
+    .wrap{padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #gameView{gap:6px}
+    .game-bar{padding:5px 8px; gap:8px; border-radius:16px}
+    .back-btn{padding:7px 12px; font-size:14px; border-radius:11px}
+    .game-bar-title small{display:none}
+    .game-bar-title span{font-size:16px}
+    .game-timer{padding:5px 9px; font-size:12px}
+    .icon-btn{width:34px; height:34px; border-radius:11px}
+    .stats{gap:6px}
+    .stat{padding:3px 9px; gap:7px; border-radius:12px}
+    .stat .ico{width:22px; height:22px}
+    .stat .ico svg{width:20px; height:20px}
+    .stat .lab{font-size:9px}
+    .stat .val{font-size:15px}
+    .game{
+      display:grid; gap:7px;
+      grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
+      grid-template-rows:minmax(0,1.28fr) minmax(0,1fr);
+      grid-template-areas:"board orders" "board tools";
+    }
+    .game .card{padding:8px 10px; border-radius:16px}
+    .game .card h2{display:none}
+    .board-card .hint,.board-tip{display:none}
+    .board-wrap{padding:7px; border-radius:14px}
+    .board{gap:6px}
+    .tile{border-radius:11px; padding-bottom:13px}
+    .tile .name{font-size:8.5px; padding:1px 4px}
+    .plant-actions{margin-top:7px; gap:7px}
+    .big-btn{padding:6px 9px; gap:8px; border-radius:13px}
+    .big-btn .b-ico{width:30px; height:30px; border-radius:9px}
+    .big-btn .b-title{font-size:14px}
+    .big-btn .b-sub{font-size:10px}
+    .orders{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+    .order{padding:6px 7px; border-radius:13px}
+    .avatar{display:none}
+    .order-who{font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .order-from{display:none}
+    .order-items{margin:4px 0; gap:4px; flex-direction:row; align-items:stretch}
+    .order-item{flex:1 1 44%; font-size:10px; padding:2px 5px 2px 2px; gap:4px; border-radius:9px; line-height:1.2}
+    .order-item .oi-art{width:22px; height:22px; flex:none}
+    .order-timer{margin-bottom:4px; gap:5px; flex-direction:row; align-items:center}
+    .timer-clock{font-size:11.5px}
+    .timer-bar{flex:1; width:auto}
+    .order-no-timer{font-size:10px; padding:2px 6px}
+    .order-foot{flex-direction:column; align-items:stretch; gap:4px}
+    .reward{font-size:10px; text-align:center; line-height:1.25}
+    .reward b{font-size:11px}
+    .deliver-btn{padding:5px 8px; font-size:12px; min-height:28px; width:100%; border-radius:9px}
+    .tools{gap:6px; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:none}
+    .tool{display:flex; flex-direction:column; padding:5px; border-radius:13px; text-align:center}
+    .tool .t-ico{width:24px; height:24px; border-radius:8px; margin:0 auto}
+    .tool .t-name{font-size:11.5px; margin:2px 0 3px}
+    .tool .t-desc{display:none}
+    .tool-use,.tool-buy{flex:none; width:100%; font-size:10.5px; padding:3px 2px; min-height:25px; white-space:nowrap}
+    .tool-use{margin-top:auto; margin-bottom:3px}
+    /* Tabuľky na šírku: mesačná a celková vedľa seba. */
+    #tablesView{gap:6px}
+    .tables-bar{padding:5px 8px}
+    .tables-home-btn,.tables-bar .icon-btn{width:38px; height:38px; border-radius:12px}
+    .tables-trophy{width:38px; height:38px}
+    .tables{gap:7px}
+    .tables .score-card{padding:7px 12px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px}
+    .tables .current-result{margin:0; padding:3px 14px 3px 8px; flex:none}
+    .tables .current-result b{font-size:21px}
+    .tables .score-form{flex:1 1 auto; margin:0}
+    .tables .score-form input{padding:7px 11px; font-size:14px}
+    .tables .score-form button{padding:7px 14px; font-size:14px}
+    .tables .table-status{flex:1 1 100%; margin:0}
+    .tables-new-game{padding:6px 10px}
+    .tables-new-game-btn{padding:8px 16px; font-size:15px}
+    .lb-card{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr)}
+    .leaderboard-head{grid-column:1 / -1; padding:6px 12px; gap:9px}
+    .leaderboard-head .lb-art{width:34px; height:34px}
+    .leaderboard-head h2{font-size:18px}
+    .lb-card .table-block{padding:6px 9px 7px; min-width:0}
+    .lb-card .table-block + .table-block{border-top:none; border-left:2px dashed var(--line); padding-top:6px}
+    .lb-card h3{font-size:12.5px; margin-bottom:4px; gap:5px; flex-wrap:wrap}
+    .lb-card h3 .h3-ico{width:21px; height:21px; border-radius:7px}
+    .lb-card tbody td{padding:3px 5px; font-size:12.5px}
+    .lb-card td.num{font-size:13.5px}
+    .lb-card .rank{width:21px; height:21px; font-size:11px}
+    .lb-card .empty-row td{padding:7px 5px; font-size:11.5px}
+    .tables-back-bottom{display:none}
+    /* Tabuľka rastlín a okienka na šírku. */
+    .reference-card{padding:9px 14px}
+    .reference-card h2{font-size:17px}
+    .reference-card .hint{display:none}
+    .reference-card tbody td{padding:2.5px 9px}
+    .ref-item .ref-art{width:24px; height:24px}
+    .modal{padding:12px 18px 10px}
+    .modal .m-art{display:none}
+    .modal h2{font-size:23px}
+    .modal p{font-size:13px; margin-bottom:7px}
+    .steps{margin:7px 0 9px; grid-template-columns:repeat(3,1fr)}
+    .step{padding:6px}
+    .step .s-ico{width:28px; height:28px}
+    .win-stats{margin:7px 0 8px}
+    .win-stat{padding:6px}
+    .win-score-box{padding:8px; margin-bottom:8px}
+    .win-back-btn{padding:9px 16px; margin-bottom:7px; font-size:15px}
+    .start-btn{padding:10px 22px; font-size:16px}
+  }
+  /* Nízky telefón na šírku: ešte útlejšie okolie záhona,
+     nech políčka zostanú čo najväčšie a nič sa neoreže. */
+  @media (orientation:landscape) and (max-height:380px){
+    .game-bar{padding:4px 7px}
+    .back-btn{padding:6px 10px; font-size:13px}
+    .icon-btn{width:31px; height:31px}
+    .stat{padding:2px 8px}
+    .stat .ico{display:none}
+    .stat .val{font-size:14px}
+    .order-who{display:none}
+    .order-item .oi-art{width:19px; height:19px}
+    .order-item{font-size:9.5px}
+    .deliver-btn{min-height:26px; font-size:11.5px}
+    .tool .t-ico{width:21px; height:21px}
+    .tool-use,.tool-buy{min-height:23px; font-size:10px}
+    .big-btn .b-ico{width:26px; height:26px}
+    .big-btn .b-title{font-size:13px}
+  }
+  /* Telefón na výšku: výzva otočiť ho na šírku. Kto chce,
+     môže hrať aj na výšku — záhon sa vtedy otočí na
+     4 stĺpce a 6 riadkov, políčka zostanú veľké. */
+  @media (orientation:portrait) and (max-width:600px){
+    .board{
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      grid-template-rows:repeat(6,minmax(0,1fr));
+      aspect-ratio:2/3;
+      width:min(100cqw,66.667cqh); height:min(150cqw,100cqh);
+      gap:7px;
+    }
+    .tile .name{font-size:7.5px; padding:1px 3px}
+    .board-tip{display:none}
+    body:not(.portrait-ok) .rotate-prompt{
+      display:grid; place-items:center;
+      position:fixed; inset:0; z-index:90;
+      padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      background:linear-gradient(180deg,#8fd4f2 0%,#cdeffd 44%,#dff3cf 76%,#a5dd7e 100%);
+      text-align:center;
+    }
+    .rotate-card{
+      background:rgba(255,255,255,.92); border-radius:26px;
+      padding:28px 24px 22px; max-width:340px; width:100%;
+      box-shadow:0 24px 50px rgba(18,61,34,.30); color:#123d22;
+    }
+    .rotate-phone{
+      width:52px; height:86px; margin:0 auto 18px;
+      border:5px solid #1d5c33; border-radius:13px; position:relative;
+      background:linear-gradient(180deg,#dff3cf,#a5dd7e);
+      animation:rotatePhone 1.5s ease-in-out infinite alternate;
+    }
+    .rotate-phone::after{
+      content:""; position:absolute; left:50%; bottom:6px;
+      width:16px; height:4px; border-radius:99px;
+      transform:translateX(-50%); background:#1d5c33;
+    }
+    @keyframes rotatePhone{from{transform:rotate(-6deg)}to{transform:rotate(84deg)}}
+    .rotate-card h2{
+      margin:0 0 8px; font-size:25px; line-height:1.15;
+      font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    }
+    .rotate-card p{margin:0 0 18px; font-weight:800; font-size:15px; line-height:1.5; color:#2c5236}
+    .rotate-card button{
+      border:none; border-radius:14px; padding:12px 20px;
+      font-weight:900; font-size:15px; color:#fff;
+      background:linear-gradient(140deg,#f59b23,#e07b16);
+      box-shadow:0 8px 18px rgba(224,123,22,.42);
+    }
+  }
+  /* Počítač s nižším oknom: objednávky útlejšie, nech sa
+     meno zákazníka ani odmena neorezávajú. */
+  @media (min-width:901px) and (max-height:980px){
+    .order{padding:7px 10px}
+    .avatar{width:28px; height:28px; font-size:13px}
+    .order-who{font-size:13px}
+    .order-from{font-size:11px}
+    .order-items{margin:4px 0; gap:5px}
+    .order-item{padding:2px 8px 2px 2px; font-size:12px}
+    .order-item .oi-art{width:26px; height:26px}
+    .order-timer{margin-bottom:5px}
+    .timer-clock{font-size:12.5px}
+    .reward{font-size:12px; white-space:nowrap}
+    .reward b{font-size:13px}
+    .deliver-btn{padding:6px 12px; font-size:13.5px; min-height:32px}
+  }
+  /* Nízky telefón na výšku (po skrytí výzvy): náradie bez
+     popisu, nech sa všetky tlačidlá zmestia do okna. */
+  @media (orientation:portrait) and (max-width:600px) and (max-height:820px){
+    .tool .t-desc{display:none}
+    .tool .t-ico{width:24px; height:24px}
+    .big-btn .b-title{font-size:9.5px}
+    .big-btn .b-sub{font-size:7.5px}
+  }
+  /* ---------- Objednávky celé viditeľné, menšie náradie ----------
+     Popis náradia už nezaberá miesto pod názvom — ukáže sa
+     ako bublinka, keď na náradie prejdeš kurzorom, ťukneš
+     naň alebo ho vyberieš klávesnicou. Ušetrené miesto
+     dostanú objednávky, aby odmena aj tlačidlo Odoslať
+     boli vždy celé vidieť v jednom okne bez rolovania. */
+  .game .tools-card{overflow:visible; position:relative; z-index:8}
+  .game .tool{overflow:visible; cursor:pointer}
+  .game .tool .t-desc{display:none}
+  .tools-hint{font-size:11px; font-weight:800; color:var(--ink-soft); white-space:nowrap}
+  .tool .t-info{
+    position:absolute; top:5px; left:5px; width:16px; height:16px; border-radius:50%;
+    display:grid; place-items:center; font-size:10.5px; font-weight:900; font-style:italic;
+    font-family:Georgia,serif; line-height:1; color:var(--green);
+    background:rgba(46,139,79,.16); pointer-events:none;
+  }
+  @media (prefers-color-scheme: dark){ .tool .t-info{color:#8fe388; background:rgba(87,194,86,.22)} }
+  .tool .t-tip{
+    position:absolute; left:50%; bottom:calc(100% + 8px); z-index:30;
+    width:max-content; max-width:176px; text-align:center;
+    background:var(--green-deep); color:#fff; font-size:12.5px; font-weight:800; line-height:1.35;
+    padding:7px 11px; border-radius:11px; box-shadow:0 10px 24px rgba(10,32,18,.4);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transform:translate(-50%,4px); transition:opacity .18s ease, transform .18s ease, visibility .18s;
+  }
+  .tool .t-tip::after{
+    content:""; position:absolute; left:50%; bottom:-5px; width:11px; height:11px;
+    background:var(--green-deep); transform:translateX(-50%) rotate(45deg); border-radius:2px;
+  }
+  .tool:first-child .t-tip{left:0; transform:translate(0,4px)}
+  .tool:first-child .t-tip::after{left:26px}
+  .tool:last-child .t-tip{left:auto; right:0; transform:translate(0,4px)}
+  .tool:last-child .t-tip::after{left:auto; right:26px; transform:rotate(45deg)}
+  .tool.show-tip .t-tip,.tool:focus-visible .t-tip{
+    opacity:1; visibility:visible; transform:translate(-50%,0);
+  }
+  .tool:first-child.show-tip .t-tip,.tool:first-child:focus-visible .t-tip,
+  .tool:last-child.show-tip .t-tip,.tool:last-child:focus-visible .t-tip{transform:translate(0,0)}
+  @media (hover:hover){
+    .tool:hover .t-tip{opacity:1; visibility:visible; transform:translate(-50%,0)}
+    .tool:first-child:hover .t-tip,.tool:last-child:hover .t-tip{transform:translate(0,0)}
+  }
+
+  /* Počítač: širší stĺpec pre objednávky, útlejšie náradie
+     a objednávka poskladaná tak, aby sa nič neorezávalo —
+     čas je v riadku s menom zákazníka. */
+  @media (min-width:901px){
+    .game{grid-template-columns:minmax(0,1fr) 356px}
+    .game .orders-card,.game .tools-card{padding:10px 12px}
+    .game .orders-card h2{font-size:17px; margin-bottom:6px}
+    .game .tools-card h2{font-size:15px; margin-bottom:6px}
+    .orders{gap:7px}
+    .order{
+      display:grid; align-content:center; column-gap:10px; row-gap:5px;
+      grid-template-columns:minmax(0,1fr) 126px;
+      grid-template-areas:"head timer" "items items" "foot foot";
+      padding:7px 10px;
+    }
+    .order-head{grid-area:head; min-width:0; gap:9px}
+    .order-timer{grid-area:timer; margin:0; align-self:center}
+    .order-items{grid-area:items; margin:0; gap:6px; flex-wrap:nowrap}
+    .order-foot{grid-area:foot; gap:8px}
+    .avatar{width:31px; height:31px; font-size:14px}
+    .order-who{font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .order-from{font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .order-item{font-size:11.5px; padding:2px 8px 2px 2px; gap:5px; min-width:0}
+    .order-item .oi-art{width:25px; height:25px; flex:none}
+    .timer-clock{font-size:12.5px}
+    .timer-bar{height:7px}
+    .order-no-timer{font-size:11px; padding:3px 8px; white-space:nowrap}
+    .reward{font-size:11.5px; white-space:nowrap}
+    .reward b{font-size:13px}
+    .deliver-btn{padding:5px 13px; font-size:13px; min-height:30px}
+    .tools{gap:7px}
+    .tool{padding:6px 6px 7px; border-radius:14px}
+    .tool .t-ico{width:32px; height:32px; border-radius:10px; padding:3px}
+    .tool .t-name{font-size:12.5px; margin:3px 0 5px}
+    .tool .count{min-width:20px; height:20px; font-size:11px; top:4px; right:4px}
+    .tool-use,.tool-buy{font-size:11.5px; padding:4px 3px; min-height:27px; border-radius:9px}
+    .tool-use{margin-bottom:4px}
+  }
+  /* Nižšie okno na počítači: okolie hry útlejšie, nech
+     objednávky dostanú výšku, ktorú potrebujú. */
+  @media (min-width:901px) and (max-height:920px){
+    .avatar{width:27px; height:27px}
+    .order-item .oi-art{width:22px; height:22px}
+    .tool .t-ico{width:28px; height:28px}
+    .tool-use,.tool-buy{min-height:26px}
+  }
+  @media (min-width:901px) and (max-height:800px){
+    .game-bar{padding:6px 10px}
+    .back-btn{padding:8px 13px; font-size:14.5px}
+    .game-bar-title span{font-size:17px}
+    .game-bar-title small{display:none}
+    .game-timer{padding:5px 10px; font-size:12.5px}
+    .icon-btn{width:36px; height:36px}
+    .stat{padding:4px 10px}
+    .stat .ico{width:24px; height:24px}
+    .stat .ico svg{width:22px; height:22px}
+    .stat .val{font-size:16px}
+    .board-card .hint,.board-tip{display:none}
+    .big-btn{padding:7px 11px}
+    .big-btn .b-ico{width:33px; height:33px}
+    .big-btn .b-title{font-size:15px}
+  }
+  @media (min-width:901px) and (max-height:720px){
+    .game .orders-card h2,.game .tools-card h2{display:none}
+    .order{padding:6px 9px; row-gap:3px}
+    .avatar{width:24px; height:24px; font-size:12px}
+    .order-who{font-size:12.5px}
+    .order-from{display:none}
+    .order-item{font-size:11px}
+    .order-item .oi-art{width:20px; height:20px}
+    .timer-clock{font-size:11.5px}
+    .reward{font-size:11px}
+    .reward b{font-size:12px}
+    .deliver-btn{min-height:26px; font-size:12.5px; padding:4px 11px}
+    .tool{padding:5px 5px 6px}
+    .tool .t-ico{width:24px; height:24px}
+    .tool .t-name{font-size:11.5px; margin:2px 0 4px}
+    .tool-use,.tool-buy{min-height:24px; font-size:11px}
+  }
+  /* Telefón na výšku: náradie je v úzkom stĺpci vpravo,
+     bublinka s popisom sa preto ukáže vľavo od neho. */
+  @media (max-width:560px){
+    .tool .t-tip,.tool:first-child .t-tip,.tool:last-child .t-tip{
+      left:auto; right:calc(100% + 8px); bottom:auto; top:50%;
+      transform:translate(4px,-50%);
+    }
+    .tool .t-tip::after,.tool:first-child .t-tip::after,.tool:last-child .t-tip::after{
+      left:auto; right:-5px; bottom:auto; top:50%;
+      transform:translateY(-50%) rotate(45deg);
+    }
+    .tool.show-tip .t-tip,.tool:focus-visible .t-tip,
+    .tool:first-child.show-tip .t-tip,.tool:first-child:focus-visible .t-tip,
+    .tool:last-child.show-tip .t-tip,.tool:last-child:focus-visible .t-tip{
+      transform:translate(0,-50%);
+    }
+  }
+  @media (hover:hover) and (max-width:560px){
+    .tool:hover .t-tip,.tool:first-child:hover .t-tip,.tool:last-child:hover .t-tip{
+      transform:translate(0,-50%);
+    }
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
@@ -1158,7 +2090,7 @@
     </section>
 
     <section class="card tools-card" aria-label="Záhradné náradie">
-      <h2>Náradie</h2>
+      <h2>Náradie <span class="tools-hint">– ťukni na náradie pre popis</span></h2>
       <div class="tools" id="tools"></div>
     </section>
   </main>
@@ -1166,6 +2098,16 @@
   </div><!-- /gameView -->
 </div>
 
+
+<!-- Telefón na výšku: hra sa hrá v ležiacom móde (na šírku). -->
+<div class="rotate-prompt" id="rotatePrompt" role="dialog" aria-label="Otoč telefón na šírku">
+  <div class="rotate-card">
+    <div class="rotate-phone" aria-hidden="true"></div>
+    <h2>Otoč telefón na šírku</h2>
+    <p>Hra sa hrá v ležiacom móde — záhon aj políčka na pestovanie budú väčšie.</p>
+    <button type="button" id="rotateDismissBtn">Hrať aj na výšku</button>
+  </div>
+</div>
 
 <div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1250,9 +2192,9 @@ var CUSTOMERS = [
   ["Pani Katarína","Stará Lesná","#c96a12"],["Záhradkárka Lucia","Mlynčeky","#6b9e3f"]
 ];
 var TOOL_DEFS = [
-  { id:"water", name:"Krhla", price:25, desc:"Rastlina povyrastie o úroveň" },
-  { id:"spade", name:"Lopata", price:15, desc:"Odstráni vec zo záhona" },
-  { id:"sun",   name:"Slnko", price:20, desc:"Pridá 12 energie" }
+  { id:"water", name:"Krhla", price:25, desc:"Rastlina povyrastie" },
+  { id:"spade", name:"Lopata", price:15, desc:"Vyčistí políčko" },
+  { id:"sun",   name:"Slnko", price:20, desc:"Pridá energiu" }
 ];
 
 /* ================= Obrázky (SVG) ================= */
@@ -1471,14 +2413,13 @@ var tablesLoading = false, tablesLoaded = false, tablesLoadPromise = null;
 
 var $ = function(id){ return document.getElementById(id); };
 
-/* Rolovanie hore-dole funguje všade ako predtým — v hre,
-   na úvode aj v tabuľkách. Úvodná obrazovka, tabuľky
-   výsledkov, herné okno a okno rastlín a kameňov bežia
-   v samostatných oknách a striedajú sa, nikdy nie naraz.
-   Na úvode tabuľky nie sú — otvorí ich tlačidlo a z tabuliek
-   sa dá vrátiť späť na úvodnú obrazovku. */
+/* Všetko je v jednom okne bez rolovania hore-dole — úvod,
+   hra, tabuľky aj okno rastlín a kameňov sa vždy zmestia
+   do výšky okna a striedajú sa, nikdy nie naraz. Na úvode
+   tabuľky nie sú — otvorí ich tlačidlo a z tabuliek sa dá
+   vrátiť späť na úvodnú obrazovku. */
 function goToTable(targetId){
-  $(targetId || "tabulka").scrollIntoView({ behavior:"smooth", block:"start" });
+  /* Tabuľky sú celé viditeľné naraz, nie je kam rolovať. */
 }
 function openTables(targetId){
   loadTables();
@@ -2038,7 +2979,9 @@ function orderReady(order){
 
 /* ================= Hra ================= */
 function resetGame(){
-  board = new Array(25).fill(null);
+  /* Záhon 4×6: 4 riadky a 6 stĺpcov = 24 väčších políčok
+     (na telefóne na výšku sa otočí na 4 stĺpce a 6 riadkov). */
+  board = new Array(24).fill(null);
   selected = null; toolMode = null;
   coins = 40; energy = 26; score = 0; ordersDone = 0; merges = 0;
   ordersFulfilled = 0; ordersMissed = 0; ordersIssued = 0; endless = false;
@@ -2049,13 +2992,13 @@ function resetGame(){
   tools = { water:2, spade:1, sun:0 };
   slug = null; wonShown = false; gameEnded = false; justPlaced = -1; restartArmed = false;
   lastSubmittedSignature = null;
-  board[6]  = { type:"flower", level:1 };
   board[7]  = { type:"flower", level:1 };
-  board[11] = { type:"flower", level:2 };
-  board[13] = { type:"flower", level:3 };
-  board[17] = { type:"stone",  level:1 };
-  board[18] = { type:"stone",  level:1 };
-  board[12] = { type:"flower", level:4 };
+  board[8]  = { type:"flower", level:1 };
+  board[16] = { type:"flower", level:2 };
+  board[10] = { type:"flower", level:3 };
+  board[13] = { type:"stone",  level:1 };
+  board[14] = { type:"stone",  level:1 };
+  board[15] = { type:"flower", level:4 };
   orders = [];
   for(var oi=0; oi<3; oi++) orders.push(makeOrder());
   /* Nová hra: okienko na zapísanie skóre sa znova ukáže a odkaz
@@ -2213,15 +3156,37 @@ function renderTools(){
     var div = document.createElement("div");
     div.className = "tool" + (toolMode===def.id ? " active" : "");
     var useLabel = def.id==="sun" ? "Použiť" : (toolMode===def.id ? "Vyber záhon…" : "Použiť");
+    div.tabIndex = 0;
+    div.setAttribute("aria-label", def.name + " – " + def.desc);
     div.innerHTML =
+      '<span class="t-tip" role="tooltip">'+def.desc+'</span>'+
+      '<span class="t-info" aria-hidden="true">i</span>'+
       '<span class="count'+(count===0?" zero":"")+'">'+count+'</span>'+
       '<div class="t-ico">'+toolArt(def.id)+'</div>'+
       '<div class="t-name">'+def.name+'</div>'+
-      '<div class="t-desc">'+def.desc+'</div>'+
       '<button type="button" class="tool-use" '+(count===0?"disabled":"")+'>'+useLabel+'</button>'+
       '<button type="button" class="tool-buy" '+(coins<def.price?"disabled":"")+'>Kúpiť za '+def.price+'</button>';
     div.querySelector(".tool-use").addEventListener("click", function(){ useTool(def.id); });
     div.querySelector(".tool-buy").addEventListener("click", function(){ buyTool(def); });
+    /* Popis náradia: bublinka pri kurzore (CSS) aj po ťuknutí
+       na náradie — na telefóne sa sama po chvíli skryje. */
+    div.addEventListener("click", function(ev){
+      if(ev.target.closest("button")) return;
+      var wasShown = div.classList.contains("show-tip");
+      toolsEl.querySelectorAll(".tool.show-tip").forEach(function(el){ el.classList.remove("show-tip"); });
+      clearTimeout(div._tipTimer);
+      if(!wasShown){
+        div.classList.add("show-tip");
+        div._tipTimer = setTimeout(function(){ div.classList.remove("show-tip"); }, 2600);
+      }
+    });
+    div.addEventListener("keydown", function(ev){
+      if(ev.key==="Enter" || ev.key===" "){
+        if(ev.target!==div) return;
+        ev.preventDefault();
+        div.click();
+      }
+    });
     toolsEl.appendChild(div);
   });
 }
@@ -3314,6 +4279,12 @@ setInterval(function(){
 /* Dvojklik / dvojťuk na mobile nesmie priblížiť pohľad počas hry
    (hlavnú prácu robí touch-action:manipulation v CSS). */
 document.addEventListener("dblclick", function(ev){ ev.preventDefault(); });
+/* Telefón na výšku ukazuje výzvu na otočenie na šírku;
+   kto chce hrať na výšku, výzvu si ťuknutím skryje. */
+$("rotateDismissBtn").addEventListener("click", function(){
+  document.body.classList.add("portrait-ok");
+  sndPop();
+});
 $("tableBtn").addEventListener("click", function(){
   sndPop();
   openTables();
