@@ -1647,10 +1647,15 @@
     }
     .rotate-card p{margin:0 0 18px; font-weight:800; font-size:15px; line-height:1.5; color:#2c5236}
     .rotate-card button{
-      border:none; border-radius:14px; padding:12px 20px;
-      font-weight:900; font-size:15px; color:#fff;
+      border:none; border-radius:14px; padding:14px 22px;
+      font-weight:900; font-size:16px; color:#fff;
       background:linear-gradient(140deg,#f59b23,#e07b16);
       box-shadow:0 8px 18px rgba(224,123,22,.42);
+      display:block; width:100%; touch-action:manipulation;
+    }
+    .rotate-card .rotate-menu-btn{
+      margin-top:10px; padding:11px 18px; font-size:14.5px;
+      color:#1d5c33; background:rgba(46,139,79,.14); box-shadow:none;
     }
   }
   /* Počítač s nižším oknom: objednávky útlejšie, nech sa
@@ -1820,6 +1825,217 @@
     .tool:hover .t-tip,.tool:first-child:hover .t-tip,.tool:last-child:hover .t-tip{
       transform:translate(0,-50%);
     }
+  }
+  /* ---------- Obrazovka sa nesmie dať rolovať ----------
+     Hra je pevne ukotvená v okne: stránka sa neposúva
+     kolieskom myši, ťahaním prsta ani klávesnicou a
+     rolovanie sa neprenáša ani na stránku e-shopu okolo
+     hry. Všetko zostáva v jednom okne bez posúvania. */
+  html,body{
+    height:100%; max-height:100dvh;
+    overflow:hidden !important;
+    overscroll-behavior:none !important;
+    touch-action:none;
+  }
+  body{position:fixed; inset:0; width:100%}
+  .wrap{height:100dvh; max-height:100dvh; overflow:hidden}
+  .overlay,.modal{overscroll-behavior:none; touch-action:none}
+  .modal{overflow:hidden !important}
+  /* ---------- Mobilná verzia: väčšie políčka, bez náradia ----------
+     Len telefón (na výšku do 600 px, na šírku nízka obrazovka
+     do 1000 px): náradie sa vôbec nezobrazuje, zákazky sú
+     kompaktné bez tlačidla Odoslať — hotová zákazka sa sama
+     odošle — a uvoľnené miesto dostane záhon, takže políčka
+     na pestovanie sú citeľne väčšie. Verzia pre počítače
+     (širšie a vyššie okno) sa nemení. */
+  @media (max-width:600px), (orientation:landscape) and (max-height:600px) and (max-width:1000px){
+    .game .tools-card{display:none !important}
+    .game .card h2{display:none}
+    .board-card .hint,.board-tip{display:none}
+    .order-reward{font-weight:900; color:#b97a06; white-space:nowrap}
+    .order.ready::after{
+      content:"✓ Hotová"; position:absolute; left:50%; top:50%; z-index:3;
+      transform:translate(-50%,-50%); pointer-events:none;
+      background:linear-gradient(140deg,#57c256,#2e8b4f); color:#fff;
+      font-weight:900; font-size:12.5px; padding:5px 13px; border-radius:99px;
+      box-shadow:0 8px 18px rgba(18,61,34,.4); white-space:nowrap;
+    }
+  }
+  @media (prefers-color-scheme:dark){ .order-reward{color:var(--gold)} }
+
+  /* Telefón na výšku: zákazky ako úzky pás hore, pod nimi
+     záhon cez celú šírku — políčka 4×6 sú veľké na ťukanie. */
+  @media (orientation:portrait) and (max-width:600px){
+    .wrap{padding:6px 6px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #gameView{gap:6px}
+    .game-bar{flex-wrap:nowrap; padding:6px 7px; gap:6px; border-radius:16px}
+    .game-bar-title{display:none}
+    .back-btn{font-size:0; padding:8px 10px; border-radius:11px; white-space:nowrap}
+    .back-btn::after{content:"← Menu"; font-size:13.5px; font-weight:900}
+    .game-timer{display:none; margin-left:0; padding:5px 8px; font-size:11.5px; white-space:nowrap}
+    .game-timer.mali-timer{display:block}
+    #gameView .game-bar .scene-tools{flex:none; margin-left:auto; gap:5px}
+    .game-bar .icon-btn{width:33px; height:33px; border-radius:11px}
+    .stats{gap:6px}
+    .stat{padding:5px 7px; gap:5px; border-radius:13px}
+    .stat .ico{width:22px; height:22px}
+    .stat .ico svg{width:20px; height:20px}
+    .stat .lab{font-size:8px; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .stat .val{font-size:14.5px}
+    .game{display:flex; flex-direction:column; gap:7px}
+    .orders-card{order:1; flex:none; padding:7px; border-radius:16px}
+    .board-card{order:2; flex:1 1 auto; min-height:0; padding:7px; border-radius:16px}
+    .orders{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px}
+    .order{
+      padding:7px; border-radius:13px; display:flex; flex-direction:column;
+      justify-content:flex-start; gap:5px; min-height:0;
+    }
+    .avatar{display:none}
+    .order-head{gap:1px; flex-direction:column; align-items:flex-start; min-width:0}
+    .order-who{
+      font-size:11.5px; line-height:1.15; min-width:0; max-width:100%;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .order-from{display:none}
+    .order-reward{font-size:10.5px}
+    /* Miesto pre dve veci je vyhradené vždy, aby záhon
+       neposkakoval, keď príde zákazka s dvomi vecami. */
+    .order-items{margin:0; gap:4px; flex-direction:column; align-items:stretch; flex-wrap:nowrap; min-height:70px}
+    .order-item{font-size:11px; padding:3px 6px 3px 3px; gap:5px; border-radius:10px; line-height:1.2; min-width:0}
+    .order-item .oi-art{width:27px; height:27px; flex:none}
+    .order-timer{margin:auto 0 0; gap:5px; flex-direction:row; align-items:center}
+    .timer-clock{font-size:12px}
+    .timer-bar{flex:1; width:auto; height:7px}
+    .board-wrap{padding:7px; border-radius:15px}
+    .board{
+      gap:7px;
+      width:min(100cqw,74.7cqh); height:min(177cqw,100cqh);
+    }
+    .tile{border-radius:13px; padding:3px 2px 16px}
+    .tile .name{font-size:9.5px; padding:2px 6px; bottom:5px; letter-spacing:0}
+    .plant-actions{margin-top:7px; gap:7px}
+    .big-btn{min-height:54px; padding:8px 10px; gap:8px; border-radius:14px}
+    .big-btn .b-ico{width:36px; height:36px; border-radius:11px}
+    .big-btn .b-title{font-size:13.5px; white-space:normal; letter-spacing:0}
+    .big-btn .b-sub{font-size:10px; white-space:normal}
+  }
+  /* Nízky telefón na výšku: zákazky a tlačidlá útlejšie,
+     nech záhonu zostane čo najviac výšky. */
+  @media (orientation:portrait) and (max-width:600px) and (max-height:720px){
+    .order{padding:6px; gap:4px}
+    .order-who{font-size:11px}
+    .order-reward{font-size:10px}
+    .order-items{min-height:56px}
+    .order-item{font-size:10.5px}
+    .order-item .oi-art{width:22px; height:22px}
+    .timer-clock{font-size:11px}
+    .big-btn{min-height:48px}
+    .stat .val{font-size:14px}
+  }
+  /* Užší telefón na výšku: zvuk včielky sa prepína v menu,
+     v hre ustúpi, aby sa horná lišta zmestila do jedného riadku. */
+  @media (orientation:portrait) and (max-width:380px){
+    #gameView .game-bar #beeBtn{display:none}
+  }
+
+  /* Telefón na šírku (ležiaci mód): záhon cez celú výšku
+     vľavo, vpravo úzky stĺpec zákaziek a pod nimi tlačidlá
+     na sadenie — políčka 6×4 sú čo najväčšie. */
+  @media (orientation:landscape) and (max-height:600px) and (max-width:1000px){
+    .wrap{padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    #gameView{gap:6px}
+    .game-bar{flex-wrap:nowrap; padding:4px 8px; gap:8px; border-radius:16px}
+    .game-bar-title{display:none}
+    .back-btn{padding:6px 12px; font-size:14px; border-radius:11px; white-space:nowrap}
+    .game-timer{padding:5px 9px; font-size:12px; white-space:nowrap}
+    .game-bar .scene-tools{margin-left:auto; gap:6px}
+    .icon-btn{width:32px; height:32px; border-radius:11px}
+    .stats{gap:6px}
+    .stat{padding:2px 8px; gap:6px; border-radius:12px}
+    .stat .ico{width:20px; height:20px}
+    .stat .ico svg{width:19px; height:19px}
+    .stat .lab{font-size:8.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .stat .val{font-size:14.5px}
+    .energy-bar{height:5px}
+    .game{
+      display:grid; gap:7px; flex:1 1 auto; min-height:0;
+      grid-template-columns:minmax(0,1fr) 252px;
+      grid-template-rows:minmax(0,1fr) auto;
+      grid-template-areas:"board orders" "board actions";
+    }
+    .game .board-card{display:contents}
+    .board-wrap{grid-area:board; min-height:0; padding:7px; border-radius:15px}
+    .board{
+      gap:6px;
+      width:min(100cqw,150cqh); height:min(73cqw,100cqh);
+    }
+    .tile{border-radius:12px; padding:3px 2px 15px}
+    .tile .name{font-size:9px; padding:1.5px 5px; bottom:4px; letter-spacing:0}
+    .orders-card{grid-area:orders; padding:7px; border-radius:16px; min-height:0}
+    .orders{display:flex; flex-direction:column; gap:6px; height:100%}
+    .order{
+      flex:1 1 0; min-height:0; padding:5px 7px; border-radius:13px;
+      display:flex; flex-direction:column; justify-content:center; gap:3px;
+    }
+    .avatar{display:none}
+    .order-head{gap:8px; justify-content:space-between; min-width:0}
+    .order-who{
+      font-size:11.5px; line-height:1.15; min-width:0;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .order-from{display:none}
+    .order-reward{font-size:10.5px}
+    .order-items{margin:0; gap:5px; flex-wrap:nowrap; align-items:stretch}
+    .order-item{flex:1 1 0; font-size:10.5px; padding:2px 5px 2px 2px; gap:4px; border-radius:10px; line-height:1.2; min-width:0}
+    .order-item .oi-art{width:21px; height:21px; flex:none}
+    .order-timer{margin:0; gap:6px; flex-direction:row; align-items:center}
+    .timer-clock{font-size:11px}
+    .timer-bar{flex:1; width:auto; height:7px}
+    .plant-actions{grid-area:actions; margin-top:0; gap:6px}
+    .big-btn{min-height:44px; padding:6px 8px; gap:6px; border-radius:12px}
+    .big-btn .b-ico{width:28px; height:28px; border-radius:9px}
+    .big-btn .b-title{font-size:12.5px; white-space:normal; letter-spacing:0}
+    .big-btn .b-sub{font-size:9.5px; white-space:normal}
+  }
+  /* Nízky telefón na šírku: zákazky ešte útlejšie, nech sa
+     nič neoreže a záhon zostane veľký. */
+  @media (orientation:landscape) and (max-height:430px) and (max-width:1000px){
+    .game{grid-template-columns:minmax(0,1fr) 232px}
+    .game-bar{padding:3px 7px}
+    .back-btn{padding:5px 10px; font-size:13px}
+    .game-timer{padding:4px 8px; font-size:11px}
+    .icon-btn{width:30px; height:30px}
+    .stat{padding:2px 7px}
+    .stat .ico{width:18px; height:18px}
+    .stat .ico svg{width:17px; height:17px}
+    .stat .lab{display:none}
+    .order{padding:4px 6px; gap:2px}
+    .order-who{font-size:10.5px}
+    .order-reward{font-size:10px}
+    .order-item{font-size:10px}
+    .order-item .oi-art{width:18px; height:18px}
+    .timer-clock{font-size:10.5px}
+    .big-btn{min-height:38px}
+    .big-btn .b-ico{width:24px; height:24px}
+    .big-btn .b-title{font-size:11px}
+    .big-btn .b-sub{display:none}
+  }
+  @media (orientation:landscape) and (max-height:360px) and (max-width:1000px){
+    .game-bar{padding:4px 7px}
+    .back-btn{padding:6px 10px; font-size:13px}
+    .icon-btn{width:31px; height:31px}
+    .stat{padding:2px 8px}
+    .stat .ico{display:none}
+    .stat .val{font-size:14px}
+    .order-who{display:none}
+    .order-head{justify-content:flex-end}
+    .order-reward{font-size:10px}
+    .order-item{font-size:9.5px}
+    .order-item .oi-art{width:16px; height:16px}
+    .timer-clock{font-size:10px}
+    .big-btn{min-height:38px}
+    .big-btn .b-ico{width:24px; height:24px}
+    .big-btn .b-title{font-size:11px}
   }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
@@ -2027,7 +2243,7 @@
 
   <div id="gameView" hidden>
     <div class="game-bar">
-      <button type="button" class="back-btn" id="backBtn">← Späť do menu</button>
+      <button type="button" class="back-btn" id="backBtn" aria-label="Späť do menu">← Späť do menu</button>
       <div class="game-bar-title"><span>Záhrada roka</span><small id="gameSeasonLabel">Jar (1/4) · 0/5 v sezóne · celkovo 0/20</small></div>
       <span class="game-timer" id="gameTimer">90 s na zákazku</span>
       <div class="scene-tools">
@@ -2105,7 +2321,8 @@
     <div class="rotate-phone" aria-hidden="true"></div>
     <h2>Otoč telefón na šírku</h2>
     <p>Hra sa hrá v ležiacom móde — záhon aj políčka na pestovanie budú väčšie.</p>
-    <button type="button" id="rotateDismissBtn">Hrať aj na výšku</button>
+    <button type="button" id="rotateDismissBtn">▶ Začať hrať aj na výšku</button>
+    <button type="button" class="rotate-menu-btn" id="rotateMenuBtn">Vybrať obtiažnosť</button>
   </div>
 </div>
 
@@ -2149,7 +2366,7 @@
     <p id="winText">Prešiel si jarou, letom, jeseňou aj zimou a všetkých 20 objednávok (5 v každom období) je za tebou.</p>
     <div class="win-stats">
       <div class="win-stat"><div class="w-val" id="winScore">0</div><div class="w-lab">Skóre</div></div>
-      <div class="win-stat"><div class="w-val" id="winCoins">0</div><div class="w-lab">Mincí</div></div>
+      <div class="win-stat"><div class="w-val" id="winCoins">+0</div><div class="w-lab">Bonus za mince</div></div>
       <div class="win-stat"><div class="w-val" id="winMerges">0</div><div class="w-lab">Spojení</div></div>
     </div>
     <div class="win-score-box">
@@ -2374,6 +2591,8 @@ function toolArt(id){
 var board, selected, toolMode, coins, energy, score, ordersDone, merges, combo, lastMergeAt;
 var tools, orders, slug, started, overlayOpen, wonShown, justPlaced, restartArmed, inGameView, gameEnded;
 var ordersFulfilled, ordersMissed, ordersIssued, endless;
+var autoDeliverTimer = null, lastMobileLayout = null;
+var coinsConverted, convertedCoins, coinBonusPoints;
 /* Dve obtiažnosti:
    - Malí záhradkári: bez časového limitu na zákazku a bez
      limitu objednávok — jediný limit je čas, celá hra trvá
@@ -2437,6 +2656,16 @@ function openTables(targetId){
     $("tablesBackBtn").focus({ preventScroll:true });
   }
 }
+/* Mobilná verzia hry: telefón na výšku (do 600 px) alebo na
+   šírku v ležiacom móde (nízka obrazovka do 1000 px). Len na
+   mobile sa zákazky samé odosielajú, keď sú hotové, a náradie
+   sa nezobrazuje — verzia pre počítače zostáva nezmenená.
+   Rovnaké hranice používa aj CSS mobilnej verzie. */
+function isMobileLayout(){
+  if(!window.matchMedia) return false;
+  return window.matchMedia("(max-width:600px)").matches ||
+    window.matchMedia("(orientation:landscape) and (max-height:600px) and (max-width:1000px)").matches;
+}
 function openGame(){
   inGameView = true;
   $("menuView").hidden = true;
@@ -2446,6 +2675,7 @@ function openGame(){
   document.body.classList.add("game-open");
   window.scrollTo(0, 0);
   $("backBtn").focus({ preventScroll:true });
+  scheduleAutoDeliver();
 }
 /* Tlačidlo v menu vždy ukazuje, čo sa po ťuknutí stane:
    nová hra vo vybranom režime, alebo pokračovanie v rozbehnutej. */
@@ -2472,7 +2702,14 @@ function updateModeTexts(){
     : "Na každú objednávku máš 90 sekúnd. Ak to nestihneš, zákazník odíde.";
   var stepTitle = $("step3Title"), stepText = $("step3Text");
   if(stepTitle && stepText){
-    if(selectedMode === "mali"){
+    if(isMobileLayout()){
+      /* Na mobile sa hotová zákazka sama odošle, netreba
+         nič odklikávať. */
+      stepTitle.textContent = "3. Hotová sa odošle sama";
+      stepText.textContent = selectedMode === "mali"
+        ? "Keď máš na záhone všetko, čo zákazník chce, zákazka sa sama odošle. Bez limitu objednávok aj zákazky — celá hra trvá najviac 10 minút."
+        : "Keď máš na záhone všetko, čo zákazník chce, zákazka sa sama odošle. Na každú zákazku máš 90 sekúnd, inak zákazník odíde.";
+    } else if(selectedMode === "mali"){
       stepTitle.textContent = "3. Bez náhlenia";
       stepText.textContent = "Bez limitu objednávok aj zákazky. Jediný limit je čas — celá hra trvá najviac 10 minút a zostávajúci čas vidíš hore v hre.";
     } else {
@@ -2984,6 +3221,7 @@ function resetGame(){
   board = new Array(24).fill(null);
   selected = null; toolMode = null;
   coins = 40; energy = 26; score = 0; ordersDone = 0; merges = 0;
+  coinsConverted = false; convertedCoins = 0; coinBonusPoints = 0;
   ordersFulfilled = 0; ordersMissed = 0; ordersIssued = 0; endless = false;
   gameTimeLeft = MALI_GAME_TIME;
   recentOrderSignatures = []; recentPrimaryKeys = []; recentPrimaryTypes = []; recentCustomers = [];
@@ -3020,6 +3258,7 @@ function seasonIndex(){
 }
 function renderAll(){
   renderStats(); renderBoard(); renderOrders(); renderTools();
+  scheduleAutoDeliver();
 }
 function renderStats(){
   $("coinsVal").textContent = coins;
@@ -3030,6 +3269,7 @@ function renderStats(){
   $("scoreVal").textContent = score.toLocaleString("sk-SK");
   var timerEl = $("gameTimer");
   if(timerEl){
+    timerEl.classList.toggle("mali-timer", mode === "mali");
     if(mode === "mali"){
       timerEl.textContent = "Zostáva " + formatOrderTime(gameTimeLeft);
       timerEl.classList.toggle("urgent", gameTimeLeft<=60);
@@ -3139,13 +3379,30 @@ function renderOrders(){
         '<span class="timer-clock">'+formatOrderTime(order.timeLeft)+'</span>'+
         '<span class="timer-bar"><span class="timer-fill" style="display:block;width:'+
           Math.max(0,Math.round(order.timeLeft/(order.timeLimit || ORDER_TIME)*100))+'%"></span></span></div>';
-    card.innerHTML =
-      '<div class="order-head"><span class="avatar" style="background:'+order.color+'">'+initials+'</span>'+
-      '<div><div class="order-who">'+order.who+'</div><div class="order-from">z obce '+order.from+'</div></div></div>'+
-      '<div class="order-items">'+itemsHtml+'</div>'+timerHtml+
-      '<div class="order-foot"><span class="reward">Odmena <b>'+order.reward+' mincí</b> · +'+order.energyReward+' energie</span>'+
-      '<button type="button" class="deliver-btn" '+(ready?"":"disabled")+'>'+(ready?"Odoslať ✓":"Ešte chýba")+'</button></div>';
-    card.querySelector(".deliver-btn").addEventListener("click", function(){ deliver(order); });
+    if(isMobileLayout()){
+      /* Mobil: kompaktná zákazka bez tlačidla Odoslať a bez
+         pätičky s odmenou — hotová zákazka sa sama odošle,
+         takže ušetrené miesto dostane záhon. U malých
+         záhradkárov netreba ani riadok bez časového limitu. */
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-label", order.who+" z obce "+order.from+": "+
+        order.items.map(function(it){ return itemName(it.type,it.level); }).join(", ")+
+        ". Odmena "+order.reward+" mincí a "+order.energyReward+" energie."+
+        (ready ? " Zákazka je hotová a sama sa odošle." : ""));
+      card.innerHTML =
+        '<div class="order-head"><div class="order-who">'+order.who+'</div>'+
+        '<span class="order-reward">+'+order.reward+' mincí</span></div>'+
+        '<div class="order-items">'+itemsHtml+'</div>'+
+        (mode === "mali" ? "" : timerHtml);
+    } else {
+      card.innerHTML =
+        '<div class="order-head"><span class="avatar" style="background:'+order.color+'">'+initials+'</span>'+
+        '<div><div class="order-who">'+order.who+'</div><div class="order-from">z obce '+order.from+'</div></div></div>'+
+        '<div class="order-items">'+itemsHtml+'</div>'+timerHtml+
+        '<div class="order-foot"><span class="reward">Odmena <b>'+order.reward+' mincí</b> · +'+order.energyReward+' energie</span>'+
+        '<button type="button" class="deliver-btn" '+(ready?"":"disabled")+'>'+(ready?"Odoslať ✓":"Ešte chýba")+'</button></div>';
+      card.querySelector(".deliver-btn").addEventListener("click", function(){ deliver(order); });
+    }
     ordersEl.appendChild(card);
   });
 }
@@ -3495,10 +3752,10 @@ function emptyIndices(){
 }
 function plant(type){
   if(overlayOpen) return;
-  if(energy<1){ toast("Nemáš energiu. Počkaj chvíľu, sama sa dopĺňa, alebo použi Slnko."); sndError(); return; }
+  if(energy<1){ toast(isMobileLayout() ? "Nemáš energiu. Počkaj chvíľu, sama sa dopĺňa." : "Nemáš energiu. Počkaj chvíľu, sama sa dopĺňa, alebo použi Slnko."); sndError(); return; }
   var empty = emptyIndices();
   if(empty.length===0){
-    toast("Záhon je plný! Spoj rovnaké rastliny alebo použi lopatu.");
+    toast(isMobileLayout() ? "Záhon je plný! Spoj dve rovnaké rastliny alebo kamene." : "Záhon je plný! Spoj rovnaké rastliny alebo použi lopatu.");
     sndError();
     boardEl.classList.remove("shake"); void boardEl.offsetWidth;
     return;
@@ -3530,11 +3787,12 @@ function onTile(i, btn){
     renderAll();
     return;
   }
-  /* Nástroj */
-  if(toolMode){
+  /* Nástroj (len počítač — na mobile náradie nie je) */
+  if(toolMode && !isMobileLayout()){
     applyTool(i);
     return;
   }
+  toolMode = null;
   var cell = board[i];
   if(selected===null){
     if(cell){ selected=i; sndPop(); renderBoard(); }
@@ -3704,12 +3962,42 @@ function tickOrders(){
     if(order.timeLeft<=0) expired.push(order);
     else if(order.timeLeft<soonest) soonest = order.timeLeft;
   });
-  if(expired.length){ expireOrders(expired); return; }
+  if(expired.length){
+    if(isMobileLayout()){
+      /* Hotová zákazka sa na mobile sama odošle aj v poslednej
+         sekunde — zákazník neodíde, keď už má všetko na záhone. */
+      var readyExpired = expired.filter(function(order){ return orderReady(order); });
+      var realExpired = expired.filter(function(order){ return !orderReady(order); });
+      readyExpired.forEach(function(order){
+        if(orders.indexOf(order)>=0) deliver(order, true);
+      });
+      if(realExpired.length) expireOrders(realExpired);
+      return;
+    }
+    expireOrders(expired); return;
+  }
   if(soonest<=5) tone(880,0.09,"sine",0.05);
   updateOrderTimers();
 }
-function deliver(order){
-  if(mode !== "mali" && order.timeLeft<=0){ expireOrders([order]); return; }
+/* Mobil: hotová zákazka sa sama odklikne/odošle. Krátka
+   pauza nechá hráča uvidieť zelené „✓ Hotová“, potom sa
+   odošle prvá hotová zákazka; ak je hotová aj ďalšia,
+   odošle sa hneď po nej. Na počítači sa nič nemení —
+   tam sa zákazka odosiela tlačidlom Odoslať ako doteraz. */
+function scheduleAutoDeliver(){
+  if(autoDeliverTimer || !isMobileLayout()) return;
+  if(!started || !inGameView || overlayOpen || gameEnded) return;
+  if(!orders || !orders.some(function(order){ return orderReady(order); })) return;
+  autoDeliverTimer = setTimeout(function(){
+    autoDeliverTimer = null;
+    if(!isMobileLayout() || !started || !inGameView || overlayOpen || gameEnded) return;
+    for(var i=0;i<orders.length;i++){
+      if(orderReady(orders[i])){ deliver(orders[i], true); return; }
+    }
+  }, 650);
+}
+function deliver(order, autoSent){
+  if(mode !== "mali" && order.timeLeft<=0 && !autoSent){ expireOrders([order]); return; }
   if(!orderReady(order)) return;
   var prevSeason = seasonIndex();
   order.items.forEach(function(it){
@@ -3747,22 +4035,43 @@ function deliver(order){
     setTimeout(function(){ spawnFlyer(); }, 450);
   }
 }
+/* Na konci hry sa mince premenia na body: za každú mincu
+   +5 bodov do skóre. Premena prebehne len raz — mince sa
+   vynulujú a bonus sa pripočíta k skóre, ktoré sa potom
+   zapisuje do tabuliek. */
+function coinWord(n){
+  if(n === 1) return "minca";
+  if(n >= 2 && n <= 4) return "mince";
+  return "mincí";
+}
+function convertCoinsToPoints(){
+  if(coinsConverted) return;
+  coinsConverted = true;
+  convertedCoins = coins;
+  coinBonusPoints = convertedCoins * 5;
+  score += coinBonusPoints;
+  coins = 0;
+  renderStats();
+  renderTools();
+}
 function showWin(reason){
+  convertCoinsToPoints();
   var timeUp = reason === "time";
+  var coinBonusText = " Mince sa ti premenili na body: " + convertedCoins + " " +
+    coinWord(convertedCoins) + " × 5 = +" + coinBonusPoints.toLocaleString("sk-SK") + " bodov.";
   $("winTitle").textContent = timeUp ? "Čas vypršal, malý záhradkár!" :
     (ordersFulfilled>=15 ? "Záhrada roka!" :
     (ordersFulfilled>=10 ? "Rok v záhrade je za tebou!" : "Rok sa skončil"));
   if(mode === "mali"){
     $("winText").textContent = "10 minút hry malých záhradkárov uplynulo. Bez limitu objednávok si "+
-      "stihol splniť "+ordersFulfilled+" objednávok. Zapíš si skóre do tabuľky malých záhradkárov "+
-      "a nabudúce to skús ešte lepšie!";
+      "stihol splniť "+ordersFulfilled+" objednávok." + coinBonusText;
   } else {
     $("winText").textContent = "Prešiel si jarou, letom, jeseňou aj zimou a všetkých 20 objednávok "+
       "(5 v každom období) je za tebou. Splnených: "+ordersFulfilled+" / 20 · nesplnených po časovom limite: "+
-      ordersMissed+(ordersMissed ? " — za tie sa ti odmeny odpočítali z mincí." : ". Ani jeden zákazník neodišiel naprázdno!");
+      ordersMissed+(ordersMissed ? " — za tie sa ti odmeny odpočítali z mincí." : ". Ani jeden zákazník neodišiel naprázdno!") + coinBonusText;
   }
   $("winScore").textContent = score.toLocaleString("sk-SK");
-  $("winCoins").textContent = coins;
+  $("winCoins").textContent = "+" + coinBonusPoints.toLocaleString("sk-SK");
   $("winMerges").textContent = merges;
   /* Hra bez konca je len pre veľkých záhradkárov — malí majú
      najviac 10 minút, takže po konci začína nová hra. */
@@ -4221,6 +4530,7 @@ setInterval(function(){
   /* Odpočet objednávok beží len počas hry — nie v menu, nie pri
      otvorenom návode/záverečnom okne a nie na pozadí. */
   if(started && inGameView && !overlayOpen && !document.hidden && orders && orders.length){
+    scheduleAutoDeliver();
     if(mode === "mali"){
       /* Malí záhradkári: zákazky ani objednávky nemajú limit,
          odpočítava sa len celá hra — najviac 10 minút. */
@@ -4279,9 +4589,23 @@ setInterval(function(){
 /* Dvojklik / dvojťuk na mobile nesmie priblížiť pohľad počas hry
    (hlavnú prácu robí touch-action:manipulation v CSS). */
 document.addEventListener("dblclick", function(ev){ ev.preventDefault(); });
-/* Telefón na výšku ukazuje výzvu na otočenie na šírku;
-   kto chce hrať na výšku, výzvu si ťuknutím skryje. */
+/* Telefón na výšku ukazuje výzvu na otočenie na šírku.
+   Hlavné tlačidlo hru jedným ťuknutím rovno spustí aj na
+   výšku (predtým len skrylo výzvu a hra sa nespustila);
+   kto si chce najprv vybrať obtiažnosť, ťukne na druhé
+   tlačidlo a dostane sa na úvodnú obrazovku. */
 $("rotateDismissBtn").addEventListener("click", function(){
+  document.body.classList.add("portrait-ok");
+  if(started && !gameEnded){
+    $("startOverlay").hidden = true;
+    overlayOpen = false;
+    openGame();
+    sndPop();
+  } else {
+    startNewGame(selectedMode);
+  }
+});
+$("rotateMenuBtn").addEventListener("click", function(){
   document.body.classList.add("portrait-ok");
   sndPop();
 });
@@ -4540,16 +4864,50 @@ $("continueBtn").addEventListener("click", function(){
      „Pokračovať v hre“ v menu znova zobrazí. */
   gameEnded = false;
   endless = true;
+  /* Nové mince z hry bez konca sa pri ďalšom konci znova
+     premenia na body (+5 za mincu). */
+  coinsConverted = false; convertedCoins = 0; coinBonusPoints = 0;
   while(orders.length<3) orders.push(makeOrder());
   updateMenuPlayBtn();
   $("tablesNewGame").hidden = true;
   renderAll();
   if(!inGameView) openGame();
-  toast("Hráš ďalej bez konca — obtiažnosť sa obnovila na počiatočnú a znova bude postupne rásť. Každá objednávka má 90 sekúnd!");
+  toast("Hráš ďalej bez konca — mince sa ti na konci premenili na body, takže začínaš bez mincí. Obtiažnosť sa obnovila na počiatočnú a znova bude postupne rásť. Každá objednávka má 90 sekúnd!");
 });
 $("winRestartBtn").addEventListener("click", function(){
   startNewGame(mode);
 });
+
+/* Otočenie telefónu alebo zmena veľkosti okna cez hranicu
+   mobil/počítač: zákazky sa prekreslia (na mobile bez
+   tlačidla, na počítači s ním), vybrané náradie sa na
+   mobile zruší a hotová zákazka sa sama odošle. */
+lastMobileLayout = isMobileLayout();
+window.addEventListener("resize", function(){
+  var nowMobile = isMobileLayout();
+  if(nowMobile === lastMobileLayout) return;
+  lastMobileLayout = nowMobile;
+  if(nowMobile) toolMode = null;
+  renderAll();
+});
+
+/* ---------- Obrazovka sa nesmie dať rolovať ----------
+   Koliesko myši, ťahanie prsta ani klávesy na posúvanie
+   stránku nepohnú — a rolovanie sa neprenesie ani na
+   stránku e-shopu, v ktorej je hra vložená. Ťuknutia,
+   klikanie aj písanie mena fungujú ďalej ako doteraz. */
+document.addEventListener("wheel", function(ev){ ev.preventDefault(); }, { passive:false });
+document.addEventListener("touchmove", function(ev){ ev.preventDefault(); }, { passive:false });
+document.addEventListener("keydown", function(ev){
+  var t = ev.target;
+  if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  if(ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "ArrowLeft" || ev.key === "ArrowRight" ||
+     ev.key === "PageUp" || ev.key === "PageDown" || ev.key === "Home" || ev.key === "End" ||
+     (ev.key === " " && !(t && (t.tagName === "BUTTON" || t.tagName === "A")))){
+    ev.preventDefault();
+  }
+});
+window.scrollTo(0, 0);
 
 /* ---------- Štart ---------- */
 $("plantIco").innerHTML = flowerArt(1);
