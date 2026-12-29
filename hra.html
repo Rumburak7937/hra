@@ -2037,6 +2037,213 @@
     .big-btn .b-ico{width:24px; height:24px}
     .big-btn .b-title{font-size:11px}
   }
+
+  /* ---------- Podrobný návod na hru ----------
+     Samostatná stránka v štýle hry. Ako jediná sa posúva
+     (len vnútri svojho rámu) — úvod, hra aj tabuľky zostávajú
+     v jednom okne bez rolovania ako doteraz. */
+  .menu-guide-btn{
+    width:56px; min-height:56px; flex:none; border-radius:17px; padding:7px 4px 5px;
+    border:2px solid rgba(255,255,255,.85); background:rgba(255,255,255,.92);
+    color:var(--green-deep); display:flex; flex-direction:column; align-items:center; gap:2px;
+    box-shadow:0 6px 16px rgba(18,61,34,.25); transition:transform .13s ease;
+  }
+  .menu-guide-btn:active{transform:scale(.94)}
+  .menu-guide-btn svg{width:27px; height:27px; display:block}
+  .menu-guide-btn span{font-size:11px; font-weight:900; line-height:1}
+  @media (max-width:560px){
+    .menu-guide-btn{width:50px; min-height:50px; border-radius:15px; padding:6px 3px 4px}
+    .menu-guide-btn svg{width:24px; height:24px}
+    .menu-guide-btn span{font-size:10px}
+  }
+  #guideView{
+    flex:1 1 auto; min-height:0; width:100%; max-width:1040px; margin:0 auto;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  #guideView[hidden]{display:none}
+  body.guide-open .rotate-prompt{display:none !important}
+  .guide-bar{flex:none}
+  .guide-bar-book{
+    width:44px; height:44px; flex:none; display:grid; place-items:center;
+    border-radius:14px; background:rgba(255,255,255,.92); color:var(--green-deep);
+    box-shadow:0 4px 12px rgba(0,0,0,.22);
+  }
+  .guide-bar-book svg{width:27px; height:27px; display:block}
+  .guide-scroll{
+    flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+    overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;
+    padding:2px 4px 8px 2px; scrollbar-color:var(--green-bright) transparent;
+  }
+  .guide-scroll::-webkit-scrollbar{width:10px}
+  .guide-scroll::-webkit-scrollbar-thumb{background:var(--green-bright); border-radius:99px}
+  .guide-scroll::-webkit-scrollbar-track{background:transparent}
+  .guide-hero{
+    position:relative; overflow:hidden; border-radius:24px; box-shadow:var(--shadow);
+    background:linear-gradient(180deg,#8fd4f2 0%,#cdeffd 46%,#dff3cf 80%,#b7e39a 100%);
+    padding:22px 24px 20px; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    gap:14px; align-items:center;
+  }
+  @media (prefers-color-scheme: dark){
+    .guide-hero{background:linear-gradient(180deg,#0d2b3d 0%,#17402e 62%,#1d4d2c 100%)}
+  }
+  .guide-hero h2{
+    margin:0; line-height:1.02; color:var(--green-deep);
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:clamp(27px,4.6vw,40px); font-weight:800; text-shadow:0 2px 0 rgba(255,255,255,.5);
+  }
+  .guide-hero h2 .accent{color:var(--orange)}
+  @media (prefers-color-scheme: dark){ .guide-hero h2{color:#eaf7df; text-shadow:0 2px 10px rgba(0,0,0,.5)} }
+  .guide-hero p{
+    margin:9px 0 0; max-width:620px; font-size:15.5px; font-weight:800;
+    line-height:1.55; color:#2c5236;
+  }
+  @media (prefers-color-scheme: dark){ .guide-hero p{color:#cfe6c4} }
+  .guide-hero-art{display:flex; align-items:flex-end; gap:2px; flex:none}
+  .guide-hero-art .guide-art{width:104px; height:104px; display:block}
+  .guide-hero-art .guide-art.stone{width:88px; height:88px}
+  .guide-art svg{width:100%; height:100%; display:block}
+  .guide-quick{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px}
+  .guide-quick>div{
+    background:var(--card); border:1.5px solid var(--line); border-radius:18px;
+    box-shadow:0 6px 18px rgba(18,61,34,.09); padding:14px 16px;
+    display:flex; gap:12px; align-items:flex-start;
+  }
+  .guide-quick .guide-art{width:52px; height:52px; flex:none}
+  .guide-quick b{
+    display:block; font-size:16.5px; line-height:1.2; color:var(--ink);
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  }
+  .guide-quick span{display:block; margin-top:3px; font-size:13.5px; font-weight:700; line-height:1.45; color:var(--ink-soft)}
+  .guide-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; align-items:start}
+  .guide-card{
+    background:var(--card); border:1.5px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px 20px 16px; min-width:0;
+  }
+  .guide-card.wide{grid-column:1 / -1}
+  .guide-card h3{
+    margin:0 0 10px; display:flex; align-items:center; gap:11px;
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:21px; font-weight:800; line-height:1.15; color:var(--ink);
+  }
+  .guide-num{
+    width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:50%;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange)); color:#fff;
+    font-size:17px; font-weight:900; box-shadow:0 5px 12px rgba(224,123,22,.4);
+  }
+  .guide-card p{margin:0 0 9px; font-size:15px; font-weight:600; line-height:1.58; color:var(--ink-soft)}
+  .guide-card p:last-child{margin-bottom:0}
+  .guide-card ul{margin:0; padding-left:21px}
+  .guide-card li{font-size:15px; font-weight:600; line-height:1.55; color:var(--ink-soft); margin-bottom:7px}
+  .guide-card li:last-child{margin-bottom:0}
+  .guide-card li::marker{color:var(--orange); font-weight:900}
+  .guide-card b{color:var(--ink)}
+  .guide-note{
+    margin-top:12px; padding:11px 14px; border-radius:14px; font-size:14px; font-weight:800;
+    line-height:1.5; color:#7a4a08; background:rgba(244,180,26,.16); border:1.5px solid rgba(244,180,26,.55);
+  }
+  @media (prefers-color-scheme: dark){ .guide-note{color:#ffe1a1} }
+  .guide-modes{display:grid; grid-template-columns:1fr 1fr; gap:11px}
+  .guide-mode{
+    border:2px solid var(--line); border-radius:17px; padding:13px 14px; background:var(--paper);
+  }
+  .guide-mode .guide-art{width:58px; height:58px; display:block; margin-bottom:7px}
+  .guide-mode>b{
+    display:block; font-size:17px; color:var(--ink);
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  }
+  .guide-mode span{display:block; margin-top:4px; font-size:13.5px; font-weight:700; line-height:1.5; color:var(--ink-soft)}
+  .guide-chain-label{
+    margin:14px 0 8px; font-size:13px; font-weight:900; letter-spacing:.5px;
+    text-transform:uppercase; color:var(--green);
+  }
+  @media (prefers-color-scheme: dark){ .guide-chain-label{color:#8fe388} }
+  .guide-chain{display:flex; flex-wrap:wrap; align-items:stretch; gap:6px}
+  .guide-chain-item{
+    flex:1 1 96px; min-width:0; text-align:center; padding:9px 5px 8px;
+    background:var(--paper); border:1.5px solid var(--line); border-radius:15px;
+  }
+  .guide-chain-item .guide-art{width:56px; height:56px; display:block; margin:0 auto 4px}
+  .guide-chain-item b{display:block; font-size:12.5px; line-height:1.25; color:var(--ink)}
+  .guide-chain-item small{display:block; margin-top:2px; font-size:11px; font-weight:800; color:var(--ink-soft)}
+  .guide-arrow{align-self:center; flex:none; color:var(--orange); font-size:19px; font-weight:900}
+  .guide-tools{display:grid; grid-template-columns:repeat(3,1fr); gap:11px}
+  .guide-tool{
+    border:2px solid var(--line); border-radius:17px; padding:14px; background:var(--paper); text-align:center;
+  }
+  .guide-tool .guide-art{width:62px; height:62px; display:block; margin:0 auto 6px}
+  .guide-tool>b{
+    display:block; font-size:17px; color:var(--ink);
+    font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+  }
+  .guide-tool .guide-tool-price{
+    display:inline-block; margin:6px 0 8px; padding:3px 11px; border-radius:999px;
+    background:rgba(244,180,26,.2); border:1.5px solid rgba(244,180,26,.65);
+    font-size:12px; font-weight:900; color:#7a4a08;
+  }
+  @media (prefers-color-scheme: dark){ .guide-tool .guide-tool-price{color:#ffe1a1} }
+  .guide-tool p{font-size:13.5px; text-align:left}
+  .guide-slug-art{width:74px; height:60px; float:right; margin:0 0 6px 12px}
+  .guide-slug-art svg{width:100%; height:100%; display:block}
+  .guide-icons{display:grid; gap:10px}
+  .guide-icon-row{display:grid; grid-template-columns:46px minmax(0,1fr); gap:12px; align-items:center}
+  .guide-icon-box{
+    width:46px; height:46px; display:grid; place-items:center; border-radius:14px;
+    border:2px solid var(--line); background:var(--paper); color:var(--green-deep);
+    font-size:21px; font-weight:900;
+  }
+  @media (prefers-color-scheme: dark){ .guide-icon-box{color:#cfe6c4} }
+  .guide-icon-box .bee-btn-ico{display:grid; place-items:center; width:34px}
+  .guide-icon-box .bee-btn-ico svg{width:34px; height:auto; display:block}
+  .guide-icon-row p{margin:0; font-size:14.5px}
+  .guide-back-bottom{
+    display:block; width:100%; margin-top:14px; border:none; border-radius:16px;
+    padding:16px 20px; font-family:"Arial Rounded MT Bold","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    font-size:18px; font-weight:800; color:#fff;
+    background:linear-gradient(140deg,var(--orange-bright),var(--orange));
+    box-shadow:0 10px 22px rgba(224,123,22,.38); transition:transform .13s ease;
+  }
+  .guide-back-bottom:active{transform:scale(.97)}
+  @media (max-width:760px){
+    .guide-grid{grid-template-columns:1fr}
+    .guide-quick{grid-template-columns:1fr}
+    .guide-tools{grid-template-columns:1fr}
+    .guide-hero{grid-template-columns:minmax(0,1fr); padding:18px 18px 14px}
+    .guide-hero-art{justify-content:center}
+    .guide-hero-art .guide-art{width:82px; height:82px}
+    .guide-hero-art .guide-art.stone{width:70px; height:70px}
+    .guide-card{padding:15px 16px 14px}
+    .guide-card h3{font-size:19px}
+    .guide-modes{grid-template-columns:1fr}
+    .guide-chain-item{flex-basis:82px}
+  }
+  @media (orientation:landscape) and (max-height:600px){
+    .guide-hero{padding:13px 18px 11px}
+    .guide-hero h2{font-size:25px}
+    .guide-hero p{font-size:13.5px; margin-top:5px}
+    .guide-hero-art .guide-art{width:62px; height:62px}
+    .guide-hero-art .guide-art.stone{width:54px; height:54px}
+    .guide-card{padding:13px 16px 12px}
+    .guide-card p,.guide-card li{font-size:14px}
+    .guide-back-bottom{padding:12px 18px; font-size:16px}
+  }
+
+  /* Horná lišta návodu si na telefóne necháva nadpis aj celý
+     popis tlačidla späť (v hre sa kvôli miestu skrývajú). */
+  @media (orientation:portrait) and (max-width:600px){
+    .guide-bar .game-bar-title{display:block; flex:1 1 auto; min-width:0}
+    .guide-bar .game-bar-title span{font-size:17px}
+    .guide-bar .game-bar-title small{display:none}
+    .guide-bar .back-btn{font-size:14px; padding:9px 12px}
+    .guide-bar .back-btn::after{content:none}
+    .guide-bar-book{width:38px; height:38px; border-radius:12px}
+    .guide-bar-book svg{width:23px; height:23px}
+  }
+  @media (orientation:landscape) and (max-height:600px){
+    .guide-bar .game-bar-title{display:block}
+    .guide-bar .game-bar-title small{display:none}
+    .guide-bar-book{width:36px; height:36px; border-radius:12px}
+    .guide-bar-book svg{width:22px; height:22px}
+  }
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
   }
@@ -2083,6 +2290,12 @@
         <h1>Záhrada <span class="accent">roka</span></h1>
         <p class="subtitle">Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov a plníš objednávky.</p>
         <span class="season-badge"><span class="dot"></span><span id="seasonLabel">Jar (1/4) · 0/5 v sezóne · celkovo 0/20</span></span>
+      </div>
+      <div class="scene-tools">
+        <button type="button" class="menu-guide-btn" id="menuGuideBtn" aria-label="Otvoriť návod na hru" title="Návod na hru">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 4.8 7.2 4.2 4 4.6v13.2c3.2-.4 6 .2 8 1.9 2-1.7 4.8-2.3 8-1.9V4.6c-3.2-.4-6 .2-8 1.9Z" fill="#fff7e0"/><path d="M12 6.5v13.2"/><path d="M7 8.2c1.2-.1 2.3.1 3.2.6M7 11.4c1.2-.1 2.3.1 3.2.6M17 8.2c-1.2-.1-2.3.1-3.2.6M17 11.4c-1.2-.1-2.3.1-3.2.6" stroke="#e07b16"/></svg>
+          <span>Návod</span>
+        </button>
       </div>
     </div>
   </header>
@@ -2241,6 +2454,193 @@
     </section>
   </div><!-- /referenceView -->
 
+
+  <div id="guideView" hidden>
+    <div class="game-bar guide-bar">
+      <button type="button" class="back-btn" id="guideBackBtn">← Späť do menu</button>
+      <div class="game-bar-title"><span>Návod na hru</span><small>Záhrada roka · všetko krok za krokom</small></div>
+      <span class="guide-bar-book" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 4.8 7.2 4.2 4 4.6v13.2c3.2-.4 6 .2 8 1.9 2-1.7 4.8-2.3 8-1.9V4.6c-3.2-.4-6 .2-8 1.9Z" fill="#fff7e0"/><path d="M12 6.5v13.2"/><path d="M7 8.2c1.2-.1 2.3.1 3.2.6M7 11.4c1.2-.1 2.3.1 3.2.6M17 8.2c-1.2-.1-2.3.1-3.2.6M17 11.4c-1.2-.1-2.3.1-3.2.6" stroke="#e07b16"/></svg></span>
+    </div>
+
+    <div class="guide-scroll" id="guideScroll" tabindex="0" aria-label="Podrobný návod na hru Záhrada roka">
+      <section class="guide-hero">
+        <div>
+          <h2>Ako sa hrá <span class="accent">Záhrada roka</span></h2>
+          <p>Pod Tatrami v Kežmarku otváraš vlastné záhradné centrum. Sadíš semienka a kamene, spájaš ich do krajších rastlín a gabiónov, plníš objednávky zákazníkov z okolitých obcí a zbieraš body do tabuliek. Návod si môžeš otvoriť aj počas hry ikonkou <b>?</b> hore — čas sa počas čítania zastaví, takže o nič neprídeš.</p>
+        </div>
+        <div class="guide-hero-art" aria-hidden="true">
+          <span class="guide-art" data-guide-art="flower7"></span>
+          <span class="guide-art stone" data-guide-art="stone5"></span>
+        </div>
+      </section>
+
+      <div class="guide-quick">
+        <div><span class="guide-art" data-guide-art="flower1" aria-hidden="true"></span><span><b>1. Zasaď</b><span>Semienko alebo kameň ťa stojí 1 energiu.</span></span></div>
+        <div><span class="guide-art" data-guide-art="flower4" aria-hidden="true"></span><span><b>2. Spájaj</b><span>Dve rovnaké veci spojíš do jednej krajšej.</span></span></div>
+        <div><span class="guide-art" data-guide-art="stone4" aria-hidden="true"></span><span><b>3. Splň objednávku</b><span>Získaj mince, energiu a body.</span></span></div>
+      </div>
+
+      <div class="guide-grid">
+        <section class="guide-card">
+          <h3><span class="guide-num">1</span>Vyber si obtiažnosť</h3>
+          <div class="guide-modes">
+            <div class="guide-mode">
+              <span class="guide-art" id="guideArtMali" aria-hidden="true"></span>
+              <b>Malí záhradkári</b>
+              <span>Bez náhlenia: žiadny limit na zákazku ani na počet objednávok. Celá hra trvá najviac <b>10 minút</b> a zostávajúci čas vidíš hore v hre.</span>
+            </div>
+            <div class="guide-mode">
+              <span class="guide-art" id="guideArtVelki" aria-hidden="true"></span>
+              <b>Veľkí záhradkári</b>
+              <span><b>20 objednávok</b> a na každú máš <b>90 sekúnd</b>. Po dvadsiatej objednávke sa hra skončí — alebo pokračuješ ďalej bez konca.</span>
+            </div>
+          </div>
+          <p class="guide-note">Každá obtiažnosť má vlastné tabuľky výsledkov, takže malí záhradkári súťažia len medzi sebou a veľkí len medzi sebou.</p>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">2</span>Záhon a sadenie</h3>
+          <ul>
+            <li>Záhon má <b>24 políčok</b> (4 riadky × 6 stĺpcov; na telefóne na výšku 4 stĺpce × 6 riadkov).</li>
+            <li>Tlačidlami pod záhonom <b>Zasadiť semienko</b> a <b>Položiť kameň</b> pridáš novú vec. Každá stojí <b>1 energiu</b> a objaví sa na náhodnom voľnom políčku.</li>
+            <li>Do novej hry vstupuješ s niekoľkými rastlinami a kameňmi už na záhone, s <b>26 energie</b> a <b>40 mincami</b>.</li>
+            <li>Vec presunieš tak, že na ňu ťukneš a potom ťukneš na <b>prázdne políčko</b>. Ťuknutím na inú vec si obe vymenia miesta a opätovné ťuknutie výber zruší.</li>
+            <li>Keď je záhon plný, najprv niečo spoj — na počítači ti pomôže aj lopata.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card wide">
+          <h3><span class="guide-num">3</span>Spájaj dve rovnaké veci</h3>
+          <p>Ťukni na vec a potom na <b>úplne rovnakú</b> (ten istý druh aj úroveň) — spoja sa do jednej o úroveň vyššej. Zlaté bodky hore na políčku ukazujú úroveň a vec, ktorú práve chce niektorý zákazník, svieti na záhone <b>zeleno</b>. Najvyššie veci — kráľovskú čemericu a skalku s fontánou — už ďalej spojiť nemožno, tie sú vrcholom záhrady.</p>
+          <p class="guide-chain-label">Rastliny · hodnota v objednávke</p>
+          <div class="guide-chain">
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower1"></span><b>1 · Semienko</b><small>4 mince</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower2"></span><b>2 · Klíčok</b><small>10 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower3"></span><b>3 · Sadenica</b><small>24 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower4"></span><b>4 · Margarétka</b><small>52 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower5"></span><b>5 · Hortenzia</b><small>115 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower6"></span><b>6 · Čemerica</b><small>250 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="flower7"></span><b>7 · Kráľovská čemerica</b><small>520 mincí</small></div>
+          </div>
+          <p class="guide-chain-label">Kamene · hodnota v objednávke</p>
+          <div class="guide-chain">
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="stone1"></span><b>1 · Kamienok</b><small>5 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="stone2"></span><b>2 · Okruhliak</b><small>13 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="stone3"></span><b>3 · Šľapák</b><small>34 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="stone4"></span><b>4 · Gabión</b><small>85 mincí</small></div><span class="guide-arrow" aria-hidden="true">→</span>
+            <div class="guide-chain-item"><span class="guide-art" data-guide-art="stone5"></span><b>5 · Skalka s fontánou</b><small>190 mincí</small></div>
+          </div>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">4</span>Objednávky zákazníkov</h3>
+          <ul>
+            <li>Naraz čakajú <b>až traja zákazníci</b>. Pri každom vidíš, čo chce, koľko času mu zostáva a aká je odmena.</li>
+            <li>Vec so <b>zelenou fajkou ✓</b> už máš na záhone. Keď máš všetko, celá objednávka sa rozsvieti nazeleno.</li>
+            <li>Na <b>počítači</b> hotovú objednávku odošleš tlačidlom <b>Odoslať ✓</b>. Na <b>mobile</b> sa hotová zákazka odošle sama, netreba nič odklikávať.</li>
+            <li>Odoslané veci zo záhona odídu a ty dostaneš <b>mince, energiu a body</b>. Hneď príde ďalší zákazník.</li>
+            <li>Objednávky sú postupne ťažšie — zákazníci chcú krajšie veci a občas aj <b>dve veci naraz</b>. Čím vyššia úroveň, tým väčšia odmena.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">5</span>Čas a ročné obdobia</h3>
+          <ul>
+            <li><b>Veľkí záhradkári:</b> na zákazku máš 90 sekúnd. Pásik času pri 20 sekundách zoranžovie a pri 10 sekundách sčervenie.</li>
+            <li>Ak čas vyprší, zákazník odíde bez nákupu. Objednávka sa započíta do dvadsiatich a jej odmena sa ti <b>odpočíta z mincí</b>. Rastliny ti na záhone zostanú.</li>
+            <li><b>Malí záhradkári:</b> zákazky nemajú limit, odpočítava sa len celá hra — 10 minút. Hra ťa upozorní 5 minút a minútu pred koncom.</li>
+            <li>Každých <b>5 objednávok</b> príde nové ročné obdobie: jar, leto, jeseň a zima. Po zime už zostáva zima — jar sa vráti až v novej hre.</li>
+            <li>Kým si v menu, v návode, pri tabuľkách alebo pri tabuľke rastlín, <b>čas nebeží</b>. Hra na teba počká.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">6</span>Energia, mince a body</h3>
+          <ul>
+            <li><b>Energia</b> (najviac 40) sa míňa sadením. Sama sa dopĺňa o 1 každých 8 sekúnd a ďalšiu dostaneš za objednávky, zo slnka a občas aj z počasia.</li>
+            <li><b>Mince</b> zarábaš objednávkami a kupuješ za ne náradie. Na konci hry sa ti každá zostávajúca minca premení na <b>+5 bodov</b>.</li>
+            <li><b>Body za spájanie:</b> čím vyššia úroveň vznikne, tým viac bodov — dve semienka dajú klíčok za 40 bodov, dve margarétky hortenziu za 320 bodov.</li>
+            <li><b>Kombo:</b> keď spájaš rýchlo za sebou (do asi 4,5 sekundy), body sa násobia — až päťnásobne.</li>
+            <li>Za splnenú objednávku dostaneš body vo výške <b>dvojnásobku odmeny</b> v minciach, za zahnaného slimáka 50 bodov a za poliatú rastlinu 15 bodov.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">7</span>Slimák a počasie</h3>
+          <span class="guide-slug-art" id="guideSlugArt" aria-hidden="true"></span>
+          <ul>
+            <li>Občas sa na väčšiu vec na záhone priplazí <b>slimák</b>. Zažeň ho <b>tromi ťuknutiami</b> — červené čiarky nad ním ukazujú, koľko mu ešte zostáva. Odmena je 50 bodov.</li>
+            <li>Ak slimáka necháš, asi po 26 sekundách vec ožerie a zníži jej úroveň.</li>
+            <li>Občas príde aj <b>počasie</b>: tatranský dážď nechá jednu rastlinu povyrásť, záhrada môže ožiť a pridať energiu a sused ti za radu o okrasnom kameni dá mince.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card wide">
+          <h3><span class="guide-num">8</span>Náradie na počítači</h3>
+          <p>Náradie nájdeš vpravo dole. Ťuknutím na <b>i</b> pri náradí sa ukáže jeho popis. Na <b>mobile náradie nie je</b> — namiesto neho máš väčšie políčka a hotové zákazky sa odosielajú samé.</p>
+          <div class="guide-tools">
+            <div class="guide-tool">
+              <span class="guide-art" data-guide-tool="water"></span>
+              <b>Krhla</b>
+              <span class="guide-tool-price">začínaš s 2 · ďalšia za 25 mincí</span>
+              <p>Ťukni na <b>Použiť</b> a potom na rastlinu — <b>povyrastie o úroveň</b> a dostaneš 15 bodov. Kameň polievaním neporastie a kráľovská čemerica už vyššie nerastie.</p>
+            </div>
+            <div class="guide-tool">
+              <span class="guide-art" data-guide-tool="spade"></span>
+              <b>Lopata</b>
+              <span class="guide-tool-price">začínaš s 1 · ďalšia za 15 mincí</span>
+              <p>Ťukni na <b>Použiť</b> a potom na vec, ktorú chceš zo záhona odstrániť. <b>Vyčistí políčko</b>, keď je záhon plný — odstránená vec je však preč bez náhrady.</p>
+            </div>
+            <div class="guide-tool">
+              <span class="guide-art" data-guide-tool="sun"></span>
+              <b>Slnko</b>
+              <span class="guide-tool-price">začínaš s 0 · kúpiš za 20 mincí</span>
+              <p>Ťuknutím na <b>Použiť</b> ti hneď <b>pridá 12 energie</b> (najviac do plných 40). Hodí sa, keď ti energia dôjde uprostred zákazky.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">9</span>Koniec hry a tabuľky</h3>
+          <ul>
+            <li>Hra veľkých záhradkárov sa skončí po <b>20 objednávkach</b>, hra malých po <b>10 minútach</b>. Mince sa premenia na body (+5 za mincu).</li>
+            <li>Napíš svoje meno (najviac 6 znakov) a ťukni na <b>Zapísať skóre</b>.</li>
+            <li>V tabuľkách nájdeš pre každú obtiažnosť <b>Tabuľku</b> s aktuálnym mesiacom a <b>Celkovú tabuľku</b> — v každej prvé <b>3 miesta</b>.</li>
+            <li>Veľkí záhradkári môžu po konci <b>hrať ďalej bez konca</b>: mince už majú premenené na body, zákazky chodia ďalej po 90 sekundách a obtiažnosť znova rastie od ľahkých zákaziek.</li>
+          </ul>
+        </section>
+
+        <section class="guide-card">
+          <h3><span class="guide-num">10</span>Ikonky hore v hre</h3>
+          <div class="guide-icons">
+            <div class="guide-icon-row"><span class="guide-icon-box"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg></span><p><b>Tabuľky výsledkov</b> — mesačná a celková tabuľka oboch obtiažností.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 4.5 6c0 4.5 3 7 7.5 7Z"/><path d="M12 11c0-4 3-7 7.5-7 0 4.5-3 7-7.5 7Z"/></svg></span><p><b>Tabuľka rastlín a kameňov</b> — čo z čoho vznikne a akú to má hodnotu.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box">♪</span><p><b>Hudba</b> — ťuknutím sa pustí, ďalším ťuknutím vypne. Hrá aj pri hraní.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box"><span class="bee-btn-ico" id="guideBeeIco" aria-hidden="true"></span></span><p><b>Zvuk včielky</b> — zapína a vypína bzučanie včielky a motýľov.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box">?</span><p><b>Tento návod</b> — čas hry sa počas čítania zastaví.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box">↻</span><p><b>Odznova</b> — nová záhrada. Pre istotu treba ťuknúť dvakrát.</p></div>
+            <div class="guide-icon-row"><span class="guide-icon-box">←</span><p><b>Späť do menu</b> — hra počká a pokračuješ tlačidlom Pokračovať v hre. Na mobile sa hra hrá najlepšie s telefónom otočeným na šírku.</p></div>
+          </div>
+        </section>
+
+        <section class="guide-card wide">
+          <h3><span class="guide-num">★</span>Tipy na vysoké skóre</h3>
+          <ul>
+            <li>Najprv si pozri objednávky a čas. Vec, ktorú zákazník práve chce, <b>nespájaj do vyššej úrovne</b> — najprv ju odošli.</li>
+            <li>Priprav si <b>páry rovnakých vecí</b> a spoj ich rýchlo za sebou — kombo znásobí body až päťnásobne.</li>
+            <li>Nechávaj si na záhone <b>voľné políčka</b>. Plný záhon ťa zablokuje, lebo nebude kam sadiť.</li>
+            <li>Pestuj aj <b>kamene</b> — zákazníci chcú gabióny aj skalky, nielen kvety.</li>
+            <li>Náradie kupuj s rozumom: každá minca má na konci hodnotu 5 bodov, takže ku koncu hry už zbytočne nekupuj.</li>
+            <li>Slnko použi až pri nízkej energii, aby sa ti energia nepreplnila nad 40. Krhla sa hodí na rýchle dokončenie zákazky.</li>
+            <li>Slimáka zažeň hneď, ako sa objaví — tri ťuknutia a 50 bodov je tvojich.</li>
+          </ul>
+        </section>
+      </div>
+
+      <button type="button" class="guide-back-bottom" id="guideBackBtn2">← Späť do menu</button>
+    </div>
+  </div><!-- /guideView -->
+
   <div id="gameView" hidden>
     <div class="game-bar">
       <button type="button" class="back-btn" id="backBtn" aria-label="Späť do menu">← Späť do menu</button>
@@ -2251,7 +2651,7 @@
         <button class="icon-btn" id="referenceBtn" aria-label="Tabuľka rastlín a kameňov" title="Tabuľka rastlín a kameňov"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 4.5 6c0 4.5 3 7 7.5 7Z"/><path d="M12 11c0-4 3-7 7.5-7 0 4.5-3 7-7.5 7Z"/></svg></button>
         <button class="icon-btn music-icon-btn is-off" id="musicBtn" aria-label="Pustiť hudbu" aria-pressed="false" title="Hudba – pustiť / vypnúť">♪</button>
         <button class="icon-btn is-on" id="beeBtn" aria-label="Vypnúť zvuk včielky" aria-pressed="true" title="Zvuk včielky – zapnúť / vypnúť"><span class="bee-btn-ico" id="beeBtnIco" aria-hidden="true"></span></button>
-        <button class="icon-btn" id="helpBtn" aria-label="Ako hrať" title="Ako hrať">?</button>
+        <button class="icon-btn" id="helpBtn" aria-label="Návod na hru" title="Návod na hru">?</button>
         <button class="icon-btn" id="restartBtn" aria-label="Začať odznova" title="Odznova">↻</button>
       </div>
     </div>
@@ -2610,6 +3010,8 @@ var MALI_GAME_TIME = 10*60;
 var mode = "velki";          /* režim práve hranej hry */
 var selectedMode = "velki";  /* režim vybraný v menu / úvode */
 var referenceReturnTo = "menu"; /* kam sa vrátiť zo samostatného okna rastlín a kameňov */
+var guideReturnTo = "menu"; /* kam sa vrátiť z návodu: menu alebo rozbehnutá hra */
+var guideOpenedAt = 0;
 var gameTimeLeft = MALI_GAME_TIME;
 var recentOrderSignatures = [], recentPrimaryKeys = [], recentPrimaryTypes = [], recentCustomers = [];
 var discardArmed = false, overlayContext = "welcome";
@@ -2646,8 +3048,10 @@ function openTables(targetId){
   $("menuView").hidden = true;
   $("gameView").hidden = true;
   $("referenceView").hidden = true;
+  $("guideView").hidden = true;
   $("tablesView").hidden = false;
   document.body.classList.remove("game-open");
+  document.body.classList.remove("guide-open");
   updateMenuPlayBtn();
   if(targetId && targetId !== "tabulka"){
     goToTable(targetId);
@@ -2671,8 +3075,10 @@ function openGame(){
   $("menuView").hidden = true;
   $("tablesView").hidden = true;
   $("referenceView").hidden = true;
+  $("guideView").hidden = true;
   $("gameView").hidden = false;
   document.body.classList.add("game-open");
+  document.body.classList.remove("guide-open");
   window.scrollTo(0, 0);
   $("backBtn").focus({ preventScroll:true });
   scheduleAutoDeliver();
@@ -2738,8 +3144,10 @@ function openReference(from){
   $("menuView").hidden = true;
   $("tablesView").hidden = true;
   $("gameView").hidden = true;
+  $("guideView").hidden = true;
   $("referenceView").hidden = false;
   document.body.classList.remove("game-open");
+  document.body.classList.remove("guide-open");
   var backLabel = referenceReturnTo === "game" ? "← Späť do hry" : "← Späť do menu";
   $("referenceBackBtn").textContent = backLabel;
   $("referenceBackBtn2").textContent = backLabel;
@@ -2754,14 +3162,58 @@ function closeReference(){
     returnToMenu();
   }
 }
+/* Podrobná stránka návodu. Otvára sa ikonkou hore na úvode
+   aj ikonkou ? hore v hre a vracia sa tam, odkiaľ hráč prišiel.
+   Kým je návod otvorený, čas zákaziek ani celej hry nebeží
+   (inGameView je vypnuté) a termíny slimáka a počasia sa po
+   návrate posunú o čas čítania, aby hráč o nič neprišiel. */
+function openGuide(from){
+  guideReturnTo = (from === "game" && started) ? "game" : "menu";
+  guideOpenedAt = Date.now();
+  inGameView = false;
+  $("menuView").hidden = true;
+  $("tablesView").hidden = true;
+  $("referenceView").hidden = true;
+  $("gameView").hidden = true;
+  $("guideView").hidden = false;
+  document.body.classList.remove("game-open");
+  document.body.classList.add("guide-open");
+  var backLabel = guideReturnTo === "game" ? "← Späť do hry" : "← Späť do menu";
+  $("guideBackBtn").textContent = backLabel;
+  $("guideBackBtn2").textContent = backLabel;
+  $("guideScroll").scrollTop = 0;
+  window.scrollTo(0, 0);
+  $("guideScroll").focus({ preventScroll:true });
+}
+function closeGuide(){
+  var elapsed = Date.now() - guideOpenedAt;
+  if(elapsed > 0 && started && !gameEnded){
+    if(slug) slug.expiresAt += elapsed;
+    if(typeof nextEventAt === "number") nextEventAt += elapsed;
+    if(typeof nextSlugAt === "number") nextSlugAt += elapsed;
+    if(typeof nextFlyerAt === "number") nextFlyerAt += elapsed;
+    if(lastMergeAt > 0) lastMergeAt += elapsed;
+  }
+  $("guideView").hidden = true;
+  document.body.classList.remove("guide-open");
+  if(guideReturnTo === "game" && started){
+    openGame();
+    $("helpBtn").focus({ preventScroll:true });
+  } else {
+    returnToMenu();
+    $("menuGuideBtn").focus({ preventScroll:true });
+  }
+}
 function returnToMenu(targetId){
   if(targetId === "tabulka"){ openTables(); return; }
   inGameView = false;
   $("gameView").hidden = true;
   $("tablesView").hidden = true;
   $("referenceView").hidden = true;
+  $("guideView").hidden = true;
   $("menuView").hidden = false;
   document.body.classList.remove("game-open");
+  document.body.classList.remove("guide-open");
   updateMenuPlayBtn();
   /* Po návrate na úvod nech malá včielka či motýľ preletí
      horným obrázkom o chvíľu — ak už dlhšie neleteli. */
@@ -4710,6 +5162,8 @@ function startNewGame(newMode){
   discardArmed = false;
   overlayContext = "welcome";
   $("winOverlay").hidden = true;
+  $("guideView").hidden = true;
+  document.body.classList.remove("guide-open");
   $("startOverlay").hidden = true;
   $("afterSubmit").hidden = true;
   resetGame();
@@ -4742,13 +5196,21 @@ $("tablesMusicBtn").addEventListener("click", toggleMusic);
 $("menuBeeBtn").addEventListener("click", toggleBeeSound);
 $("beeBtn").addEventListener("click", toggleBeeSound);
 $("tablesBeeBtn").addEventListener("click", toggleBeeSound);
+$("menuGuideBtn").addEventListener("click", function(){
+  sndPop();
+  openGuide("menu");
+});
+$("guideBackBtn").addEventListener("click", function(){
+  sndPop();
+  closeGuide();
+});
+$("guideBackBtn2").addEventListener("click", function(){
+  sndPop();
+  closeGuide();
+});
 $("helpBtn").addEventListener("click", function(){
-  overlayContext = "help";
-  $("startModeSelect").hidden = true;
-  $("startCloseBtn").hidden = false;
-  $("startBtn").textContent = "Pokračovať v hre";
-  $("startOverlay").hidden = false;
-  overlayOpen = true;
+  sndPop();
+  openGuide("game");
 });
 $("restartBtn").addEventListener("click", function(){
   if(!restartArmed){
@@ -4896,11 +5358,23 @@ window.addEventListener("resize", function(){
    stránku nepohnú — a rolovanie sa neprenesie ani na
    stránku e-shopu, v ktorej je hra vložená. Ťuknutia,
    klikanie aj písanie mena fungujú ďalej ako doteraz. */
-document.addEventListener("wheel", function(ev){ ev.preventDefault(); }, { passive:false });
-document.addEventListener("touchmove", function(ev){ ev.preventDefault(); }, { passive:false });
+function isGuideScrollEvent(ev){
+  var guide = $("guideView");
+  return !!(guide && !guide.hidden && ev.target && guide.contains(ev.target));
+}
+document.addEventListener("wheel", function(ev){
+  if(isGuideScrollEvent(ev)) return;
+  ev.preventDefault();
+}, { passive:false });
+document.addEventListener("touchmove", function(ev){
+  if(isGuideScrollEvent(ev)) return;
+  ev.preventDefault();
+}, { passive:false });
 document.addEventListener("keydown", function(ev){
   var t = ev.target;
   if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+  /* V návode klávesy na posúvanie fungujú — posúvajú návod. */
+  if(isGuideScrollEvent(ev) && !(ev.key === " " && t && (t.tagName === "BUTTON" || t.tagName === "A"))) return;
   if(ev.key === "ArrowUp" || ev.key === "ArrowDown" || ev.key === "ArrowLeft" || ev.key === "ArrowRight" ||
      ev.key === "PageUp" || ev.key === "PageDown" || ev.key === "Home" || ev.key === "End" ||
      (ev.key === " " && !(t && (t.tagName === "BUTTON" || t.tagName === "A")))){
@@ -4924,6 +5398,17 @@ $("beeBtnIco").innerHTML = beeArt();
 $("tablesBeeIco").innerHTML = beeArt();
 updateSoundControls();
 $("winArt").innerHTML = flowerArt(7);
+$("guideArtMali").innerHTML = kidsArt();
+$("guideArtVelki").innerHTML = parentsArt();
+$("guideSlugArt").innerHTML = slugArt();
+$("guideBeeIco").innerHTML = beeArt();
+document.querySelectorAll("[data-guide-art]").forEach(function(el){
+  var key = el.getAttribute("data-guide-art");
+  el.innerHTML = itemArt(key.replace(/[0-9]/g,""), parseInt(key.replace(/\D/g,""),10));
+});
+document.querySelectorAll("[data-guide-tool]").forEach(function(el){
+  el.innerHTML = toolArt(el.getAttribute("data-guide-tool"));
+});
 document.querySelectorAll("[data-art]").forEach(function(el){
   var key = el.getAttribute("data-art");
   el.innerHTML = itemArt(key.replace(/[0-9]/g,""), parseInt(key.replace(/\D/g,""),10));
