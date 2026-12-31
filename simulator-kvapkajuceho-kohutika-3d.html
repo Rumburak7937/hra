@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Simulátor kvapkajúceho kohútika 3D</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #1a2430;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none; -webkit-user-select: none;
+      touch-action: none;
+    }
+    #canvas-container {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: default; }
+
+    /* UI Layer */
+    .ui-layer {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    }
+
+    /* Top Left: Consumption + Temperature */
+    .stats-box {
+      position: fixed; top: 14px; left: 14px;
+      display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none;
+    }
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 14px;
+      background: rgba(15, 23, 34, 0.58);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f4f8fc; font-size: 14px; font-weight: 600;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      transition: color 0.3s ease, border-color 0.3s ease;
+    }
+    .stat-temp {
+      color: #93c5fd;
+    }
+
+    /* Top Right: Minimal Icon Buttons */
+    .top-actions {
+      position: fixed; top: 14px; right: 14px;
+      display: flex; gap: 8px;
+      pointer-events: auto;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(15, 23, 34, 0.55);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: #fff; font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .icon-btn:hover { background: rgba(30, 44, 62, 0.78); transform: scale(1.06); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* Bottom Right: Clickable Gasket SVG */
+    .gasket-btn {
+      position: fixed; right: 16px; bottom: 16px;
+      width: 68px; height: 68px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 34, 0.58);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; pointer-events: auto;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.32);
+      transition: transform 0.2s ease, border-color 0.3s ease;
+    }
+    .gasket-btn:hover { transform: scale(1.08); }
+    .gasket-btn:active { transform: scale(0.92); }
+    .gasket-btn.warn {
+      border-color: rgba(251, 146, 60, 0.85);
+      box-shadow: 0 0 16px rgba(251, 146, 60, 0.45);
+    }
+    .gasket-btn.danger {
+      border-color: rgba(239, 68, 68, 0.95);
+      animation: gasketPulse 1.1s infinite ease-in-out;
+    }
+    .gasket-btn.repairing svg {
+      animation: spinWrench 0.7s linear infinite;
+    }
+    @keyframes gasketPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(239,68,68,0.45); }
+      50% { transform: scale(1.09); box-shadow: 0 0 24px rgba(239,68,68,0.9); }
+    }
+    @keyframes spinWrench {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Floating hint toast */
+    .floating-hint {
+      position: fixed;
+      transform: translate(-50%, -100%);
+      padding: 4px 10px; border-radius: 10px;
+      background: rgba(15, 23, 34, 0.82);
+      color: #fff; font-size: 13px; font-weight: 700;
+      pointer-events: none; z-index: 30;
+      animation: floatUp 0.75s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -100%) scale(0.92); }
+      100% { opacity: 0; transform: translate(-50%, -185%) scale(1.06); }
+    }
+
+    /* Center temporary banner (e.g. gasket repair) */
+    .center-toast {
+      position: fixed; top: 18%; left: 50%; transform: translateX(-50%);
+      padding: 8px 18px; border-radius: 18px;
+      background: rgba(15, 23, 34, 0.82);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #f8fafc; font-size: 14px; font-weight: 600;
+      pointer-events: none; opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 25;
+    }
+    .center-toast.show { opacity: 1; }
+
+    /* Overflow warning */
+    .overflow-warn {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      padding: 7px 16px; border-radius: 16px;
+      background: rgba(220, 38, 38, 0.88);
+      color: #fff; font-size: 14px; font-weight: 700;
+      pointer-events: none; opacity: 0;
+      z-index: 25;
+    }
+    .overflow-warn.show {
+      opacity: 1;
+      animation: warnBlink 0.7s infinite alternate;
+    }
+    @keyframes warnBlink {
+      from { transform: translateX(-50%) scale(0.97); opacity: 0.75; }
+      to { transform: translateX(-50%) scale(1.04); opacity: 1; }
+    }
+
+    /* Flooded bathroom overlay */
+    .flood-overlay {
+      position: fixed; inset: 0; z-index: 50;
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.45) 0%, rgba(12, 74, 110, 0.88) 100%);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      pointer-events: auto;
+    }
+    .flood-overlay.show { display: flex; }
+    .flood-title {
+      color: #fff; font-size: clamp(26px, 5vw, 42px); font-weight: 800;
+      text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.4);
+      padding: 0 16px;
+    }
+    .flood-btn {
+      padding: 12px 26px; border-radius: 26px;
+      border: 1.5px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.92);
+      color: #0c4a6e; font-size: 16px; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      transition: transform 0.15s ease;
+    }
+    .flood-btn:hover { transform: scale(1.05); }
+    .flood-btn:active { transform: scale(0.95); }
+
+    .error-box {
+      position: fixed; inset: 0; display: none;
+      align-items: center; justify-content: center;
+      background: #111827; color: #f87171; padding: 24px;
+      text-align: center; z-index: 100; font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="ui-layer">
+    <div class="stats-box">
+      <div class="stat-pill" id="stat-water">💧 <span id="water-liters">0.00</span> L</div>
+      <div class="stat-pill stat-temp" id="stat-temp">🌡️ <span id="water-temp">20.0</span> °C</div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-empty" title="Vyliať pohár">🥤</button>
+      <button class="icon-btn" id="btn-sound" title="Zvuk zap/vyp">🔊</button>
+      <button class="icon-btn" id="btn-night" title="Nočný režim">🌙</button>
+    </div>
+
+    <button class="gasket-btn" id="btn-gasket" title="Vymeniť tesnenie">
+      <svg id="gasket-svg" width="44" height="44" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="24" stroke="#94a3b8" stroke-width="3" fill="rgba(148,163,184,0.18)"/>
+        <circle id="gasket-ring" cx="32" cy="32" r="16" stroke="#1e293b" stroke-width="9"/>
+        <circle id="gasket-highlight" cx="32" cy="32" r="16" stroke="#22c55e" stroke-width="2" stroke-dasharray="14 8"/>
+        <circle cx="32" cy="32" r="8" fill="rgba(255,255,255,0.08)"/>
+      </svg>
+    </button>
+
+    <div class="center-toast" id="center-toast">🔧 Mením tesnenie…</div>
+    <div class="overflow-warn" id="overflow-warn">⚠️ Pozor, preteká!</div>
+  </div>
+
+  <div class="flood-overlay" id="flood-overlay">
+    <div class="flood-title">🌊 VYTOPIL SI KÚPEĽŇU!</div>
+    <button class="flood-btn" id="btn-mop">🧽 Vyutierať a reštartovať</button>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (typeof THREE === 'undefined') {
+          throw new Error('Knižnica Three.js sa nepodarila načítať. Skontrolujte pripojenie na internet.');
+        }
+
+        // ====== STATE ======
+        const state = {
+          hot: 0,           // 0..1 current valve opening
+          cold: 0,
+          hotTarget: 0,     // 0..1 target valve opening
+          coldTarget: 0,
+          valveSpeed: 0.55, // slow smooth turn
+          lastActiveValve: 'cold',
+          totalFlow: 0,
+          effectiveFlow: 0,
+          tempC: 20.0,
+          waterUsedLiters: 0,
+          cupLevel: 0.08,   // 0..1
+          overflowAmount: 0,// 0..1
+          flooded: false,
+          gasketHealth: 100,// 0..100
+          repairing: false,
+          repairTimer: 0,
+          repairValve: 'cold',
+          nightMode: false,
+          soundEnabled: true,
+          dripTimer: 0,
+          dripSize: 0,
+          splashTimer: 0,
+          rippleTimer: 0
+        };
+
+        // ====== UI REFS ======
+        const waterLitersEl = document.getElementById('water-liters');
+        const waterTempEl = document.getElementById('water-temp');
+        const statTempEl = document.getElementById('stat-temp');
+        const btnEmpty = document.getElementById('btn-empty');
+        const btnSound = document.getElementById('btn-sound');
+        const btnNight = document.getElementById('btn-night');
+        const btnGasket = document.getElementById('btn-gasket');
+        const gasketRing = document.getElementById('gasket-ring');
+        const gasketHighlight = document.getElementById('gasket-highlight');
+        const centerToast = document.getElementById('center-toast');
+        const overflowWarn = document.getElementById('overflow-warn');
+        const floodOverlay = document.getElementById('flood-overlay');
+        const btnMop = document.getElementById('btn-mop');
+
+        // ====== WEB AUDIO ENGINE ======
+        const AudioEngine = {
+          ctx: null,
+          master: null,
+          reverb: null,
+          flowGain: null,
+          flowFilter: null,
+          hissGain: null,
+          resFilter: null,
+          resGain: null,
+          steamGain: null,
+          unlocked: false,
+
+          init() {
+            if (this.unlocked) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            this.master = this.ctx.createGain();
+            this.master.gain.value = state.soundEnabled ? 0.7 : 0;
+            this.master.connect(this.ctx.destination);
+
+            this.buildReverb(state.nightMode ? 2.2 : 1.15);
+
+            // Flowing pink-ish noise buffer
+            const len = this.ctx.sampleRate * 2;
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            let b0 = 0, b1 = 0, b2 = 0;
+            for (let i = 0; i < len; i++) {
+              const white = Math.random() * 2 - 1;
+              b0 = 0.997 * b0 + white * 0.029;
+              b1 = 0.985 * b1 + white * 0.032;
+              b2 = 0.950 * b2 + white * 0.048;
+              data[i] = (b0 + b1 + b2 + white * 0.18) * 0.7;
+            }
+
+            // Main water stream
+            const flowSrc = this.ctx.createBufferSource();
+            flowSrc.buffer = buf;
+            flowSrc.loop = true;
+            this.flowFilter = this.ctx.createBiquadFilter();
+            this.flowFilter.type = 'bandpass';
+            this.flowFilter.frequency.value = 900;
+            this.flowFilter.Q.value = 0.7;
+            this.flowGain = this.ctx.createGain();
+            this.flowGain.gain.value = 0;
+            flowSrc.connect(this.flowFilter);
+            this.flowFilter.connect(this.flowGain);
+            this.flowGain.connect(this.master);
+            this.flowGain.connect(this.reverb);
+            flowSrc.start();
+
+            // Aerator hiss
+            const hissSrc = this.ctx.createBufferSource();
+            hissSrc.buffer = buf;
+            hissSrc.loop = true;
+            const hissFilter = this.ctx.createBiquadFilter();
+            hissFilter.type = 'highpass';
+            hissFilter.frequency.value = 2800;
+            this.hissGain = this.ctx.createGain();
+            this.hissGain.gain.value = 0;
+            hissSrc.connect(hissFilter);
+            hissFilter.connect(this.hissGain);
+            this.hissGain.connect(this.master);
+            hissSrc.start();
+
+            // Cup filling resonance
+            const resSrc = this.ctx.createBufferSource();
+            resSrc.buffer = buf;
+            resSrc.loop = true;
+            this.resFilter = this.ctx.createBiquadFilter();
+            this.resFilter.type = 'bandpass';
+            this.resFilter.frequency.value = 420;
+            this.resFilter.Q.value = 4.0;
+            this.resGain = this.ctx.createGain();
+            this.resGain.gain.value = 0;
+            resSrc.connect(this.resFilter);
+            this.resFilter.connect(this.resGain);
+            this.resGain.connect(this.master);
+            resSrc.start();
+
+            // Steam hiss
+            const steamSrc = this.ctx.createBufferSource();
+            steamSrc.buffer = buf;
+            steamSrc.loop = true;
+            const steamFilter = this.ctx.createBiquadFilter();
+            steamFilter.type = 'highpass';
+            steamFilter.frequency.value = 4200;
+            this.steamGain = this.ctx.createGain();
+            this.steamGain.gain.value = 0;
+            steamSrc.connect(steamFilter);
+            steamFilter.connect(this.steamGain);
+            this.steamGain.connect(this.master);
+            steamSrc.start();
+
+            this.unlocked = true;
+          },
+
+          buildReverb(seconds) {
+            if (!this.ctx) return;
+            const rate = this.ctx.sampleRate;
+            const length = Math.floor(rate * seconds);
+            const impulse = this.ctx.createBuffer(2, length, rate);
+            for (let ch = 0; ch < 2; ch++) {
+              const d = impulse.getChannelData(ch);
+              for (let i = 0; i < length; i++) {
+                d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.8) * 0.35;
+              }
+            }
+            if (this.reverb) {
+              try { this.reverb.disconnect(); } catch (e) {}
+            }
+            this.reverb = this.ctx.createConvolver();
+            this.reverb.buffer = impulse;
+            const revGain = this.ctx.createGain();
+            revGain.gain.value = state.nightMode ? 0.52 : 0.28;
+            this.reverb.connect(revGain);
+            revGain.connect(this.master);
+          },
+
+          setEnabled(enabled) {
+            if (!this.unlocked) return;
+            this.master.gain.setTargetAtTime(enabled ? 0.7 : 0, this.ctx.currentTime, 0.04);
+          },
+
+          updateFlow(eff, cupLevel, tempC) {
+            if (!this.unlocked) return;
+            const t = this.ctx.currentTime;
+            this.flowGain.gain.setTargetAtTime(eff * 0.26, t, 0.06);
+            this.flowFilter.frequency.setTargetAtTime(650 + eff * 950 + cupLevel * 320, t, 0.08);
+            this.hissGain.gain.setTargetAtTime(eff * 0.14, t, 0.06);
+            const resFreq = 320 + cupLevel * 1050;
+            this.resFilter.frequency.setTargetAtTime(resFreq, t, 0.08);
+            this.resGain.gain.setTargetAtTime(eff * 0.12, t, 0.08);
+            const steamAmt = tempC > 42 ? Math.min(1, (tempC - 42) / 23) * (0.25 + eff * 0.75) : 0;
+            this.steamGain.gain.setTargetAtTime(steamAmt * 0.08, t, 0.15);
+          },
+
+          playDrip(cupLevel) {
+            if (!this.unlocked || !state.soundEnabled) return;
+            const t = this.ctx.currentTime;
+
+            // Hydrodynamic impact noise
+            const nBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.015), this.ctx.sampleRate);
+            const nd = nBuf.getChannelData(0);
+            for (let i = 0; i < nd.length; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / nd.length);
+            const nSrc = this.ctx.createBufferSource();
+            nSrc.buffer = nBuf;
+            const nGain = this.ctx.createGain();
+            nGain.gain.setValueAtTime(0.08, t);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.015);
+            nSrc.connect(nGain);
+            nGain.connect(this.master);
+            nSrc.start(t);
+
+            // Bubble chirp
+            const baseFreq = 460 + cupLevel * 420 + (Math.random() - 0.5) * 60;
+            const osc = this.ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq, t);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.9, t + 0.052);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.24, t + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.068);
+            osc.connect(g);
+            g.connect(this.master);
+            g.connect(this.reverb);
+            osc.start(t);
+            osc.stop(t + 0.075);
+
+            // Occasional secondary micro-droplet
+            if (Math.random() > 0.35) {
+              const dt = 0.085 + Math.random() * 0.04;
+              const o2 = this.ctx.createOscillator();
+              o2.type = 'sine';
+              o2.frequency.setValueAtTime(baseFreq * 1.35, t + dt);
+              o2.frequency.exponentialRampToValueAtTime(baseFreq * 2.15, t + dt + 0.032);
+              const g2 = this.ctx.createGain();
+              g2.gain.setValueAtTime(0.001, t + dt);
+              g2.gain.linearRampToValueAtTime(0.09, t + dt + 0.005);
+              g2.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.04);
+              o2.connect(g2);
+              g2.connect(this.reverb);
+              o2.start(t + dt);
+              o2.stop(t + dt + 0.045);
+            }
+          },
+
+          playValveClick() {
+            if (!this.unlocked || !state.soundEnabled) return;
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, t);
+            osc.frequency.exponentialRampToValueAtTime(95, t + 0.045);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.12, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+            osc.connect(g);
+            g.connect(this.master);
+            osc.start(t);
+            osc.stop(t + 0.055);
+          },
+
+          playSplash() {
+            if (!this.unlocked || !state.soundEnabled) return;
+            const t = this.ctx.currentTime;
+            const len = Math.floor(this.ctx.sampleRate * 0.35);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            const f = this.ctx.createBiquadFilter();
+            f.type = 'bandpass';
+            f.frequency.setValueAtTime(600, t);
+            f.frequency.exponentialRampToValueAtTime(1800, t + 0.3);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.28, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            src.connect(f);
+            f.connect(g);
+            g.connect(this.master);
+            g.connect(this.reverb);
+            src.start(t);
+          },
+
+          playRatchet() {
+            if (!this.unlocked || !state.soundEnabled) return;
+            const t = this.ctx.currentTime;
+            for (let i = 0; i < 4; i++) {
+              const dt = i * 0.065;
+              const osc = this.ctx.createOscillator();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(680 + i * 70, t + dt);
+              osc.frequency.exponentialRampToValueAtTime(240, t + dt + 0.03);
+              const g = this.ctx.createGain();
+              g.gain.setValueAtTime(0.06, t + dt);
+              g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.035);
+              osc.connect(g);
+              g.connect(this.master);
+              osc.start(t + dt);
+              osc.stop(t + dt + 0.04);
+            }
+          }
+        };
+
+        // ====== THREE.JS SCENE SETUP ======
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xdbe6ef);
+        scene.fog = new THREE.Fog(0xdbe6ef, 14, 28);
+
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
+        camera.position.set(0, 3.6, 9.8);
+        camera.lookAt(0, 1.45, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xf8fbff, 0x8ea0b2, 0.72);
+        scene.add(hemiLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.05);
+        mainLight.position.set(4.5, 8.5, 6.0);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 1024;
+        mainLight.shadow.mapSize.height = 1024;
+        mainLight.shadow.camera.near = 1;
+        mainLight.shadow.camera.far = 22;
+        mainLight.shadow.camera.left = -6;
+        mainLight.shadow.camera.right = 6;
+        mainLight.shadow.camera.top = 6;
+        mainLight.shadow.camera.bottom = -4;
+        scene.add(mainLight);
+
+        const rimLight = new THREE.PointLight(0xdbeafe, 0.6, 20);
+        rimLight.position.set(-4.5, 5.0, 2.5);
+        scene.add(rimLight);
+
+        // Procedural Tile Texture + Bump
+        function createTileTextures() {
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#e5edf4';
+          ctx.fillRect(0, 0, 512, 512);
+
+          const b = document.createElement('canvas');
+          b.width = 512; b.height = 512;
+          const bctx = b.getContext('2d');
+          bctx.fillStyle = '#d0d0d0';
+          bctx.fillRect(0, 0, 512, 512);
+
+          const rows = 4, cols = 4;
+          const tw = 512 / cols, th = 512 / rows;
+          for (let r = 0; r < rows; r++) {
+            for (let col = 0; col < cols; col++) {
+              const shade = 232 + Math.floor(Math.random() * 14);
+              ctx.fillStyle = `rgb(${shade - 6}, ${shade}, ${shade + 7})`;
+              ctx.fillRect(col * tw + 4, r * th + 4, tw - 8, th - 8);
+              ctx.strokeStyle = '#c5d0db';
+              ctx.lineWidth = 4;
+              ctx.strokeRect(col * tw + 2, r * th + 2, tw - 4, th - 4);
+
+              bctx.fillStyle = '#ffffff';
+              bctx.fillRect(col * tw + 5, r * th + 5, tw - 10, th - 10);
+              bctx.strokeStyle = '#404040';
+              bctx.lineWidth = 5;
+              bctx.strokeRect(col * tw + 2, r * th + 2, tw - 4, th - 4);
+            }
+          }
+          const map = new THREE.CanvasTexture(c);
+          map.wrapS = map.wrapT = THREE.RepeatWrapping;
+          map.repeat.set(3.5, 2.5);
+          const bump = new THREE.CanvasTexture(b);
+          bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+          bump.repeat.set(3.5, 2.5);
+          return { map, bump };
+        }
+
+        function createMarbleTexture() {
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#eef1f4';
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.strokeStyle = 'rgba(130, 145, 160, 0.25)';
+          for (let i = 0; i < 16; i++) {
+            ctx.lineWidth = 1 + Math.random() * 4;
+            ctx.beginPath();
+            let x = Math.random() * 512, y = 0;
+            ctx.moveTo(x, y);
+            while (y < 512) {
+              x += (Math.random() - 0.45) * 45;
+              y += 30 + Math.random() * 40;
+              ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(2, 1.2);
+          return tex;
+        }
+
+        function createSteamTexture() {
+          const c = document.createElement('canvas');
+          c.width = 128; c.height = 128;
+          const ctx = c.getContext('2d');
+          const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+          g.addColorStop(0, 'rgba(255,255,255,0.75)');
+          g.addColorStop(0.5, 'rgba(240,248,255,0.32)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 128, 128);
+          return new THREE.CanvasTexture(c);
+        }
+
+        // Materials
+        const tileTex = createTileTextures();
+        const wallMat = new THREE.MeshStandardMaterial({
+          map: tileTex.map,
+          bumpMap: tileTex.bump,
+          bumpScale: 0.04,
+          roughness: 0.28,
+          metalness: 0.06
+        });
+        const counterMat = new THREE.MeshStandardMaterial({
+          map: createMarbleTexture(),
+          roughness: 0.2,
+          metalness: 0.08
+        });
+        const chromeMat = new THREE.MeshStandardMaterial({
+          color: 0xe6edf5,
+          metalness: 0.92,
+          roughness: 0.14
+        });
+        const ceramicMat = new THREE.MeshStandardMaterial({
+          color: 0xf8fafc,
+          roughness: 0.16,
+          metalness: 0.05
+        });
+
+        // Back wall
+        const wall = new THREE.Mesh(new THREE.PlaneGeometry(24, 16), wallMat);
+        wall.position.set(0, 4.5, -2.6);
+        wall.receiveShadow = true;
+        scene.add(wall);
+
+        // Marble counter
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(14, 0.55, 6.2), counterMat);
+        counter.position.set(0, -0.28, 0.2);
+        counter.receiveShadow = true;
+        scene.add(counter);
+
+        // Ceramic sink rim & basin ring
+        const sinkBase = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.35, 0.24, 48), ceramicMat);
+        sinkBase.position.set(0, 0.06, 0.2);
+        sinkBase.receiveShadow = true;
+        sinkBase.castShadow = true;
+        scene.add(sinkBase);
+
+        const drainMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.28, 0.28, 0.05, 24),
+          chromeMat
+        );
+        drainMesh.position.set(0, 0.17, 0.2);
+        scene.add(drainMesh);
+
+        // Overflow puddle on counter
+        const puddleMat = new THREE.MeshPhysicalMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.0,
+          roughness: 0.06,
+          metalness: 0.05,
+          transmission: 0.35
+        });
+        const puddle = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.1, 0.03, 40), puddleMat);
+        puddle.position.set(0, 0.015, 0.2);
+        puddle.scale.set(0.2, 1, 0.2);
+        scene.add(puddle);
+
+        // ====== FAUCET & KNURLED VALVES ======
+        const faucetGroup = new THREE.Group();
+        faucetGroup.position.set(0, 0.15, -1.75);
+        scene.add(faucetGroup);
+
+        // Bridge base bar
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 0.65), chromeMat);
+        bridge.position.set(0, 0.21, 0);
+        bridge.castShadow = true;
+        faucetGroup.add(bridge);
+
+        // Mounting escutcheons
+        [-1.35, 1.35].forEach(x => {
+          const esc = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.18, 28), chromeMat);
+          esc.position.set(x, 0.09, 0);
+          esc.castShadow = true;
+          faucetGroup.add(esc);
+
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.52, 24), chromeMat);
+          neck.position.set(x, 0.58, 0);
+          neck.castShadow = true;
+          faucetGroup.add(neck);
+        });
+
+        // Curved spout using TubeGeometry
+        const spoutCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.35, 0),
+          new THREE.Vector3(0, 1.95, 0.05),
+          new THREE.Vector3(0, 2.75, 0.55),
+          new THREE.Vector3(0, 2.85, 1.25),
+          new THREE.Vector3(0, 2.55, 1.75),
+          new THREE.Vector3(0, 2.22, 1.85)
+        ]);
+        const spout = new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 32, 0.2, 20, false), chromeMat);
+        spout.castShadow = true;
+        faucetGroup.add(spout);
+
+        const aerator = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.18, 24), chromeMat);
+        aerator.position.set(0, 2.15, 1.85);
+        aerator.castShadow = true;
+        faucetGroup.add(aerator);
+
+        // Nozzle world reference (faucet z=-1.75 + 1.85 = 0.10, y=0.15 + 2.06 = 2.21)
+        const NOZZLE_POS = new THREE.Vector3(0, 2.21, 0.10);
+
+        // Helper to build a large round knurled valve cap
+        function createValve(colorHex, sideX, name) {
+          const holder = new THREE.Group();
+          holder.position.set(sideX, 0.88, 0);
+          faucetGroup.add(holder);
+
+          const capGroup = new THREE.Group();
+          holder.add(capGroup);
+
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.52, 0.28, 32), chromeMat);
+          body.castShadow = true;
+          capGroup.add(body);
+
+          // 16 knurled teeth around perimeter
+          for (let i = 0; i < 16; i++) {
+            const ang = (i / 16) * Math.PI * 2;
+            const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.24, 0.08), chromeMat);
+            tooth.position.set(Math.cos(ang) * 0.56, 0, Math.sin(ang) * 0.56);
+            tooth.rotation.y = -ang;
+            capGroup.add(tooth);
+          }
+
+          // Colored ring
+          const ringMat = new THREE.MeshStandardMaterial({
+            color: colorHex,
+            roughness: 0.25,
+            metalness: 0.2,
+            emissive: colorHex,
+            emissiveIntensity: 0.08
+          });
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.075, 16, 32), ringMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.15;
+          capGroup.add(ring);
+
+          // White indicator notch
+          const notch = new THREE.Mesh(
+            new THREE.BoxGeometry(0.07, 0.05, 0.36),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+          );
+          notch.position.set(0, 0.16, 0.28);
+          capGroup.add(notch);
+
+          // 3D Gasket ring inside valve (shown during repair animation)
+          const oldGasketMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.75 });
+          const newGasketMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.3 });
+          const gasketMesh = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 14, 24), oldGasketMat);
+          gasketMesh.rotation.x = Math.PI / 2;
+          gasketMesh.position.y = -0.02;
+          gasketMesh.visible = false;
+          holder.add(gasketMesh);
+
+          // Invisible generous hit cylinder for Raycaster
+          const hitMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.82, 0.82, 0.7, 16),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitMesh.position.y = 0.05;
+          hitMesh.userData = { valve: name };
+          holder.add(hitMesh);
+
+          return { holder, capGroup, ringMat, gasketMesh, oldGasketMat, newGasketMat, hitMesh };
+        }
+
+        const hotValve = createValve(0xef4444, -1.35, 'hot');
+        const coldValve = createValve(0x3b82f6, 1.35, 'cold');
+        const hitMeshes = [hotValve.hitMesh, coldValve.hitMesh];
+
+        // ====== GLASS CUP & WATER ======
+        const cupGroup = new THREE.Group();
+        cupGroup.position.set(0, 0.19, 0.10);
+        scene.add(cupGroup);
+
+        const CUP_HEIGHT = 1.65;
+        const CUP_R_TOP = 0.76;
+        const CUP_R_BOT = 0.62;
+
+        const glassMat = new THREE.MeshPhysicalMaterial({
+          color: 0xe6f4ff,
+          transparent: true,
+          opacity: 0.28,
+          roughness: 0.05,
+          metalness: 0.05,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const cupWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(CUP_R_TOP, CUP_R_BOT, CUP_HEIGHT, 40, 1, true),
+          glassMat
+        );
+        cupWall.position.y = CUP_HEIGHT / 2;
+        cupGroup.add(cupWall);
+
+        const cupBottom = new THREE.Mesh(
+          new THREE.CylinderGeometry(CUP_R_BOT, CUP_R_BOT, 0.1, 36),
+          new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.42, roughness: 0.08 })
+        );
+        cupBottom.position.y = 0.05;
+        cupGroup.add(cupBottom);
+
+        const cupRim = new THREE.Mesh(
+          new THREE.TorusGeometry(CUP_R_TOP, 0.025, 14, 48),
+          new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, roughness: 0.08 })
+        );
+        cupRim.rotation.x = Math.PI / 2;
+        cupRim.position.y = CUP_HEIGHT;
+        cupGroup.add(cupRim);
+
+        // Water inside cup
+        const waterMat = new THREE.MeshPhysicalMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.68,
+          roughness: 0.08,
+          metalness: 0.04
+        });
+        const cupWater = new THREE.Mesh(
+          new THREE.CylinderGeometry(CUP_R_TOP - 0.04, CUP_R_BOT - 0.03, 1, 36),
+          waterMat
+        );
+        cupGroup.add(cupWater);
+
+        // ====== WATER STREAM ======
+        const streamMat = new THREE.MeshPhysicalMaterial({
+          color: 0x7dd3fc,
+          transparent: true,
+          opacity: 0.62,
+          roughness: 0.05,
+          metalness: 0.05
+        });
+        const streamMesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.09, 1, 16, 1, true),
+          streamMat
+        );
+        streamMesh.visible = false;
+        scene.add(streamMesh);
+
+        // ====== DRIP DROP ======
+        const dropGeo = new THREE.SphereGeometry(0.085, 14, 14);
+        dropGeo.scale(0.85, 1.35, 0.85);
+        const dropMesh = new THREE.Mesh(dropGeo, streamMat);
+        dropMesh.visible = false;
+        scene.add(dropMesh);
+
+        // ====== RIPPLES ======
+        const ripples = [];
+        for (let i = 0; i < 4; i++) {
+          const rm = new THREE.Mesh(
+            new THREE.TorusGeometry(0.12, 0.014, 8, 28),
+            new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0 })
+          );
+          rm.rotation.x = Math.PI / 2;
+          cupGroup.add(rm);
+          ripples.push({ mesh: rm, age: 1, active: false });
+        }
+
+        function spawnRipple() {
+          const r = ripples.find(x => !x.active) || ripples[0];
+          r.active = true;
+          r.age = 0;
+          r.mesh.position.y = Math.max(0.12, state.cupLevel * (CUP_HEIGHT - 0.06));
+          r.mesh.scale.set(0.5, 0.5, 0.5);
+          r.mesh.material.opacity = 0.65;
+        }
+
+        // ====== STEAM SPRITES ======
+        const steamTex = createSteamTexture();
+        const steamParticles = [];
+        for (let i = 0; i < 20; i++) {
+          const sm = new THREE.SpriteMaterial({
+            map: steamTex,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false
+          });
+          const sp = new THREE.Sprite(sm);
+          sp.visible = false;
+          scene.add(sp);
+          steamParticles.push({
+            sprite: sp,
+            age: Math.random() * 2,
+            life: 1.6 + Math.random() * 1.1,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: 0.45 + Math.random() * 0.35
+          });
+        }
+
+        // ====== HELPERS ======
+        function showFloatingHint(x, y, text) {
+          const el = document.createElement('div');
+          el.className = 'floating-hint';
+          el.textContent = text;
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 780);
+        }
+
+        function showCenterToast(text, duration = 1200) {
+          centerToast.textContent = text;
+          centerToast.classList.add('show');
+          clearTimeout(showCenterToast._t);
+          showCenterToast._t = setTimeout(() => centerToast.classList.remove('show'), duration);
+        }
+
+        function updateGasketUI() {
+          btnGasket.classList.remove('warn', 'danger');
+          if (state.gasketHealth < 45) {
+            btnGasket.classList.add('danger');
+            gasketRing.setAttribute('stroke', '#450a0a');
+            gasketHighlight.setAttribute('stroke', '#ef4444');
+          } else if (state.gasketHealth < 85) {
+            btnGasket.classList.add('warn');
+            gasketRing.setAttribute('stroke', '#431407');
+            gasketHighlight.setAttribute('stroke', '#f97316');
+          } else {
+            gasketRing.setAttribute('stroke', '#1e293b');
+            gasketHighlight.setAttribute('stroke', '#22c55e');
+          }
+        }
+
+        function updateTempUI() {
+          waterTempEl.textContent = state.tempC.toFixed(1);
+          if (state.tempC <= 22) statTempEl.style.color = '#93c5fd';
+          else if (state.tempC <= 36) statTempEl.style.color = '#fde047';
+          else if (state.tempC <= 48) statTempEl.style.color = '#fb923c';
+          else statTempEl.style.color = '#f87171';
+        }
+
+        function startGasketRepair() {
+          if (state.repairing) return;
+          AudioEngine.init();
+          state.repairing = true;
+          state.repairTimer = 0;
+          state.repairValve = state.lastActiveValve || 'cold';
+          btnGasket.classList.add('repairing');
+          showCenterToast('🔧 Mením tesnenie…', 2600);
+          AudioEngine.playRatchet();
+        }
+
+        function applyNightMode() {
+          if (state.nightMode) {
+            scene.background.set(0x0b1220);
+            scene.fog.color.set(0x0b1220);
+            hemiLight.intensity = 0.25;
+            mainLight.color.set(0x93c5fd);
+            mainLight.intensity = 0.55;
+            rimLight.color.set(0x38bdf8);
+            rimLight.intensity = 0.85;
+            btnNight.textContent = '☀️';
+          } else {
+            scene.background.set(0xdbe6ef);
+            scene.fog.color.set(0xdbe6ef);
+            hemiLight.intensity = 0.72;
+            mainLight.color.set(0xffffff);
+            mainLight.intensity = 1.05;
+            rimLight.color.set(0xdbeafe);
+            rimLight.intensity = 0.6;
+            btnNight.textContent = '🌙';
+          }
+          if (AudioEngine.unlocked) AudioEngine.buildReverb(state.nightMode ? 2.2 : 1.15);
+        }
+
+        // ====== POINTER INTERACTION (RAYCASTER) ======
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let activeDrag = null; // { valve, startX, startVal, moved }
+
+        function getValveFromPointer(clientX, clientY) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(hitMeshes, false);
+          if (hits.length > 0) return hits[0].object.userData.valve;
+          return null;
+        }
+
+        function directionalTapValve(valveName, clientX, clientY) {
+          const vObj = valveName === 'hot' ? hotValve : coldValve;
+          const worldPos = new THREE.Vector3();
+          vObj.holder.getWorldPosition(worldPos);
+          const proj = worldPos.project(camera);
+          const screenX = (proj.x * 0.5 + 0.5) * window.innerWidth;
+
+          state.lastActiveValve = valveName;
+          const targetKey = valveName === 'hot' ? 'hotTarget' : 'coldTarget';
+          if (clientX < screenX) {
+            state[targetKey] = Math.max(0, Math.round((state[targetKey] - 0.15) * 100) / 100);
+            showFloatingHint(clientX, clientY, '◀ −');
+          } else {
+            state[targetKey] = Math.min(1, Math.round((state[targetKey] + 0.15) * 100) / 100);
+            showFloatingHint(clientX, clientY, '+ ▶');
+          }
+          AudioEngine.playValveClick();
+        }
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+          AudioEngine.init();
+          if (state.repairing || state.flooded) return;
+          const v = getValveFromPointer(e.clientX, e.clientY);
+          if (!v) return;
+          activeDrag = {
+            valve: v,
+            startX: e.clientX,
+            startY: e.clientY,
+            startVal: v === 'hot' ? state.hotTarget : state.coldTarget,
+            moved: false
+          };
+          renderer.domElement.setPointerCapture(e.pointerId);
+          renderer.domElement.style.cursor = 'grabbing';
+        });
+
+        renderer.domElement.addEventListener('pointermove', (e) => {
+          if (!activeDrag) {
+            const hoverV = getValveFromPointer(e.clientX, e.clientY);
+            renderer.domElement.style.cursor = hoverV ? 'grab' : 'default';
+            hotValve.ringMat.emissiveIntensity = hoverV === 'hot' ? 0.55 : 0.08;
+            coldValve.ringMat.emissiveIntensity = hoverV === 'cold' ? 0.55 : 0.08;
+            return;
+          }
+          const dx = e.clientX - activeDrag.startX;
+          if (Math.abs(dx) > 8) {
+            activeDrag.moved = true;
+            const next = Math.max(0, Math.min(1, activeDrag.startVal + dx / 180));
+            state.lastActiveValve = activeDrag.valve;
+            if (activeDrag.valve === 'hot') {
+              state.hotTarget = next;
+              state.hot = next;
+            } else {
+              state.coldTarget = next;
+              state.cold = next;
+            }
+          }
+        });
+
+        function finishPointer(e) {
+          if (!activeDrag) return;
+          if (!activeDrag.moved) {
+            directionalTapValve(activeDrag.valve, e.clientX, e.clientY);
+          }
+          try { renderer.domElement.releasePointerCapture(e.pointerId); } catch (_) {}
+          activeDrag = null;
+          renderer.domElement.style.cursor = 'default';
+        }
+        renderer.domElement.addEventListener('pointerup', finishPointer);
+        renderer.domElement.addEventListener('pointercancel', finishPointer);
+
+        // UI button listeners
+        btnEmpty.addEventListener('click', () => {
+          AudioEngine.init();
+          state.cupLevel = 0.02;
+          state.overflowAmount = Math.max(0, state.overflowAmount - 0.35);
+          AudioEngine.playSplash();
+        });
+
+        btnSound.addEventListener('click', () => {
+          AudioEngine.init();
+          state.soundEnabled = !state.soundEnabled;
+          btnSound.textContent = state.soundEnabled ? '🔊' : '🔇';
+          AudioEngine.setEnabled(state.soundEnabled);
+        });
+
+        btnNight.addEventListener('click', () => {
+          AudioEngine.init();
+          state.nightMode = !state.nightMode;
+          applyNightMode();
+        });
+
+        btnGasket.addEventListener('click', startGasketRepair);
+
+        btnMop.addEventListener('click', () => {
+          state.flooded = false;
+          state.overflowAmount = 0;
+          state.cupLevel = 0.08;
+          state.hot = 0; state.hotTarget = 0;
+          state.cold = 0; state.coldTarget = 0;
+          puddle.scale.set(0.2, 1, 0.2);
+          puddleMat.opacity = 0;
+          overflowWarn.classList.remove('show');
+          floodOverlay.classList.remove('show');
+          AudioEngine.playSplash();
+        });
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ====== MAIN ANIMATION LOOP ======
+        let lastTime = performance.now();
+        function animate(now) {
+          requestAnimationFrame(animate);
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+
+          // Smooth valve movement toward target
+          ['hot', 'cold'].forEach(k => {
+            const targetKey = k + 'Target';
+            const diff = state[targetKey] - state[k];
+            if (Math.abs(diff) > 0.001) {
+              const step = Math.sign(diff) * Math.min(Math.abs(diff), state.valveSpeed * dt);
+              state[k] += step;
+              // Slight gasket wear while turning
+              state.gasketHealth = Math.max(5, state.gasketHealth - Math.abs(step) * 2.2);
+            }
+          });
+
+          hotValve.capGroup.rotation.y = -state.hot * Math.PI * 3.0;
+          coldValve.capGroup.rotation.y = -state.cold * Math.PI * 3.0;
+
+          // 3D Gasket replacement animation (2.8s)
+          if (state.repairing) {
+            state.repairTimer += dt;
+            const rv = state.repairValve === 'hot' ? hotValve : coldValve;
+            const rt = state.repairTimer;
+            if (rt < 0.7) {
+              const p = rt / 0.7;
+              rv.capGroup.position.y = p * 0.72;
+              rv.capGroup.rotation.y += dt * 7;
+            } else if (rt < 1.35) {
+              const p = (rt - 0.7) / 0.65;
+              rv.capGroup.position.y = 0.72;
+              rv.gasketMesh.visible = true;
+              rv.gasketMesh.material = rv.oldGasketMat;
+              rv.gasketMesh.position.set(p * 0.9, 0.08 + p * 0.35, p * 0.45);
+            } else if (rt < 2.0) {
+              const p = (rt - 1.35) / 0.65;
+              rv.capGroup.position.y = 0.72;
+              rv.gasketMesh.visible = true;
+              rv.gasketMesh.material = rv.newGasketMat;
+              rv.gasketMesh.position.set(0, 0.55 * (1 - p), 0);
+            } else if (rt < 2.8) {
+              const p = (rt - 2.0) / 0.8;
+              rv.gasketMesh.visible = false;
+              rv.capGroup.position.y = 0.72 * (1 - p);
+              rv.capGroup.rotation.y -= dt * 7;
+            } else {
+              rv.capGroup.position.y = 0;
+              rv.gasketMesh.visible = false;
+              state.gasketHealth = 100;
+              state.repairing = false;
+              btnGasket.classList.remove('repairing');
+              AudioEngine.playValveClick();
+              showCenterToast('✅ Nové tesnenie', 1300);
+            }
+          }
+
+          // Flow & temperature calculation
+          const rawFlow = Math.min(1.4, state.hot + state.cold);
+          state.totalFlow = rawFlow;
+          state.effectiveFlow = rawFlow > 0.005 ? Math.pow(rawFlow, 1.6) : 0;
+
+          if (rawFlow > 0.005) {
+            state.tempC = (state.hot * 65 + state.cold * 10) / rawFlow;
+            // Wear gasket gradually while running
+            state.gasketHealth = Math.max(5, state.gasketHealth - state.effectiveFlow * dt * 1.45);
+            // Water usage in liters
+            state.waterUsedLiters += state.effectiveFlow * dt * 0.28;
+            // Fill cup
+            if (state.cupLevel < 1) {
+              state.cupLevel = Math.min(1, state.cupLevel + state.effectiveFlow * dt * 0.22);
+            } else if (!state.flooded) {
+              state.overflowAmount = Math.min(1, state.overflowAmount + state.effectiveFlow * dt * 0.14);
+            }
+          } else {
+            // Gently relax displayed temp toward room temp
+            state.tempC += (20 - state.tempC) * dt * 0.25;
+          }
+
+          updateGasketUI();
+          updateTempUI();
+          waterLitersEl.textContent = state.waterUsedLiters.toFixed(2);
+
+          // Update water color by temperature
+          const hotRatio = Math.max(0, Math.min(1, (state.tempC - 10) / 55));
+          const wColor = new THREE.Color().setRGB(
+            0.22 + hotRatio * 0.45,
+            0.72 - hotRatio * 0.12,
+            0.97 - hotRatio * 0.25
+          );
+          waterMat.color.copy(wColor);
+          streamMat.color.copy(wColor);
+
+          // Update cup water height
+          const wh = Math.max(0.06, state.cupLevel * (CUP_HEIGHT - 0.12));
+          cupWater.scale.y = wh;
+          cupWater.position.y = 0.09 + wh / 2;
+
+          // Water stream visual
+          const waterSurfaceY = 0.19 + wh;
+          if (state.effectiveFlow > 0.004 && !state.flooded) {
+            streamMesh.visible = true;
+            const streamLen = Math.max(0.1, NOZZLE_POS.y - waterSurfaceY);
+            streamMesh.scale.set(
+              0.22 + state.effectiveFlow * 1.15,
+              streamLen,
+              0.22 + state.effectiveFlow * 1.15
+            );
+            streamMesh.position.set(NOZZLE_POS.x, waterSurfaceY + streamLen / 2, NOZZLE_POS.z);
+
+            state.rippleTimer += dt;
+            if (state.rippleTimer > 0.14 / (0.4 + state.effectiveFlow)) {
+              state.rippleTimer = 0;
+              spawnRipple();
+            }
+          } else {
+            streamMesh.visible = false;
+          }
+
+          // Dripping after closing when gasket is worn (< 95%)
+          const shouldDrip = rawFlow <= 0.005 && state.gasketHealth < 95 && !state.repairing && !state.flooded;
+          if (shouldDrip) {
+            const interval = 0.45 + (state.gasketHealth / 95) * 2.2;
+            state.dripTimer += dt;
+            if (state.dripTimer < interval * 0.65) {
+              dropMesh.visible = true;
+              const grow = 0.35 + (state.dripTimer / (interval * 0.65)) * 0.65;
+              dropMesh.scale.set(grow, grow, grow);
+              dropMesh.position.set(NOZZLE_POS.x, NOZZLE_POS.y - 0.08 * grow, NOZZLE_POS.z);
+            } else {
+              const fallP = (state.dripTimer - interval * 0.65) / (interval * 0.35);
+              dropMesh.visible = true;
+              dropMesh.scale.set(1, 1.25, 1);
+              const fy = NOZZLE_POS.y - 0.08 - fallP * fallP * (NOZZLE_POS.y - waterSurfaceY);
+              dropMesh.position.set(NOZZLE_POS.x, Math.max(waterSurfaceY, fy), NOZZLE_POS.z);
+            }
+            if (state.dripTimer >= interval) {
+              state.dripTimer = 0;
+              dropMesh.visible = false;
+              state.waterUsedLiters += 0.01;
+              if (state.cupLevel < 1) state.cupLevel = Math.min(1, state.cupLevel + 0.008);
+              spawnRipple();
+              AudioEngine.playDrip(state.cupLevel);
+            }
+          } else {
+            dropMesh.visible = false;
+            state.dripTimer = 0;
+          }
+
+          // Ripples animation
+          for (const r of ripples) {
+            if (!r.active) continue;
+            r.age += dt * 1.4;
+            const s = 0.5 + r.age * 3.8;
+            r.mesh.scale.set(s, s, s);
+            r.mesh.material.opacity = Math.max(0, 0.6 * (1 - r.age));
+            if (r.age >= 1) r.active = false;
+          }
+
+          // Steam sprites when temperature > 35°C
+          const steamIntensity = state.tempC > 35 ? Math.min(1, (state.tempC - 35) / 30) : 0;
+          for (const p of steamParticles) {
+            if (steamIntensity <= 0.02) {
+              p.sprite.visible = false;
+              continue;
+            }
+            p.age += dt;
+            if (p.age > p.life) {
+              p.age = 0;
+              p.sprite.position.set(
+                (Math.random() - 0.5) * 0.75,
+                waterSurfaceY + 0.1,
+                NOZZLE_POS.z + (Math.random() - 0.5) * 0.45
+              );
+              p.vx = (Math.random() - 0.5) * 0.22;
+              p.vy = 0.45 + Math.random() * 0.35;
+            }
+            p.sprite.visible = true;
+            p.sprite.position.x += p.vx * dt;
+            p.sprite.position.y += p.vy * dt;
+            const prog = p.age / p.life;
+            const scale = 0.45 + prog * 1.15;
+            p.sprite.scale.set(scale, scale, 1);
+            p.sprite.material.opacity = Math.sin(prog * Math.PI) * 0.36 * steamIntensity;
+          }
+
+          // Overflow puddle & flood state
+          if (state.overflowAmount > 0.01) {
+            const sc = 0.4 + state.overflowAmount * 2.4;
+            puddle.scale.set(sc, 1, sc * 0.85);
+            puddleMat.opacity = Math.min(0.62, state.overflowAmount * 0.75);
+            if (state.overflowAmount > 0.5 && !state.flooded) {
+              overflowWarn.classList.add('show');
+            }
+            if (state.overflowAmount >= 1 && !state.flooded) {
+              state.flooded = true;
+              overflowWarn.classList.remove('show');
+              floodOverlay.classList.add('show');
+              AudioEngine.playSplash();
+            }
+          }
+
+          AudioEngine.updateFlow(state.flooded ? 0 : state.effectiveFlow, state.cupLevel, state.tempC);
+          renderer.render(scene, camera);
+        }
+
+        requestAnimationFrame(animate);
+      } catch (err) {
+        const eb = document.getElementById('error-box');
+        eb.style.display = 'flex';
+        eb.textContent = 'Chyba pri spustení 3D hry: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
